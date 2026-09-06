@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login — GoldenFrames</title>
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet">
+
+  <style>
+    :root {
+      --gf-navy: #10141f;
+      --gf-navy-2: #171c2b;
+      --gf-navy-border: #262c3d;
+      --gf-gold: #f2b544;
+      --gf-gold-dark: #d99e2b;
+      --gf-white: #ffffff;
+      --gf-offwhite: #f4f5f7;
+      --gf-text-dark: #1b1e27;
+      --gf-muted: #8b8f9a;
+      --gf-border: #e3e5ea;
+    }
+
+    * {
+      font-family: 'Inter', sans-serif;
+    }
+
+    h1,
+    h2,
+    h3,
+    .brand,
+    .card-title {
+      font-family: 'Poppins', sans-serif;
+    }
+
+    html,
+    body {
+      height: 100%;
+      background-color: var(--gf-white);
+      color: var(--gf-text-dark);
+    }
+
+    .page-wrap {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .split-wrap {
+      flex: 1;
+      display: flex;
+    }
+
+    /* LEFT PANEL */
+    .hero-panel {
+      position: relative;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 80% 0%, rgba(242, 181, 68, 0.10), transparent 45%),
+        linear-gradient(160deg, var(--gf-navy) 0%, #0b0e17 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2.75rem 3rem;
+      overflow: hidden;
+    }
+
+    .brand {
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: var(--gf-white);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .brand .clap-icon {
+      color: var(--gf-gold);
+      font-size: 1.15rem;
+    }
+
+    .hero-copy h1 {
+      font-weight: 700;
+      font-size: 2.1rem;
+      line-height: 1.25;
+      color: var(--gf-white);
+      margin-bottom: 0.9rem;
+    }
+
+    .hero-copy p {
+      color: #a6abb8;
+      font-size: 0.88rem;
+      max-width: 340px;
+      line-height: 1.6;
+    }
+
+    /* Dashboard mockup */
+    .mock-wrap {
+      position: relative;
+      margin-top: 1.5rem;
+    }
+
+    .mock-card {
+      background-color: var(--gf-navy-2);
+      border: 1px solid var(--gf-navy-border);
+      border-radius: 12px;
+      padding: 1rem 1.1rem 1.2rem;
+      max-width: 340px;
+    }
+
+    .mock-dots {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 0.9rem;
+    }
+
+    .mock-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #3a4155;
+    }
+
+    .mock-dots span:first-child {
+      background-color: var(--gf-gold);
+    }
+
+    .mock-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 70px;
+      margin-bottom: 0.9rem;
+    }
+
+    .mock-bars .bar {
+      flex: 1;
+      background-color: #3a4155;
+      border-radius: 4px 4px 0 0;
+    }
+
+    .mock-bars .bar.active {
+      background: linear-gradient(180deg, var(--gf-gold), var(--gf-gold-dark));
+    }
+
+    .mock-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mock-rows .row-bar {
+      height: 10px;
+      border-radius: 5px;
+      background-color: #262c3d;
+    }
+
+    .mock-rows .row-bar:nth-child(1) {
+      width: 100%;
+    }
+
+    .mock-rows .row-bar:nth-child(2) {
+      width: 70%;
+    }
+
+    .revenue-chip {
+      position: absolute;
+      top: -18px;
+      right: -18px;
+      background-color: var(--gf-white);
+      color: var(--gf-text-dark);
+      border-radius: 10px;
+      padding: 0.55rem 0.85rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      font-size: 0.72rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .revenue-chip .icon-up {
+      background-color: #e9f7ee;
+      color: #2fa860;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+    }
+
+    .revenue-chip .rev-label {
+      color: var(--gf-muted);
+      font-size: 0.65rem;
+      margin-bottom: 1px;
+    }
+
+    .revenue-chip .rev-value {
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    /* RIGHT PANEL */
+    .form-panel {
+      background-color: var(--gf-offwhite);
+      min-height: 100%;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .login-card {
+      background-color: var(--gf-white);
+      border: 1px solid var(--gf-border);
+      border-radius: 16px;
+      padding: 2.25rem 2.25rem 1.75rem;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 20px 50px rgba(20, 23, 30, 0.06);
+    }
+
+    .login-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background-color: var(--gf-navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.1rem;
+    }
+
+    .login-icon i {
+      color: var(--gf-gold);
+      font-size: 1.15rem;
+    }
+
+    .login-title {
+      text-align: center;
+      font-weight: 700;
+      font-size: 1.3rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .login-subtitle {
+      text-align: center;
+      color: var(--gf-muted);
+      font-size: 0.82rem;
+      margin-bottom: 1.6rem;
+    }
+
+    .field-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--gf-text-dark);
+      margin-bottom: 0.4rem;
+      display: block;
+    }
+
+    .form-control-login {
+      background-color: var(--gf-white);
+      border: 1px solid var(--gf-border);
+      color: var(--gf-text-dark);
+      border-radius: 8px;
+      padding: 0.6rem 0.9rem;
+      font-size: 0.86rem;
+      width: 100%;
+    }
+
+    .form-control-login::placeholder {
+      color: #a9adb6;
+    }
+
+    .form-control-login:focus {
+      outline: none;
+      border-color: var(--gf-gold);
+      box-shadow: 0 0 0 3px rgba(242, 181, 68, 0.18);
+    }
+
+    .form-control-login.is-invalid {
+      border-color: #e0574c;
+    }
+
+    .input-group-pw {
+      position: relative;
+    }
+
+    .toggle-eye {
+      position: absolute;
+      right: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--gf-muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 0;
+    }
+
+    .toggle-eye:hover {
+      color: var(--gf-text-dark);
+    }
+
+    .mb-field {
+      margin-bottom: 1.1rem;
+    }
+
+    .field-error {
+      font-size: 0.72rem;
+      color: #e0574c;
+      margin-top: 0.3rem;
+      min-height: 0.9rem;
+    }
+
+    .form-check-input:checked {
+      background-color: var(--gf-navy);
+      border-color: var(--gf-navy);
+    }
+
+    .form-check-label {
+      font-size: 0.8rem;
+      color: var(--gf-text-dark);
+    }
+
+    .forgot-link {
+      font-size: 0.8rem;
+      color: var(--gf-gold-dark);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .forgot-link:hover {
+      color: var(--gf-gold);
+    }
+
+    .row-options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.3rem;
+    }
+
+    .btn-signin {
+      width: 100%;
+      background-color: var(--gf-navy);
+      border: none;
+      color: var(--gf-white);
+      font-weight: 600;
+      padding: 0.7rem 0;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-signin:hover {
+      background-color: #1c2233;
+      color: var(--gf-white);
+    }
+
+    .btn-signin:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .security-divider {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+      color: var(--gf-muted);
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+    }
+
+    .security-divider::before,
+    .security-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background-color: var(--gf-border);
+    }
+
+    .login-error {
+      background-color: #fdeceb;
+      color: #c8362a;
+      border: 1px solid #f4c6c1;
+      border-radius: 8px;
+      padding: 0.55rem 0.8rem;
+      font-size: 0.78rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .login-error.show {
+      display: block;
+    }
+
+    /* FOOTER */
+    .site-footer {
+      background-color: var(--gf-white);
+      border-top: 1px solid var(--gf-border);
+      padding: 1rem 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .site-footer .copyright {
+      color: var(--gf-muted);
+      font-size: 0.78rem;
+    }
+
+    .site-footer .footer-links {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .site-footer .footer-links a {
+      color: var(--gf-muted);
+      font-size: 0.78rem;
+      text-decoration: none;
+    }
+
+    .site-footer .footer-links a:hover {
+      color: var(--gf-text-dark);
+    }
+
+    .row>[class*='col-'] {
+      display: flex;
+    }
+
+    @media (max-width: 991.98px) {
+      .hero-panel {
+        display: none;
+      }
+    }
+
+    @media (max-width: 575.98px) {
+      .site-footer {
+        flex-direction: column;
+        text-align: center;
+        padding: 1rem 1.25rem;
+      }
+
+      .site-footer .footer-links {
+        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="page-wrap">
+    <div class="container-fluid split-wrap p-0">
+      <div class="row g-0 flex-grow-1">
+
+        <!-- LEFT: brand / hero -->
+        <div class="col-lg-6 d-none d-lg-flex p-0">
+          <div class="hero-panel">
+            <div class="brand"><i class="fa-solid fa-clapperboard clap-icon"></i> GoldenFrames</div>
+
+            <div class="hero-copy">
+              <h1>Powering Modern Cinema Management.</h1>
+              <p>The elite operating system for global exhibition chains, delivering real-time insights and seamless
+                theater operations.</p>
+            </div>
+
+            <div class="mock-wrap">
+              <div class="mock-card">
+                <div class="mock-dots"><span></span><span></span></div>
+                <div class="mock-bars">
+                  <div class="bar" style="height:35%;"></div>
+                  <div class="bar" style="height:55%;"></div>
+                  <div class="bar" style="height:45%;"></div>
+                  <div class="bar active" style="height:100%;"></div>
+                  <div class="bar" style="height:40%;"></div>
+                </div>
+                <div class="mock-rows">
+                  <div class="row-bar"></div>
+                  <div class="row-bar"></div>
+                </div>
+              </div>
+              <div class="revenue-chip">
+                <div class="icon-up"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                <div>
+                  <div class="rev-label">REVENUE</div>
+                  <div class="rev-value">+$124,580</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: login form -->
+        <div class="col-lg-6 p-0">
+          <div class="form-panel">
+            <div class="login-card">
+
+              <div class="login-icon"><i class="fa-solid fa-masks-theater"></i></div>
+              <h2 class="login-title">Welcome Back</h2>
+              <p class="login-subtitle">Sign in to access your admin Account/p>
+
+              <div class="login-error" id="loginError">Invalid email or password. Please try again.</div>
+              <% if(success){ %>
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                  <i class="fa-solid fa-circle-check me-2"></i>
+                  <%= success %>
+
+                    <button type="button" class="btn-close" data-bs-dismiss="alert">
+                    </button>
+                </div>
+                <% } %>
+
+                  <% if(error){ %>
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                      <i class="fa-solid fa-circle-exclamation me-2"></i>
+                      <%= error %>
+
+                        <button type="button" class="btn-close" data-bs-dismiss="alert">
+                        </button>
+                    </div>
+                    <% } %>
+
+
+
+                      <form id="loginForm" action="/admin/login" method="POST">
+
+                        <div class="mb-field">
+                          <label class="field-label" for="email">Email Address</label>
+                          <!-- <input type="email" id="email" class="form-control-login" placeholder="admin@goldenframes.com"
+                    autocomplete="username" name="email"> -->
+                          <input type="email" id="email" name="email" class="form-control-login"
+                            placeholder="admin@goldenframes.com" autocomplete="username">
+                          <div class="field-error" id="emailError"></div>
+                        </div>
+
+                        <div class="mb-field">
+                          <label class="field-label" for="password">Password</label>
+                          <div class="input-group-pw">
+                            <!-- <input type="password" id="password" class="form-control-login" placeholder="Enter your password"
+                      autocomplete="current-password" name="password"> -->
+                            <input type="password" id="password" name="password" class="form-control-login"
+                              placeholder="Enter your password" autocomplete="current-password">
+                            <button type="button" class="toggle-eye" data-target="password"><i
+                                class="fa-solid fa-eye-slash"></i></button>
+                          </div>
+                          <div class="field-error" id="passwordError"></div>
+                        </div>
+
+                        <div class="row-options">
+                          <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="rememberMe">
+                            <label class="form-check-label" for="rememberMe">Remember Me</label>
+                          </div>
+                          <a href="forgot-password" class="forgot-link">Forgot Password?</a>
+                        </div>
+
+                        <button type="submit" class="btn btn-signin" id="signInBtn">Sign In</button>
+
+                      </form>
+
+                      <div class="security-divider">SECURITY</div>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="copyright">© 2026 GoldenFrames Admin. All rights reserved.</div>
+      <div class="footer-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Support</a>
+        <a href="#">Contact</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const emailError = document.getElementById('emailError');
+    const passwordError = document.getElementById('passwordError');
+    const loginError = document.getElementById('loginError');
+    const signInBtn = document.getElementById('signInBtn');
+
+    // password visibility toggle
+    document.querySelectorAll('.toggle-eye').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-target');
+        const input = document.getElementById(targetId);
+        const icon = btn.querySelector('i');
+        if (input.type === 'password') {
+          input.type = 'text';
+          icon.classList.remove('fa-eye-slash');
+          icon.classList.add('fa-eye');
+        } else {
+          input.type = 'password';
+          icon.classList.remove('fa-eye');
+          icon.classList.add('fa-eye-slash');
+        }
+      });
+    });
+
+    function isValidEmail(value) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    }
+
+    function clearFieldErrors() {
+      emailError.textContent = '';
+      passwordError.textContent = '';
+      emailInput.classList.remove('is-invalid');
+      passwordInput.classList.remove('is-invalid');
+      loginError.classList.remove('show');
+    }
+
+    emailInput.addEventListener('input', () => {
+      if (emailInput.classList.contains('is-invalid') && isValidEmail(emailInput.value.trim())) {
+        emailInput.classList.remove('is-invalid');
+        emailError.textContent = '';
+      }
+    });
+    passwordInput.addEventListener('input', () => {
+      if (passwordInput.classList.contains('is-invalid') && passwordInput.value.length > 0) {
+        passwordInput.classList.remove('is-invalid');
+        passwordError.textContent = '';
+      }
+    });
+
+
+    document.getElementById('loginForm').addEventListener('submit', function (e) {
+
+      clearFieldErrors();
+
+      let valid = true;
+
+      const emailVal = emailInput.value.trim();
+      const pwVal = passwordInput.value;
+
+      if (!emailVal) {
+        e.preventDefault();
+        emailError.textContent = 'Email address is required.';
+        emailInput.classList.add('is-invalid');
+        valid = false;
+      } else if (!isValidEmail(emailVal)) {
+        e.preventDefault();
+        emailError.textContent = 'Enter a valid email address.';
+        emailInput.classList.add('is-invalid');
+        valid = false;
+      }
+
+      if (!pwVal) {
+        e.preventDefault();
+        passwordError.textContent = 'Password is required.';
+        passwordInput.classList.add('is-invalid');
+        valid = false;
+      }
+
+      if (!valid) return;
+
+      signInBtn.disabled = true;
+      signInBtn.textContent = "Signing in...";
+
+    });
+  </script>
+
+</body>
+
+</html>

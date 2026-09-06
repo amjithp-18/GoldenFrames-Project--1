@@ -1,0 +1,157 @@
+/* GoldenFrames Theater Manager Profile CSS */
+
+:root {
+  --gold-accent: #f2b544;
+  --gold-dark: #d4af37;
+  --navy-bg: #10141f;
+  --main-bg: #f8fafc;
+  --card-bg: #ffffff;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+  
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+}
+
+/* Profile specific cards */
+.profile-card {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.profile-card:hover {
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05);
+}
+
+/* Avatar upload styling */
+.avatar-glow-ring {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  padding: 5px;
+  background: linear-gradient(135deg, var(--gold-accent) 0%, transparent 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: box-shadow 0.3s ease;
+}
+
+.avatar-wrapper {
+  position: relative;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 3px solid #ffffff;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+.avatar-wrapper:hover .avatar-overlay {
+  opacity: 1 !important;
+}
+
+.avatar-overlay {
+  background: rgba(0, 0, 0, 0.6) !important;
+  color: #ffffff;
+  transition: opacity 0.25s ease;
+  z-index: 10;
+  opacity: 0;
+}
+
+/* Text & Buttons adjustments */
+.text-gold {
+  color: var(--gold-accent) !important;
+}
+
+.font-weight-semibold {
+  font-weight: 600;
+}
+
+.font-weight-medium {
+  font-weight: 500;
+}
+
+.font-weight-bold {
+  font-weight: 700;
+}
+
+.btn-save-profile {
+  background-color: var(--gold-accent);
+  color: #ffffff;
+  border: none;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 1.5rem;
+  transition: all 0.2s ease;
+}
+
+.btn-save-profile:hover {
+  background-color: var(--gold-dark);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(242, 181, 68, 0.25);
+}
+
+.btn-gold {
+  background-color: var(--gold-accent);
+  border-color: var(--gold-accent);
+  font-weight: 600;
+}
+
+.btn-gold:hover {
+  background-color: var(--gold-dark);
+  border-color: var(--gold-dark);
+}
+
+/* Form controls */
+.form-control:focus, .form-select:focus {
+  border-color: var(--gold-accent);
+  box-shadow: 0 0 0 0.25rem rgba(242, 181, 68, 0.15);
+}
+
+/* OTP verification styles */
+.otp-box {
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  transition: all 0.2s ease;
+}
+
+.otp-box:focus {
+  border-color: var(--gold-accent) !important;
+  box-shadow: 0 0 0 0.25rem rgba(242, 181, 68, 0.15) !important;
+}
+
+.otp-box.filled {
+  border-color: var(--gold-accent);
+  background-color: rgba(242, 181, 68, 0.05);
+}
+
+/* Password checklist requirements */
+.req-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.35rem;
+  transition: color 0.25s ease;
+}
+
+.req-item i {
+  font-size: 1rem;
+}
+
+.req-item.text-success i {
+  color: #22c55e !important;
+}
+
+/* Input group buttons styling */
+.btn-toggle-password {
+  border-color: var(--border-color);
+  background-color: #ffffff;
+  color: var(--text-muted);
+}
+
+.btn-toggle-password:hover {
+  background-color: #f1f5f9;
+  color: var(--text-main);
+}

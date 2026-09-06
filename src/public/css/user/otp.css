@@ -1,0 +1,342 @@
+/* ===========================================
+   OTP Verification Page – GoldenFrames
+   Extends auth.css with OTP-specific styles
+   =========================================== */
+
+/* Override left panel background for OTP page */
+.otp-left {
+    background: url('/images/cinema-theater-otp.png') no-repeat center center !important;
+    background-size: cover !important;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+/* Slightly darken the overlay for the new image */
+.otp-left::before {
+    background:
+        linear-gradient(160deg, rgba(11, 11, 11, 0.88) 0%, rgba(11, 11, 11, 0.55) 60%, rgba(11, 11, 11, 0.85) 100%),
+        radial-gradient(circle at center, transparent 20%, rgba(11, 11, 11, 0.85) 100%) !important;
+}
+
+/* Left panel body content area */
+.otp-left-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    flex: 1;
+    justify-content: flex-end;
+    padding-bottom: 2.5rem;
+}
+
+.otp-left-desc {
+    font-size: 0.92rem;
+    color: rgba(255, 255, 255, 0.65);
+    line-height: 1.6;
+    max-width: 330px;
+    margin: 0;
+}
+
+/* Carousel indicator dots */
+.otp-carousel-dots {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: 0.25rem;
+}
+
+.dot {
+    width: 28px;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.25);
+    transition: background 0.3s ease;
+}
+
+.dot-active {
+    background: var(--primary-gold);
+    width: 36px;
+}
+
+/* ===========================================
+   OTP Card (right panel glassmorphism card)
+   =========================================== */
+.otp-form-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.otp-card {
+    width: 100%;
+    max-width: 440px;
+    background: rgba(22, 22, 22, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 24px;
+    padding: 2.75rem 2.5rem 2rem;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow:
+        0 8px 40px rgba(0, 0, 0, 0.5),
+        0 1px 0 rgba(255, 255, 255, 0.06) inset;
+    animation: cardSlideUp 0.6s cubic-bezier(0.22, 0.97, 0.56, 1) both;
+}
+
+@keyframes cardSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(28px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ===========================================
+   Brand heading inside the card (CineVerse→GoldenFrames)
+   =========================================== */
+.otp-brand-heading {
+    text-align: center;
+    margin-bottom: 1.4rem;
+}
+
+.otp-brand-text {
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: linear-gradient(135deg, #FFD700 0%, var(--primary-gold) 50%, var(--secondary-gold) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 10px rgba(245, 197, 66, 0.35));
+}
+
+/* ===========================================
+   OTP Header Typography
+   =========================================== */
+.otp-header {
+    text-align: center;
+    margin-bottom: 1.4rem;
+}
+
+.otp-title {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.3px;
+}
+
+.otp-subtitle {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* ===========================================
+   Contact Info Display
+   =========================================== */
+.otp-contact-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    align-items: center;
+    margin-bottom: 1.75rem;
+}
+
+.otp-contact-item {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+.otp-contact-item i {
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 0.95rem;
+}
+
+/* ===========================================
+   OTP Input Boxes
+   =========================================== */
+.otp-form {
+    margin-bottom: 1.5rem;
+}
+
+.otp-inputs {
+    display: flex;
+    gap: 0.65rem;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+}
+
+.otp-box {
+    width: 52px;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    color: var(--primary-gold);
+    font-size: 1.5rem;
+    font-weight: 700;
+    font-family: 'Poppins', sans-serif;
+    text-align: center;
+    caret-color: var(--primary-gold);
+    outline: none;
+    transition: all 200ms ease;
+    /* Remove browser spinners */
+    -moz-appearance: textfield;
+}
+
+.otp-box::placeholder {
+    color: transparent;
+}
+
+.otp-box:focus {
+    border-color: var(--primary-gold);
+    background: rgba(245, 197, 66, 0.08);
+    box-shadow: 0 0 0 3px rgba(245, 197, 66, 0.18), 0 2px 12px rgba(245, 197, 66, 0.1);
+    transform: translateY(-2px);
+}
+
+.otp-box.filled {
+    border-color: rgba(245, 197, 66, 0.55);
+    background: rgba(245, 197, 66, 0.06);
+}
+
+.otp-box.otp-shake {
+    animation: shakeBox 0.4s ease;
+    border-color: #FF5A5A !important;
+    box-shadow: 0 0 0 3px rgba(255, 90, 90, 0.2) !important;
+}
+
+@keyframes shakeBox {
+    0%, 100% { transform: translateX(0); }
+    20%       { transform: translateX(-6px); }
+    40%       { transform: translateX(6px); }
+    60%       { transform: translateX(-4px); }
+    80%       { transform: translateX(4px); }
+}
+
+/* OTP error message */
+.otp-error-msg {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #FF5A5A;
+    min-height: 1.2em;
+    margin-bottom: 0.75rem;
+    animation: slideDown 0.2s ease;
+}
+
+/* ===========================================
+   Resend Section
+   =========================================== */
+.otp-resend-section {
+    text-align: center;
+    margin-bottom: 1.75rem;
+}
+
+.otp-resend-text {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.55rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+}
+
+.btn-resend {
+    background: none;
+    border: none;
+    color: var(--primary-gold);
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-family: 'Poppins', sans-serif;
+    cursor: pointer;
+    padding: 0;
+    transition: color 200ms ease;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.btn-resend:disabled {
+    color: rgba(255, 255, 255, 0.3);
+    text-decoration: none;
+    cursor: default;
+}
+
+.btn-resend:not(:disabled):hover {
+    color: var(--secondary-gold);
+}
+
+.otp-timer {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 100px;
+    padding: 0.3rem 0.85rem;
+}
+
+.timer-value {
+    font-weight: 600;
+    color: var(--primary-gold);
+    font-feature-settings: "tnum";
+    font-variant-numeric: tabular-nums;
+}
+
+.otp-timer.hidden {
+    display: none;
+}
+
+/* ===========================================
+   Footer Policy Links
+   =========================================== */
+.otp-footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.otp-footer-links a {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.35);
+    text-decoration: none;
+    transition: color 200ms ease;
+}
+
+.otp-footer-links a:hover {
+    color: var(--text-secondary);
+}
+
+/* ===========================================
+   Responsive Adjustments
+   =========================================== */
+@media (max-width: 991.98px) {
+    .otp-card {
+        border-radius: 20px;
+        padding: 2rem 1.5rem 1.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .otp-box {
+        width: 44px;
+        height: 52px;
+        font-size: 1.3rem;
+        border-radius: 10px;
+    }
+
+    .otp-inputs {
+        gap: 0.45rem;
+    }
+}

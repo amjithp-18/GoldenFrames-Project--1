@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile — GoldenFrames</title>
+    <meta name="description"
+        content="Manage your GoldenFrames profile, update personal details, change email, phone number, and profile picture.">
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Navbar CSS -->
+    <link rel="stylesheet" href="/css/user/navbar.css">
+    <!-- Profile CSS -->
+    <link rel="stylesheet" href="/css/user/profile.css">
+</head>
+
+<body>
+
+    <%- include("./partials/navbar") %>
+
+        <!-- ===================== PAGE WRAPPER ===================== -->
+        <main class="profile-page" id="profile-page">
+
+            <!-- Background decorative blobs -->
+            <div class="profile-bg-blob blob-1" aria-hidden="true"></div>
+            <div class="profile-bg-blob blob-2" aria-hidden="true"></div>
+
+            <div class="container profile-container">
+
+                <!-- Page Heading -->
+                <div class="profile-page-header">
+                    <div>
+                        <h1 class="profile-page-title">My Profile</h1>
+                        <p class="profile-page-subtitle">Manage your account details and preferences</p>
+                    </div>
+                    <div class="profile-breadcrumb">
+                        <a href="/" class="breadcrumb-link">Home</a>
+                        <i class="bi bi-chevron-right"></i>
+                        <span>Profile</span>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+
+                    <!-- ===========================
+                 LEFT COLUMN — Avatar + Quick Info
+                 =========================== -->
+                    <div class="col-lg-4 col-md-5">
+
+                        <!-- Profile Picture Card -->
+                        <div class="profile-card avatar-card" id="avatar-card">
+                            <div class="avatar-glow-ring">
+                                <div class="avatar-wrapper" id="avatar-wrapper">
+
+                                    <% if (user.profileImage) { %>
+
+                                        <img src="<%= user.profileImage %>" class="avatar-img" id="profile-avatar-img"
+                                            alt="Profile Picture">
+
+                                        <% } else { %>
+
+                                            <div class="avatar-placeholder" id="profile-avatar-placeholder">
+                                                <%= user.name.charAt(0).toUpperCase() %>
+                                            </div>
+
+                                            <% } %>
+
+                                                <div class="avatar-overlay"
+                                                    onclick="document.getElementById('photo-input').click()">
+
+                                                    <i class="bi bi-camera-fill"></i>
+                                                    <span>Change</span>
+
+                                                </div>
+
+                                </div>
+
+                                <input type="file" id="photo-input" accept="image/*" class="d-none">
+
+
+                            </div>
+
+                            <!-- Hidden file input -->
+                            <input type="file" id="photo-input" accept="image/*" class="d-none"
+                                aria-label="Upload profile picture">
+
+                            <div class="avatar-info">
+                                <h2 class="avatar-name" id="display-name">
+                                    <%= user.name %>
+                                </h2>
+                                <p class="avatar-email" id="display-email">
+                                    <%= user.email %>
+                                </p>
+                                <span class="avatar-badge">
+                                    <i class="bi bi-patch-check-fill"></i> Verified Member
+                                </span>
+                            </div>
+
+                            <button class="btn-change-photo" id="btn-change-photo"
+                                aria-label="Upload new profile picture"
+                                onclick="document.getElementById('photo-input').click()">
+                                <i class="bi bi-upload"></i> Change Photo
+                            </button>
+
+                            <p class="avatar-hint">JPG, PNG or GIF — max 5 MB</p>
+                        </div>
+
+                        <!-- Logout Card -->
+                        <div class="profile-card logout-card" id="logout-card">
+                            <a href="/logout" class="btn-logout" id="btn-logout" aria-label="Log out of account">
+                                <i class="bi bi-box-arrow-right"></i> Log Out
+                            </a>
+                        </div>
+
+                        <!-- Stats Quick Bar -->
+                        <div class="profile-card stats-card" id="stats-card">
+                            <div class="stats-row">
+                                <div class="stat-item" id="stat-bookings">
+                                    <span class="stat-value">0</span>
+                                    <span class="stat-label">Bookings</span>
+                                </div>
+                                <div class="stat-divider" aria-hidden="true"></div>
+                                <div class="stat-item" id="stat-movies">
+                                    <span class="stat-value">0</span>
+                                    <span class="stat-label">Movies</span>
+                                </div>
+                                <div class="stat-divider" aria-hidden="true"></div>
+                                <div class="stat-item" id="stat-reviews">
+                                    <span class="stat-value">0</span>
+                                    <span class="stat-label">Reviews</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- ===========================
+                 RIGHT COLUMN — Details Cards
+                 =========================== -->
+                    <div class="col-lg-8 col-md-7">
+
+                        <!-- Profile Details Card -->
+                        <div class="profile-card details-card" id="profile-details-card">
+                            <div class="card-header-row">
+                                <div class="card-title-group">
+                                    <div class="card-icon-wrap">
+                                        <i class="bi bi-person-lines-fill"></i>
+                                    </div>
+                                    <h2 class="card-title">Profile Details</h2>
+                                </div>
+                                <button class="btn-edit-profile" id="btn-edit-profile" data-bs-toggle="modal"
+                                    data-bs-target="#editProfileModal" aria-label="Edit profile details">
+                                    <i class="bi bi-pencil-fill"></i> Edit Profile
+                                </button>
+                            </div>
+
+                            <div class="details-grid">
+                                <div class="detail-field" id="field-fullname">
+                                    <label class="field-label"><i class="bi bi-person"></i> Full Name</label>
+                                    <p class="field-value" id="info-fullname">
+                                        <%= user.name %>
+                                    </p>
+                                </div>
+                                <div class="detail-field" id="field-email">
+                                    <label class="field-label"><i class="bi bi-envelope"></i> Email Address</label>
+                                    <p class="field-value" id="info-email">
+                                        <%= user.email %>
+                                    </p>
+                                </div>
+                                <div class="detail-field" id="field-phone">
+                                    <label class="field-label"><i class="bi bi-telephone"></i> Phone Number</label>
+                                    <p class="field-value" id="info-phone">
+                                        <%= user.phone%>
+                                    </p>
+                                </div>
+                                <div class="detail-field" id="field-gender">
+                                    <label class="field-label"><i class="bi bi-gender-ambiguous"></i> Gender</label>
+                                    <p class="field-value" id="info-gender">
+                                        <%= user.gender || "Not Added" %>
+                                    </p>
+                                </div>
+                                <div class="detail-field" id="field-dob">
+                                    <label class="field-label"><i class="bi bi-calendar3"></i> Date of Birth</label>
+                                    <p class="field-value" id="info-dob">
+                                        <%= user.dob ? new Date(user.dob).toLocaleDateString() : "Not Added" %>
+                                    </p>
+                                </div>
+                                <div class="detail-field" id="field-member-since">
+                                    <label class="field-label"><i class="bi bi-clock-history"></i> Member Since</label>
+                                    <p class="field-value" id="info-member-since">July 2025</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Change Email Card -->
+                        <div class="profile-card security-card" id="change-email-card">
+                            <div class="card-header-row">
+                                <div class="card-title-group">
+                                    <div class="card-icon-wrap icon-blue">
+                                        <i class="bi bi-envelope-at-fill"></i>
+                                    </div>
+                                    <div>
+                                        <h2 class="card-title">Email Address</h2>
+                                        <p class="card-subtitle">Your registered email for login &amp; notifications</p>
+                                    </div>
+                                </div>
+                                <% if (!user.googleId) { %>
+
+                                    <button class="btn-secondary-action" id="btn-change-email" data-bs-toggle="modal"
+                                        data-bs-target="#changeEmailModal" aria-label="Change email address">
+                                        <i class="bi bi-arrow-repeat"></i> Change Email
+                                    </button>
+
+                                    <% } else { %>
+
+                                        <button class="btn-change-email" disabled
+                                            title="Google accounts cannot change email">
+                                            
+                                        </button>
+
+                                        <% } %>
+                                            <!-- <button class="btn-secondary-action" id="btn-change-email"
+                                                data-bs-toggle="modal" data-bs-target="#changeEmailModal"
+                                                aria-label="Change email address">
+                                                <i class="bi bi-arrow-repeat"></i> Change Email
+                                            </button> -->
+                            </div>
+                            <div class="security-field-row">
+                                <div class="security-value-wrap">
+                                    <i class="bi bi-envelope-check text-gold"></i>
+                                    <span class="security-value" id="sec-email-display">
+                                        <%= user.email %>
+                                            <%= user.email %>
+                                    </span>
+                                </div>
+                                <span class="verified-badge"><i class="bi bi-shield-check"></i> Verified</span>
+                            </div>
+                        </div>
+
+                        <!-- Change Password Card -->
+                         <% if (!user.googleId) { %>
+
+                        <div class="profile-card security-card" id="change-password-card">
+                            <div class="card-header-row">
+                                <div class="card-title-group">
+                                    <div class="card-icon-wrap icon-gold">
+                                        <i class="bi bi-shield-lock-fill"></i>
+                                    </div>
+                                    <div>
+                                        <h2 class="card-title">Password</h2>
+                                        <p class="card-subtitle">Manage your password to protect your account</p>
+                                    </div>
+                                </div>
+                                <button class="btn-secondary-action" id="btn-change-password" data-bs-toggle="modal"
+                                    data-bs-target="#changePasswordModal" aria-label="Change password">
+                                    <i class="bi bi-key-fill"></i> Change Password
+                                </button>
+                            </div>
+                            <div class="security-field-row">
+                                <div class="security-value-wrap">
+                                    <i class="bi bi-lock-fill text-gold"></i>
+                                    <span class="security-value" id="sec-password-display">••••••••••••</span>
+                                </div>
+                                <span class="verified-badge"><i class="bi bi-shield-check"></i> Protected</span>
+                            </div>
+                        </div>
+                        <% } %>
+
+                    </div>
+                </div>
+            </div>
+        </main>
+
+
+        <!-- =====================================================================
+     MODAL 1 — Edit Personal Details
+     ===================================================================== -->
+        <div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel"
+            aria-modal="true" role="dialog">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content gf-modal-content">
+
+                    <div class="modal-header gf-modal-header">
+                        <div class="modal-title-group">
+                            <div class="modal-icon-wrap">
+                                <i class="bi bi-person-fill-gear"></i>
+                            </div>
+                            <div>
+                                <h5 class="modal-title" id="editProfileModalLabel">Edit Personal Details</h5>
+                                <p class="modal-title-sub">Update your personal information below</p>
+                            </div>
+                        </div>
+                        <button type="button" class="gf-modal-close" data-bs-dismiss="modal" aria-label="Close">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+
+                    <div class="modal-body gf-modal-body">
+                        <form id="edit-profile-form" action="/profile/edit" method="POST">
+                            <div class="row g-3">
+
+                                <div class="col-12">
+                                    <label for="edit-fullname" class="gf-form-label">
+                                        <i class="bi bi-person"></i> Full Name
+                                    </label>
+                                    <input type="text" name="name" id="edit-fullname" class="gf-form-control"
+                                        placeholder="Enter your full name" value="<%= user.name || '' %> " required
+                                        autocomplete="name">
+                                    <div class="gf-invalid-feedback">Please enter a valid full name.</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="edit-phone" class="gf-form-label">
+                                        <i class="bi bi-telephone"></i> Phone Number
+                                    </label>
+                                    <input type="tel" id="edit-phone" name="phone" class="gf-form-control"
+                                        value="<%= user.phone || '' %>" autocomplete="tel">
+                                    <div class="gf-invalid-feedback">Please enter a valid phone number.</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="edit-gender" class="gf-form-label">
+                                        <i class="bi bi-gender-ambiguous"></i> Gender
+                                    </label>
+                                    <!-- <select id="edit-gender" class="gf-form-control gf-form-select" required>
+                                        <option value="" disabled>Select gender</option>
+                                        <option value="Male" selected>Male</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Non-binary">Non-binary</option>
+                                        <option value="Prefer not to say">Prefer not to say</option>
+                                    </select> -->
+                                    <select id="edit-gender" name="gender" class="gf-form-control gf-form-select"
+                                        required>
+
+                                        <option value="" disabled <%=!user.gender ? "selected" : "" %>>
+                                            Select Gender
+                                        </option>
+
+                                        <option value="Male" <%=user.gender==="Male" ? "selected" : "" %>>
+                                            Male
+                                        </option>
+
+                                        <option value="Female" <%=user.gender==="Female" ? "selected" : "" %>>
+                                            Female
+                                        </option>
+
+                                        <option value="Other" <%=user.gender==="Other" ? "selected" : "" %>>
+                                            Other
+                                        </option>
+
+                                    </select>
+
+                                    <div class="gf-invalid-feedback">
+                                        Please select a gender.
+                                    </div>
+                                    <div class="gf-invalid-feedback">Please select a gender.</div>
+                                </div>
+
+
+                                <div class="col-md-6">
+                                    <label for="edit-dob" class="gf-form-label">
+                                        <i class="bi bi-calendar3"></i> Date of Birth
+                                    </label>
+                                    <input type="date" id="edit-dob" name="dob" class="gf-form-control"
+                                        value="<%= user.dob ? user.dob.toISOString().split('T')[0] : '' %>">
+                                    <div class="gf-invalid-feedback">Please enter a valid date of birth.</div>
+                                </div>
+
+                            </div>
+
+                            <div class="gf-modal-note mt-3">
+                                <i class="bi bi-info-circle"></i>
+                                To change your email address, use the dedicated "Change Email" option on the profile
+                                page.
+                            </div>
+                            <div class="modal-footer gf-modal-footer">
+                                <button type="button" class="btn-gf-cancel" data-bs-dismiss="modal"
+                                    id="edit-cancel-btn">
+                                    <i class="bi bi-x"></i> Cancel
+                                </button>
+                                <button type="submit" class="btn-gf-save">
+
+                                    <i class="bi bi-check-lg"></i>
+
+                                    Save Changes
+
+                                </button>
+                            </div>
+
+                        </form>
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+
+
+        <!-- =====================================================================
+     MODAL 2 — Change Email
+     ===================================================================== -->
+        <div class="modal fade" id="changeEmailModal" tabindex="-1" aria-labelledby="changeEmailModalLabel"
+            aria-modal="true" role="dialog">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content gf-modal-content">
+
+                    <div class="modal-header gf-modal-header">
+                        <div class="modal-title-group">
+                            <div class="modal-icon-wrap icon-blue">
+                                <i class="bi bi-envelope-at-fill"></i>
+                            </div>
+                            <div>
+                                <h5 class="modal-title" id="changeEmailModalLabel">Change Email Address</h5>
+                                <p class="modal-title-sub">We'll send an OTP to verify your new email</p>
+                            </div>
+                        </div>
+                        <button type="button" class="gf-modal-close" data-bs-dismiss="modal" aria-label="Close">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+
+                    <div class="modal-body gf-modal-body">
+                        <form id="change-email-form" novalidate>
+
+                            <div class="mb-3">
+                                <label for="current-email" class="gf-form-label">
+                                    <i class="bi bi-envelope-check"></i> Current Email
+                                </label>
+                                <div class="readonly-field-wrap">
+                                    <input type="email" id="current-email" class="gf-form-control gf-readonly"
+                                        value=<%=user.email || " Not Provided" %> readonly aria-readonly="true">
+                                    <span class="readonly-lock"><i class="bi bi-lock-fill"></i></span>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="new-email" class="gf-form-label">
+                                    <i class="bi bi-envelope-plus"></i> New Email Address
+                                </label>
+                                <input type="email" id="new-email" class="gf-form-control"
+                                    placeholder="Enter your new email" required autocomplete="email">
+                                <div class="gf-invalid-feedback">Please enter a valid email address.</div>
+                            </div>
+
+                            <div class="otp-section d-none" id="email-otp-section">
+                                <label class="gf-form-label">
+                                    <i class="bi bi-shield-lock"></i> Enter OTP
+                                </label>
+                                <div class="otp-input-row">
+                                    <input type="text" maxlength="1" class="otp-box" id="email-otp-1"
+                                        aria-label="OTP digit 1">
+                                    <input type="text" maxlength="1" class="otp-box" id="email-otp-2"
+                                        aria-label="OTP digit 2">
+                                    <input type="text" maxlength="1" class="otp-box" id="email-otp-3"
+                                        aria-label="OTP digit 3">
+                                    <input type="text" maxlength="1" class="otp-box" id="email-otp-4"
+                                        aria-label="OTP digit 4">
+                                    <input type="text" maxlength="1" class="otp-box" id="email-otp-5"
+                                        aria-label="OTP digit 5">
+                                    <input type="text" maxlength="1" class="otp-box" id="email-otp-6"
+                                        aria-label="OTP digit 6">
+                                </div>
+                                <p class="otp-hint">
+                                    Didn't receive?
+                                    <button type="button" class="otp-resend-btn" id="email-resend-btn">Resend
+                                        OTP</button>
+                                </p>
+                            </div>
+
+                            <div class="gf-modal-note">
+                                <i class="bi bi-info-circle"></i>
+                                An OTP will be sent to your new email address to confirm the change.
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="modal-footer gf-modal-footer">
+                        <button type="button" class="btn-gf-cancel" data-bs-dismiss="modal" id="email-cancel-btn">
+                            <i class="bi bi-x"></i> Cancel
+                        </button>
+                        <button type="button" class="btn-gf-otp" id="send-email-otp-btn">
+                            <i class="bi bi-send-fill"></i> Send OTP
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+        <!-- =====================================================================
+     MODAL 3 — Change Password
+     ===================================================================== -->
+        <div class="modal fade" id="changePasswordModal" tabindex="-1" aria-labelledby="changePasswordModalLabel"
+            aria-modal="true" role="dialog">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content gf-modal-content">
+
+                    <div class="modal-header gf-modal-header">
+                        <div class="modal-title-group">
+                            <div class="modal-icon-wrap icon-gold">
+                                <i class="bi bi-shield-lock-fill"></i>
+                            </div>
+                            <div>
+                                <h5 class="modal-title" id="changePasswordModalLabel">Change Password</h5>
+                                <p class="modal-title-sub">Ensure your account is using a strong, secure password</p>
+                            </div>
+                        </div>
+                        <button type="button" class="gf-modal-close" data-bs-dismiss="modal" aria-label="Close">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+
+                    <div class="modal-body gf-modal-body">
+                        <form id="change-password-form" novalidate>
+
+                            <!-- Current Password -->
+                            <div class="mb-3">
+                                <label for="current-password" class="gf-form-label">
+                                    <i class="bi bi-lock"></i> Current Password
+                                </label>
+                                <div class="password-input-group">
+                                    <input type="password" id="current-password" class="gf-form-control"
+                                        placeholder="Enter current password" required autocomplete="current-password">
+                                    <button type="button" class="btn-toggle-password" data-target="current-password"
+                                        aria-label="Toggle current password visibility" tabindex="-1">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="gf-invalid-feedback" id="current-password-feedback">Please enter your
+                                    current password.</div>
+                            </div>
+
+                            <!-- New Password -->
+                            <div class="mb-3">
+                                <label for="new-password" class="gf-form-label">
+                                    <i class="bi bi-key"></i> New Password
+                                </label>
+                                <div class="password-input-group">
+                                    <input type="password" id="new-password" class="gf-form-control"
+                                        placeholder="Enter new password" required autocomplete="new-password">
+                                    <button type="button" class="btn-toggle-password" data-target="new-password"
+                                        aria-label="Toggle new password visibility" tabindex="-1">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="gf-invalid-feedback" id="new-password-feedback">Password does not meet
+                                    requirements.</div>
+
+                                <!-- Password Strength Bar & Label -->
+                                <div class="password-strength-container mt-2">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="strength-label-text">Password Strength:</span>
+                                        <span class="strength-status-text" id="password-strength-text">Weak</span>
+                                    </div>
+                                    <div class="progress strength-progress-bar">
+                                        <div class="progress-bar" id="password-strength-bar" role="progressbar"
+                                            style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Confirm New Password -->
+                            <div class="mb-3">
+                                <label for="confirm-password" class="gf-form-label">
+                                    <i class="bi bi-check2-square"></i> Confirm New Password
+                                </label>
+                                <div class="password-input-group">
+                                    <input type="password" id="confirm-password" class="gf-form-control"
+                                        placeholder="Confirm new password" required autocomplete="new-password">
+                                    <button type="button" class="btn-toggle-password" data-target="confirm-password"
+                                        aria-label="Toggle confirm password visibility" tabindex="-1">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="gf-invalid-feedback" id="confirm-password-feedback">Passwords do not match.
+                                </div>
+                            </div>
+
+                            <!-- Password Requirements Checklist -->
+                            <div class="password-requirements-card">
+                                <div class="requirements-title">
+                                    <i class="bi bi-shield-check"></i> Password must contain:
+                                </div>
+                                <ul class="requirements-list" id="password-requirements">
+                                    <li id="req-length" class="req-item">
+                                        <i class="bi bi-circle"></i> Minimum 8 characters
+                                    </li>
+                                    <li id="req-uppercase" class="req-item">
+                                        <i class="bi bi-circle"></i> At least one uppercase letter (A-Z)
+                                    </li>
+                                    <li id="req-lowercase" class="req-item">
+                                        <i class="bi bi-circle"></i> At least one lowercase letter (a-z)
+                                    </li>
+                                    <li id="req-number" class="req-item">
+                                        <i class="bi bi-circle"></i> At least one number (0-9)
+                                    </li>
+                                    <li id="req-special" class="req-item">
+                                        <i class="bi bi-circle"></i> At least one special character (!@#$%^&*)
+                                    </li>
+                                </ul>
+                            </div>
+
+                        </form>
+                    </div>
+
+                    <div class="modal-footer gf-modal-footer">
+                        <button type="button" class="btn-gf-cancel" data-bs-dismiss="modal" id="password-cancel-btn">
+                            <i class="bi bi-x"></i> Cancel
+                        </button>
+                        <button type="button" class="btn-gf-save" id="update-password-btn">
+                            <i class="bi bi-lock-fill"></i> Update Password
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Toast notification -->
+        <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:9999;">
+            <div id="profile-toast" class="toast gf-toast align-items-center border-0" role="alert" aria-live="polite"
+                aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body" id="toast-msg">
+                        <i class="bi bi-check-circle-fill me-2"></i> Changes saved successfully!
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                        aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Bootstrap JS Bundle -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <!-- Profile JS -->
+        <script src="/js/user/profile.js"></script>
+</body>
+
+</html>

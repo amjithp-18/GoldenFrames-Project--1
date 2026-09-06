@@ -1,0 +1,362 @@
+<%
+  /**
+   * Admin Sidebar Partial
+   * Usage: include('partials/sidebar', { currentPage: 'dashboard' })
+   * currentPage values: 'dashboard' | 'users' | 'manager' | 'theaters' | 'bookings' | 'refunds' | 'coupons' | 'reports' | 'settings'
+   */
+  const _page = (typeof currentPage !== 'undefined' ? currentPage : '').toLowerCase();
+  function isActive(page) { return _page === page ? 'sb-active' : ''; }
+%>
+
+<style>
+  /* ============================================================
+     GoldenFrames Admin Sidebar — Partial Styles
+     Scoped to .gf-sidebar
+  ============================================================ */
+  .gf-sidebar {
+    width: 248px;
+    min-width: 248px;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #0d1120 0%, #10141f 60%, #0b0e19 100%);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    border-right: 1px solid rgba(255,255,255,0.05);
+    z-index: 100;
+  }
+  .gf-sidebar::-webkit-scrollbar { display: none; }
+
+  /* ---------- Brand Area ---------- */
+  .sb-brand-area {
+    padding: 1.4rem 1.15rem 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    margin-bottom: 0.5rem;
+  }
+  .sb-logo-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #f2b544 0%, #d99e2b 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: #0d1120;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(242, 181, 68, 0.35);
+  }
+  .sb-brand-name {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: #f2b544;
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+  }
+  .sb-brand-sub {
+    font-size: 0.6rem;
+    color: rgba(255,255,255,0.28);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 0.05rem;
+  }
+
+  /* ---------- Admin Avatar Card ---------- */
+  .sb-admin-card {
+    margin: 0.5rem 1rem 0.6rem;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px;
+    padding: 0.65rem 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+  .sb-admin-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f2b544, #d99e2b);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    font-size: 0.72rem;
+    color: #0d1120;
+    flex-shrink: 0;
+  }
+  .sb-admin-name {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #e8eaf0;
+    line-height: 1.2;
+  }
+  .sb-admin-role {
+    font-size: 0.61rem;
+    color: rgba(255,255,255,0.32);
+    margin-top: 0.05rem;
+  }
+  .sb-admin-dot {
+    margin-left: auto;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #2fa860;
+    box-shadow: 0 0 6px rgba(47, 168, 96, 0.7);
+    flex-shrink: 0;
+  }
+
+  /* ---------- Nav ---------- */
+  .sb-nav {
+    flex: 1;
+    padding: 0.2rem 0.8rem;
+    display: flex;
+    flex-direction: column;
+  }
+  .sb-section-label {
+    font-size: 0.57rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.2);
+    padding: 0.85rem 0.45rem 0.3rem;
+    pointer-events: none;
+  }
+  .sb-link {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.52rem 0.65rem;
+    border-radius: 9px;
+    color: rgba(255,255,255,0.42);
+    font-size: 0.81rem;
+    font-weight: 500;
+    text-decoration: none;
+    margin-bottom: 0.04rem;
+    position: relative;
+    transition: background 0.18s ease, color 0.18s ease, padding-left 0.18s ease, border-color 0.18s ease;
+    border: 1px solid transparent;
+  }
+  .sb-link::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 20%;
+    height: 60%;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: #f2b544;
+    opacity: 0;
+    transition: opacity 0.18s ease;
+  }
+  .sb-icon {
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.77rem;
+    flex-shrink: 0;
+    color: rgba(255,255,255,0.28);
+    transition: color 0.18s ease;
+  }
+  .sb-label { flex: 1; }
+
+  /* Hover */
+  .sb-link:hover {
+    background: rgba(255,255,255,0.055);
+    color: rgba(255,255,255,0.8);
+    border-color: rgba(255,255,255,0.07);
+  }
+  .sb-link:hover .sb-icon { color: rgba(255,255,255,0.6); }
+
+  /* Active */
+  .sb-link.sb-active {
+    background: rgba(242, 181, 68, 0.1);
+    color: #f2b544;
+    font-weight: 600;
+    border-color: rgba(242, 181, 68, 0.16);
+    padding-left: 0.9rem;
+  }
+  .sb-link.sb-active::before { opacity: 1; }
+  .sb-link.sb-active .sb-icon { color: #f2b544; }
+
+  /* ---------- Bottom ---------- */
+  .sb-bottom {
+    padding: 0.65rem 0.8rem 1.1rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .sb-settings-link {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.52rem 0.65rem;
+    border-radius: 9px;
+    color: rgba(255,255,255,0.42);
+    font-size: 0.81rem;
+    font-weight: 500;
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+  .sb-settings-link:hover {
+    background: rgba(255,255,255,0.055);
+    color: rgba(255,255,255,0.8);
+  }
+  .sb-logout-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1rem;
+    border-radius: 9px;
+    background: rgba(224, 87, 76, 0.1);
+    border: 1px solid rgba(224, 87, 76, 0.18);
+    color: #e0574c;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    margin-top: 0.3rem;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  }
+  .sb-logout-btn:hover {
+    background: rgba(224, 87, 76, 0.2);
+    border-color: rgba(224, 87, 76, 0.38);
+    color: #f06b61;
+  }
+  .sb-version-pill {
+    text-align: center;
+    font-size: 0.58rem;
+    color: rgba(255,255,255,0.16);
+    margin-top: 0.55rem;
+    letter-spacing: 0.04em;
+  }
+  .sb-version-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #2fa860;
+    display: inline-block;
+    vertical-align: middle;
+    box-shadow: 0 0 4px rgba(47,168,96,0.6);
+    margin-right: 0.3rem;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 991.98px) {
+    .gf-sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      height: 100vh;
+      transform: translateX(-100%);
+      transition: transform 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 1050;
+    }
+    .gf-sidebar.open { transform: translateX(0); }
+  }
+</style>
+
+<aside class="gf-sidebar" id="sidebar">
+
+  <!-- Brand -->
+  <div class="sb-brand-area">
+    <div class="sb-logo-badge">GF</div>
+    <div>
+      <div class="sb-brand-name">GoldenFrames</div>
+      <div class="sb-brand-sub">Enterprise Admin</div>
+    </div>
+  </div>
+
+  <!-- Admin Card -->
+  <div class="sb-admin-card">
+    <div class="sb-admin-avatar">AD</div>
+    <div>
+      <div class="sb-admin-name">Administrator</div>
+      <div class="sb-admin-role">Super Admin</div>
+    </div>
+    <div class="sb-admin-dot"></div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="sb-nav">
+
+    <div class="sb-section-label">Main</div>
+
+    <a href="/admin/dashboard" class="sb-link <%= isActive('dashboard') %>">
+      <span class="sb-icon"><i class="fa-solid fa-table-cells-large"></i></span>
+      <span class="sb-label">Dashboard</span>
+    </a>
+
+    <div class="sb-section-label">Management</div>
+
+    <a href="/admin/users" class="sb-link <%= isActive('users') %>">
+      <span class="sb-icon"><i class="fa-solid fa-users"></i></span>
+      <span class="sb-label">Users</span>
+    </a>
+
+    <a href="/admin/manager" class="sb-link <%= isActive('manager') %>">
+      <span class="sb-icon"><i class="fa-solid fa-user-tie"></i></span>
+      <span class="sb-label">Managers</span>
+    </a>
+
+    <a href="/admin/theaters" class="sb-link <%= isActive('theaters') %>">
+      <span class="sb-icon"><i class="fa-solid fa-building"></i></span>
+      <span class="sb-label">Theaters</span>
+    </a>
+
+    <div class="sb-section-label">Commerce</div>
+
+    <a href="/admin/bookings" class="sb-link <%= isActive('bookings') %>">
+      <span class="sb-icon"><i class="fa-solid fa-ticket"></i></span>
+      <span class="sb-label">Bookings</span>
+    </a>
+
+    <a href="/admin/refunds" class="sb-link <%= isActive('refunds') %>">
+      <span class="sb-icon"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+      <span class="sb-label">Refunds</span>
+    </a>
+
+    <a href="/admin/coupons" class="sb-link <%= isActive('coupons') %>">
+      <span class="sb-icon"><i class="fa-solid fa-tag"></i></span>
+      <span class="sb-label">Coupons</span>
+    </a>
+
+    <div class="sb-section-label">Analytics</div>
+
+    <a href="/admin/reports" class="sb-link <%= isActive('reports') %>">
+      <span class="sb-icon"><i class="fa-solid fa-chart-simple"></i></span>
+      <span class="sb-label">Reports</span>
+    </a>
+
+  </nav>
+
+  <!-- Bottom -->
+  <div class="sb-bottom">
+    <a href="/admin/settings" class="sb-settings-link <%= isActive('settings') %>">
+      <span class="sb-icon"><i class="fa-solid fa-gear"></i></span>
+      <span>Settings</span>
+    </a>
+    <a href="/admin/logout" class="sb-logout-btn">
+      <i class="bi bi-box-arrow-right"></i> Logout
+    </a>
+    <div class="sb-version-pill">
+      <span class="sb-version-dot"></span> GoldenFrames v1.0 &nbsp;·&nbsp; All systems operational
+    </div>
+  </div>
+
+</aside>

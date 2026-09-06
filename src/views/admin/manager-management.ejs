@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manager Management — GoldenFrames Enterprise Admin</title>
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet">
+
+  <style>
+    :root {
+      --gf-navy: #10141f;
+      --gf-navy-2: #171c2b;
+      --gf-navy-border: #262c3d;
+      --gf-gold: #f2b544;
+      --gf-gold-dark: #d99e2b;
+      --gf-bg: #f4f5f7;
+      --gf-card: #ffffff;
+      --gf-border: #e7e8ec;
+      --gf-text: #1b1e27;
+      --gf-muted: #8b8f9a;
+      --gf-green: #2fa860;
+      --gf-green-bg: #e9f7ee;
+      --gf-purple: #a5b4fc;
+      --gf-red: #e0574c;
+      --gf-red-bg: #fdeceb;
+      --gf-amber: #e67e22;
+      --gf-amber-bg: #fff3e0;
+    }
+
+    * { font-family: 'Inter', sans-serif; }
+
+    h1, h2, h3, h4, h5, .brand { font-family: 'Poppins', sans-serif; }
+
+    html, body {
+      height: 100%;
+      background-color: var(--gf-bg);
+      color: var(--gf-text);
+    }
+
+    /* ===== LAYOUT ===== */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ===== MAIN CONTENT ===== */
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background-color: var(--gf-card);
+      border-bottom: 1px solid var(--gf-border);
+      padding: 0.9rem 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .topbar h4 {
+      font-weight: 600;
+      font-size: 1.15rem;
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    .topbar-search { position: relative; width: 100%; max-width: 380px; }
+
+    .topbar-search input {
+      background-color: #f0f3f9;
+      border: 1px solid transparent;
+      border-radius: 20px;
+      padding: 0.45rem 1rem 0.45rem 2.3rem;
+      font-size: 0.82rem;
+      width: 100%;
+      transition: all 0.2s ease;
+    }
+
+    .topbar-search input:focus {
+      background-color: #ffffff;
+      border-color: var(--gf-gold);
+      box-shadow: 0 0 0 3px rgba(242, 181, 68, 0.15);
+      outline: none;
+    }
+
+    .topbar-search i {
+      position: absolute;
+      left: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gf-muted);
+      font-size: 0.8rem;
+    }
+
+    .topbar-right { display: flex; align-items: center; gap: 1.1rem; }
+
+    .topbar-date { color: var(--gf-muted); font-size: 0.82rem; white-space: nowrap; }
+
+    .icon-btn {
+      position: relative;
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background-color: var(--gf-bg);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gf-text);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .icon-btn .dot {
+      position: absolute;
+      top: 6px; right: 7px;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background-color: var(--gf-red);
+    }
+
+    .avatar-circle {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background-color: var(--gf-navy);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .content-scroll {
+      flex: 1;
+      padding: 1.5rem 1.75rem 1rem;
+    }
+
+    .page-title { font-weight: 700; font-size: 1.4rem; margin-bottom: 0.2rem; }
+    .page-subtitle { color: var(--gf-muted); font-size: 0.84rem; margin-bottom: 1.3rem; }
+
+    /* ===== STAT CARDS ===== */
+    .stat-card {
+      background-color: var(--gf-card);
+      border: 1px solid var(--gf-border);
+      border-radius: 12px;
+      padding: 1.1rem 1.15rem;
+      height: 100%;
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.9rem;
+    }
+
+    .stat-icon {
+      width: 36px; height: 36px;
+      border-radius: 9px;
+      background-color: var(--gf-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gf-text);
+      font-size: 0.9rem;
+    }
+
+    .stat-badge {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 0.18rem 0.5rem;
+      border-radius: 999px;
+    }
+
+    .stat-badge.up      { background-color: var(--gf-green-bg); color: var(--gf-green); }
+    .stat-badge.neutral { background-color: #fdf3e2; color: var(--gf-gold-dark); }
+    .stat-badge.danger  { background-color: var(--gf-red-bg); color: var(--gf-red); }
+    .stat-badge.warning { background-color: var(--gf-amber-bg); color: var(--gf-amber); }
+
+    .stat-label { color: var(--gf-muted); font-size: 0.78rem; margin-bottom: 0.15rem; }
+    .stat-value { font-weight: 700; font-size: 1.4rem; }
+
+    /* ===== PANELS ===== */
+    .panel {
+      background-color: var(--gf-card);
+      border: 1px solid var(--gf-border);
+      border-radius: 12px;
+      padding: 1.25rem 1.35rem;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.2rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .panel-title { font-weight: 700; font-size: 1.1rem; margin: 0; }
+
+    .btn-header-action {
+      background-color: #ffffff;
+      border: 1px solid var(--gf-border);
+      color: var(--gf-text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.4rem 0.85rem;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.15s ease;
+    }
+
+    .btn-header-action:hover { background-color: var(--gf-bg); border-color: #d0d3dc; }
+
+    /* ===== FILTER & TAB CONTROLS ===== */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: #f0f3f9;
+      padding: 0.3rem;
+      border-radius: 10px;
+      margin-bottom: 1.2rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .status-tabs { display: flex; align-items: center; gap: 0.25rem; }
+
+    .tab-pill {
+      border: none;
+      background: transparent;
+      color: var(--gf-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.4rem 0.95rem;
+      border-radius: 7px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      transition: all 0.15s ease;
+    }
+
+    .tab-pill:hover { color: var(--gf-text); }
+    .tab-pill.active { background-color: var(--gf-navy); color: #ffffff; }
+
+    .sort-dropdown {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding-right: 0.4rem;
+    }
+
+    .sort-dropdown select {
+      background-color: #ffffff;
+      border: 1px solid var(--gf-border);
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--gf-text);
+      padding: 0.35rem 0.75rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* ===== TABLE STYLING ===== */
+    .table-responsive { border-radius: 8px; }
+
+    .users-table {
+      width: 100%;
+      margin-bottom: 0;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    .users-table th {
+      background-color: #ffffff;
+      color: var(--gf-muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.75rem 0.85rem;
+      border-bottom: 1px solid var(--gf-border);
+      white-space: nowrap;
+    }
+
+    .users-table td {
+      padding: 0.85rem 0.85rem;
+      font-size: 0.82rem;
+      vertical-align: middle;
+      border-bottom: 1px solid #f0f1f4;
+      background-color: #ffffff;
+      color: var(--gf-text);
+    }
+
+    .users-table tr:last-child td { border-bottom: none; }
+
+    .user-avatar-badge {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background-color: #e2e8f0;
+      color: #334155;
+      font-weight: 600;
+      font-size: 0.74rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .user-id-text    { color: var(--gf-muted); font-weight: 600; font-size: 0.78rem; }
+    .manager-name-text  { font-weight: 600; color: var(--gf-text); }
+    .manager-email-text { color: #525866; }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-badge.active   { background-color: var(--gf-green-bg); color: var(--gf-green); }
+    .status-badge.blocked  { background-color: var(--gf-red-bg); color: var(--gf-red); }
+    .status-badge.pending  { background-color: var(--gf-amber-bg); color: var(--gf-amber); }
+
+    .action-btn {
+      background: none;
+      border: none;
+      color: var(--gf-muted);
+      padding: 0.3rem 0.6rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.15s ease;
+    }
+
+    .action-btn:hover,
+    .action-btn.active {
+      background-color: #10141f;
+      color: #ffffff;
+    }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+      text-align: center;
+      padding: 3.5rem 1rem;
+    }
+
+    .empty-state-icon {
+      width: 56px; height: 56px;
+      border-radius: 14px;
+      background-color: var(--gf-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+      font-size: 1.4rem;
+      color: var(--gf-muted);
+    }
+
+    .empty-state h6 { font-weight: 600; margin-bottom: 0.3rem; }
+    .empty-state p  { color: var(--gf-muted); font-size: 0.82rem; }
+
+    /* ===== PAGINATION ===== */
+    .table-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 1.2rem;
+      margin-top: 0.5rem;
+      border-top: 1px solid var(--gf-border);
+      flex-wrap: wrap;
+      gap: 0.8rem;
+    }
+
+    .pagination-info {
+      font-size: 0.78rem;
+      color: var(--gf-muted);
+    }
+
+    .pagination-info strong { color: var(--gf-text); }
+
+    .pagination-container { display: flex; align-items: center; gap: 0.3rem; }
+
+    .page-btn {
+      width: 28px; height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--gf-border);
+      background-color: #ffffff;
+      color: var(--gf-text);
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .page-btn:hover { background-color: var(--gf-bg); color: var(--gf-text); }
+
+    .page-btn.active {
+      background-color: var(--gf-navy);
+      border-color: var(--gf-navy);
+      color: #ffffff;
+    }
+
+    .page-btn.disabled {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .page-ellipsis { font-size: 0.75rem; color: var(--gf-muted); padding: 0 0.2rem; }
+
+    /* ===== FOOTER ===== */
+    .dash-footer {
+      padding: 1rem 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--gf-muted);
+    }
+
+    .dash-footer a { color: var(--gf-muted); text-decoration: none; margin-left: 1.2rem; }
+    .dash-footer a:hover { color: var(--gf-text); }
+
+    /* ===== ACTION POPUP ===== */
+    .user-action-popup {
+      position: fixed !important;
+      z-index: 9999 !important;
+      width: 200px;
+      background-color: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12), 0 4px 10px rgba(0, 0, 0, 0.04);
+      border: 1px solid #e7e8ec;
+      padding: 0.5rem;
+      opacity: 0;
+      transform: scale(0.94);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      pointer-events: none;
+      visibility: hidden;
+      display: block;
+    }
+
+    .user-action-popup.show {
+      opacity: 1 !important;
+      transform: scale(1) !important;
+      pointer-events: auto !important;
+      visibility: visible !important;
+      display: block !important;
+    }
+
+    .action-popup-header {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: #8b8f9a;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.5rem 0.4rem 0.5rem;
+    }
+
+    .action-menu-divider { height: 1px; background-color: #f0f1f4; margin: 0.3rem 0; }
+
+    .action-menu-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.5rem 0.5rem;
+      border-radius: 8px;
+      color: var(--gf-text);
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .action-menu-item:hover { background-color: var(--gf-bg); }
+
+    .action-icon-wrapper {
+      width: 20px; height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      color: var(--gf-text);
+      margin-top: 0.1rem;
+      flex-shrink: 0;
+    }
+
+    .action-icon-wrapper.success-icon { color: var(--gf-green); }
+    .action-icon-wrapper.warning-icon { color: var(--gf-red); }
+
+    .action-menu-content { display: flex; flex-direction: column; }
+
+    .action-menu-title {
+      font-weight: 600;
+      font-size: 0.78rem;
+      line-height: 1.2;
+      color: var(--gf-text);
+    }
+
+    .action-menu-subtitle {
+      font-size: 0.68rem;
+      color: var(--gf-muted);
+      line-height: 1.25;
+      margin-top: 0.15rem;
+    }
+
+    @media (max-width: 991.98px) {
+      .mobile-toggle { display: inline-flex !important; }
+      .topbar-search { max-width: 220px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <%- include("partials/sidebar", { currentPage: 'manager' }) %>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+
+      <!-- TOPBAR -->
+      <div class="topbar">
+        <div class="d-flex align-items-center gap-3">
+          <button class="btn btn-sm btn-light mobile-toggle d-none" id="mobileToggle">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <h4>Manager Management</h4>
+        </div>
+
+        <!-- Search form -->
+        <form id="searchForm" method="GET" action="/admin/manager" class="topbar-search" autocomplete="off">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input
+            type="text"
+            id="searchInput"
+            name="search"
+            placeholder="Search managers, email, theater..."
+            value="<%= typeof filters !== 'undefined' ? filters.search : '' %>"
+          >
+          <input type="hidden" name="status" value="<%= typeof filters !== 'undefined' ? filters.status : 'all' %>">
+          <input type="hidden" name="sort"   value="<%= typeof filters !== 'undefined' ? filters.sort : 'newest' %>">
+        </form>
+
+        <div class="topbar-right">
+          <span class="topbar-date" id="topbarDate"></span>
+          <button class="icon-btn"><i class="fa-solid fa-bell"></i><span class="dot"></span></button>
+          <div class="avatar-circle">GF</div>
+        </div>
+      </div>
+
+      <div class="content-scroll">
+
+        <!-- PAGE INTRO -->
+        <div>
+          <h2 class="page-title">Manager Management</h2>
+          <p class="page-subtitle">Manage theater managers and control portal permissions.</p>
+        </div>
+
+        <!-- STAT CARDS -->
+        <div class="row g-3 mb-3">
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+              <div class="stat-top">
+                <div class="stat-icon"><i class="fa-solid fa-user-tie"></i></div>
+                <span class="stat-badge up"><i class="fa-solid fa-arrow-trend-up me-1"></i>Live</span>
+              </div>
+              <div class="stat-label">Total Managers</div>
+              <div class="stat-value"><%= typeof stats !== 'undefined' ? stats.totalManagers.toLocaleString() : '—' %></div>
+            </div>
+          </div>
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+              <div class="stat-top">
+                <div class="stat-icon" style="color: var(--gf-green);"><i class="fa-solid fa-circle-check"></i></div>
+                <span class="stat-badge up"><i class="fa-solid fa-arrow-trend-up me-1"></i>Live</span>
+              </div>
+              <div class="stat-label">Active Managers</div>
+              <div class="stat-value"><%= typeof stats !== 'undefined' ? stats.activeManagers.toLocaleString() : '—' %></div>
+            </div>
+          </div>
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+              <div class="stat-top">
+                <div class="stat-icon" style="color: var(--gf-amber);"><i class="fa-solid fa-clock"></i></div>
+                <span class="stat-badge warning"><i class="fa-solid fa-arrow-right me-1"></i>Review</span>
+              </div>
+              <div class="stat-label">Pending Approval</div>
+              <div class="stat-value"><%= typeof stats !== 'undefined' ? stats.pendingManagers.toLocaleString() : '—' %></div>
+            </div>
+          </div>
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+              <div class="stat-top">
+                <div class="stat-icon" style="color: var(--gf-red);"><i class="fa-solid fa-ban"></i></div>
+                <span class="stat-badge danger"><i class="fa-solid fa-arrow-trend-up me-1"></i>Live</span>
+              </div>
+              <div class="stat-label">Blocked Managers</div>
+              <div class="stat-value"><%= typeof stats !== 'undefined' ? stats.blockedManagers.toLocaleString() : '—' %></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MANAGERS DIRECTORY PANEL -->
+        <div class="panel">
+          <div class="panel-header">
+            <h5 class="panel-title">Managers Directory</h5>
+            <div class="d-flex gap-2">
+              <button class="btn-header-action"><i class="fa-solid fa-arrow-up-from-bracket"></i> Export Managers</button>
+            </div>
+          </div>
+
+          <!-- FILTER BAR -->
+          <%
+            const currentFilters = typeof filters !== 'undefined' ? filters : { search: '', status: 'all', sort: 'newest' };
+            const currentSearch  = currentFilters.search || '';
+            const currentStatus  = currentFilters.status || 'all';
+            const currentSort    = currentFilters.sort   || 'newest';
+
+            function buildUrl(overrides) {
+              const params = Object.assign({}, { search: currentSearch, status: currentStatus, sort: currentSort, page: 1 }, overrides);
+              const qs = Object.entries(params)
+                .filter(([, v]) => v !== '' && v !== null && v !== undefined)
+                .map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(v))
+                .join('&');
+              return '/admin/manager' + (qs ? '?' + qs : '');
+            }
+          %>
+
+          <div class="filter-bar">
+            <div class="status-tabs">
+              <a href="<%= buildUrl({ status: 'all' }) %>"
+                 class="tab-pill <%= currentStatus === 'all' ? 'active' : '' %>">All Managers</a>
+              <a href="<%= buildUrl({ status: 'active' }) %>"
+                 class="tab-pill <%= currentStatus === 'active' ? 'active' : '' %>">Active</a>
+              <a href="<%= buildUrl({ status: 'pending' }) %>"
+                 class="tab-pill <%= currentStatus === 'pending' ? 'active' : '' %>">Pending</a>
+              <a href="<%= buildUrl({ status: 'blocked' }) %>"
+                 class="tab-pill <%= currentStatus === 'blocked' ? 'active' : '' %>">Blocked</a>
+            </div>
+
+            <div class="sort-dropdown">
+              <span style="font-size: 0.78rem; color: var(--gf-muted); font-weight: 500;">Sort by:</span>
+              <select id="sortSelect" onchange="applySort(this.value)">
+                <option value="newest" <%= currentSort === 'newest' ? 'selected' : '' %>>Newest First</option>
+                <option value="oldest" <%= currentSort === 'oldest' ? 'selected' : '' %>>Oldest First</option>
+                <option value="name"   <%= currentSort === 'name'   ? 'selected' : '' %>>Name A–Z</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- MANAGERS TABLE -->
+          <div class="table-responsive">
+            <table class="users-table" id="managersTable">
+              <thead>
+                <tr>
+                  <th>Manager ID</th>
+                  <th>Manager Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Assigned Theater</th>
+                  <th>Reg. Date</th>
+                  <th>Status</th>
+                  <th style="text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (typeof managers !== 'undefined' && managers && managers.length > 0) { %>
+                  <% managers.forEach(function(mgr, index) { %>
+                    <% var pgObj = (typeof pagination !== 'undefined' && pagination) ? pagination : { currentPage: 1, limit: 10 }; %>
+                    <% var globalIndex = ((pgObj.currentPage - 1) * pgObj.limit) + index + 1; %>
+                    <tr data-id="<%= mgr._id %>" data-blocked="<%= mgr.isBlocked ? 'true' : 'false' %>">
+                      <td><span class="user-id-text">MNG-<%= 9000 + (globalIndex - 1) %></span></td>
+                      <td>
+                        <div class="d-flex align-items-center gap-2">
+                          <div class="user-avatar-badge">
+                            <%= mgr.name ? mgr.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : 'M' %>
+                          </div>
+                          <span class="manager-name-text"><%= mgr.name %></span>
+                        </div>
+                      </td>
+                      <td><span class="manager-email-text"><%= mgr.email %></span></td>
+                      <td><%= mgr.phone || '—' %></td>
+                      <td><span class="badge bg-light text-dark border"><%= mgr.theaterName || 'Unassigned' %></span></td>
+                      <td><%= new Date(mgr.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %></td>
+                      <td>
+                        <% if (mgr.isBlocked) { %>
+                          <span class="status-badge blocked">Blocked</span>
+                        <% } else if (mgr.isVerified) { %>
+                          <span class="status-badge active">Active</span>
+                        <% } else { %>
+                          <span class="status-badge pending">Pending</span>
+                        <% } %>
+                      </td>
+                      <td style="text-align: right;">
+                        <button
+                          type="button"
+                          class="action-btn"
+                          title="Actions"
+                          data-id="<%= mgr._id %>"
+                          data-blocked="<%= mgr.isBlocked ? 'true' : 'false' %>"
+                          onclick="toggleManagerActionMenu(event, this)"
+                        >
+                          <i class="fa-solid fa-ellipsis-vertical"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  <% }); %>
+                <% } else { %>
+                  <tr>
+                    <td colspan="8">
+                      <div class="empty-state">
+                        <div class="empty-state-icon"><i class="fa-solid fa-user-slash"></i></div>
+                        <h6>No managers found</h6>
+                        <p>Try adjusting your search or filter criteria.</p>
+                      </div>
+                    </td>
+                  </tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- TABLE FOOTER / PAGINATION -->
+          <div class="table-footer">
+            <%
+              const pg = typeof pagination !== 'undefined' && pagination ? pagination : null;
+              const startItem = pg ? ((pg.currentPage - 1) * pg.limit) + 1 : 1;
+              const endItem   = pg ? Math.min(pg.currentPage * pg.limit, pg.totalCount) : (managers ? managers.length : 0);
+              const totalCount = pg ? pg.totalCount : (managers ? managers.length : 0);
+            %>
+            <div class="pagination-info">
+              <% if (pg && pg.totalCount > 0) { %>
+                Showing <strong><%= startItem %>–<%= endItem %></strong> of <strong><%= totalCount %></strong> managers
+              <% } else { %>
+                No managers to display
+              <% } %>
+            </div>
+
+            <% if (pg && pg.totalPages > 1) { %>
+              <nav class="pagination-container" aria-label="Manager pagination">
+                <!-- Prev -->
+                <% if (pg.hasPrev) { %>
+                  <a href="<%= buildUrl({ page: pg.currentPage - 1 }) %>" class="page-btn" aria-label="Previous page">
+                    <i class="fa-solid fa-chevron-left" style="font-size: 0.65rem;"></i>
+                  </a>
+                <% } else { %>
+                  <span class="page-btn disabled" aria-disabled="true">
+                    <i class="fa-solid fa-chevron-left" style="font-size: 0.65rem;"></i>
+                  </span>
+                <% } %>
+
+                <%
+                  const tp = pg.totalPages;
+                  const cp = pg.currentPage;
+                  const pages = [];
+                  for (let i = 1; i <= tp; i++) {
+                    if (i === 1 || i === tp || (i >= cp - 1 && i <= cp + 1)) {
+                      pages.push(i);
+                    }
+                  }
+                  let prevPage = null;
+                %>
+                <% pages.forEach(function(p) { %>
+                  <% if (prevPage !== null && p - prevPage > 1) { %>
+                    <span class="page-ellipsis">…</span>
+                  <% } %>
+                  <a
+                    href="<%= buildUrl({ page: p }) %>"
+                    class="page-btn <%= p === cp ? 'active' : '' %>"
+                    aria-current="<%= p === cp ? 'page' : '' %>"
+                  ><%= p %></a>
+                  <% prevPage = p; %>
+                <% }); %>
+
+                <!-- Next -->
+                <% if (pg.hasNext) { %>
+                  <a href="<%= buildUrl({ page: pg.currentPage + 1 }) %>" class="page-btn" aria-label="Next page">
+                    <i class="fa-solid fa-chevron-right" style="font-size: 0.65rem;"></i>
+                  </a>
+                <% } else { %>
+                  <span class="page-btn disabled" aria-disabled="true">
+                    <i class="fa-solid fa-chevron-right" style="font-size: 0.65rem;"></i>
+                  </span>
+                <% } %>
+              </nav>
+            <% } %>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- FOOTER -->
+      <div class="dash-footer">
+        <div>© 2024 GoldenFrames Enterprise. All rights reserved.</div>
+        <div>
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+          <a href="#">API Status</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Manager Details Modal -->
+  <div class="modal fade" id="managerDetailsModal" tabindex="-1" aria-labelledby="managerDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="border-radius: 14px; border: 1px solid var(--gf-border);">
+        <div class="modal-header" style="border-bottom: 1px solid var(--gf-border); padding: 1.1rem 1.4rem;">
+          <h5 class="modal-title" id="managerDetailsModalLabel" style="font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 1rem;">
+            Manager Details
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="managerDetailsBody" style="padding: 1.4rem;">
+          <p class="text-muted" style="font-size: 0.85rem;">Loading manager details…</p>
+        </div>
+        <div class="modal-footer" style="border-top: 1px solid var(--gf-border); padding: 0.85rem 1.4rem;">
+          <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    document.getElementById('topbarDate').textContent = new Date().toLocaleDateString('en-US', {
+      year: 'numeric', month: 'short', day: 'numeric'
+    });
+
+    const sidebar = document.getElementById('sidebar');
+    const mobileToggle = document.getElementById('mobileToggle');
+    if (mobileToggle) {
+      mobileToggle.addEventListener('click', () => sidebar.classList.toggle('open'));
+    }
+
+    function applySort(sortValue) {
+      const url  = new URL(window.location.href);
+      url.searchParams.set('sort', sortValue);
+      url.searchParams.set('page', '1');
+      window.location.href = url.toString();
+    }
+
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput) {
+      searchInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          document.getElementById('searchForm').submit();
+        }
+      });
+    }
+  </script>
+
+  <!-- Action Popup Engine -->
+  <script src="/js/admin/manager-management.js"></script>
+
+</body>
+
+</html>

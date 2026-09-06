@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoldenFrames – Experience Cinema Beyond the Screen</title>
+    <meta name="description" content="Book premium movie tickets, reserve luxury seats and experience cinema like never before with GoldenFrames.">
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Home Stylesheet -->
+    <link rel="stylesheet" href="/css/user/home.css">
+      <!-- Navbar CSS -->
+    <link rel="stylesheet" href="/css/user/navbar.css">
+</head>
+<body>
+
+
+
+<%- include("./partials/navbar") %>
+
+
+<!-- ===================== NAVBAR ===================== -->
+<!-- <header class="gf-navbar" id="gf-navbar">
+    <nav class="gf-nav-inner" aria-label="Main navigation"> -->
+        <!-- Logo -->
+        <!-- <a href="/home" class="gf-logo" id="nav-logo" aria-label="GoldenFrames Home">
+            <svg width="28" height="28" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M18 2H6C4.9 2 4 2.9 4 4v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h2v2H6V4zm0 4h2v2H6V8zm0 4h2v2H6v-2zm0 4h2v2H6v-2zm12 4H10v-2h8v2zm0-4H10v-2h8v2zm0-4H10V8h8v2zm0-4H10V4h8v2z"/>
+            </svg>
+            <span>GoldenFrames</span>
+        </a> -->
+
+        <!-- Nav Links -->
+        <!-- <ul class="gf-nav-links" id="gf-nav-links" role="list">
+            <li><a href="/home" class="gf-nav-link active" id="nav-home">Home</a></li>
+            <li><a href="#" class="gf-nav-link" id="nav-tickets">Tickets</a></li>
+            <li><a href="#now-showing" class="gf-nav-link" id="nav-showing">Now Showing</a></li>
+
+            <li><a href="#coming-soon" class="gf-nav-link" id="nav-coming">Coming Soon</a></li>
+        </ul>
+        <div class="d-flex justify-content-end p-3">
+            <a href="/logout" class="btn btn-danger">
+                Logout
+            </a>
+        </div> -->
+
+        <!-- Right Actions -->
+        <!-- <div class="gf-nav-actions">
+            <div class="gf-search-bar" id="nav-search-bar">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" placeholder="Search movies…" id="nav-search-input" aria-label="Search movies">
+            </div>
+            <button class="gf-nav-icon-btn" id="nav-notifications-btn" aria-label="Notifications">
+                <i class="bi bi-bell"></i>
+                <span class="gf-badge">3</span>
+            </button>
+            <div class="gf-avatar" id="nav-avatar-btn" role="button" tabindex="0" aria-label="User menu">
+                <i class="bi bi-person-fill"></i>
+            </div>
+            <!-- Mobile hamburger -->
+            <!-- <button class="gf-hamburger" id="gf-hamburger" aria-label="Toggle menu" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+</header> -->
+
+<!-- ===================== HERO ===================== -->
+<section class="gf-hero" id="hero" aria-label="Hero Banner">
+    <div class="gf-hero-bg"></div>
+    <div class="gf-hero-overlay"></div>
+
+    <div class="gf-hero-content">
+        <div class="gf-hero-badge">
+            <i class="bi bi-star-fill"></i> Featured Film
+        </div>
+        <h1 class="gf-hero-title">
+            Experience Cinema<br>
+            <em>Beyond</em> the Screen
+        </h1>
+        <p class="gf-hero-desc">Redefine your movie nights with 4K Dolby Atmos, velvet recliner seating,<br class="d-none d-md-block"> and the gold standard of cinematic luxury.</p>
+        <div class="gf-hero-actions">
+            <a href="#now-showing" class="btn-gold-hero" id="hero-book-btn">
+                <i class="bi bi-ticket-perforated-fill"></i> Book Tickets
+            </a>
+            <a href="#" class="btn-trailer-hero" id="hero-trailer-btn">
+                <i class="bi bi-play-circle-fill"></i> Watch Trailer
+            </a>
+        </div>
+    </div> 
+
+    <!-- Featured movie card overlay -->
+    <div class="gf-hero-card" id="hero-movie-card" aria-label="Featured movie card">
+        <img src="/images/movie-poster-1.png" alt="Featured film poster" class="gf-hero-card-img">
+        <div class="gf-hero-card-info">
+            <span class="gf-hero-card-title">Shadows of Eternity</span>
+            <span class="gf-hero-card-meta">
+                <i class="bi bi-star-fill text-warning"></i> 8.7 &bull; Action / Thriller
+            </span>
+        </div>
+    </div> 
+
+    <!-- Scroll cue -->
+    <div class="gf-hero-scroll" aria-hidden="true">
+        <span class="scroll-dot"></span>
+    </div>
+</section>
+
+
+
+<!-- ===================== SEARCH / FILTER BAR ===================== -->
+<!-- <section class="gf-filter-bar" id="filter-bar" aria-label="Movie search filters">
+    <div class="gf-filter-inner">
+        <div class="gf-filter-group">
+            <label for="filter-movie" class="gf-filter-label"><i class="bi bi-film"></i> Movie</label>
+            <input type="text" id="filter-movie" class="gf-filter-input" placeholder="Search title…">
+        </div>
+        <div class="gf-filter-divider" aria-hidden="true"></div>
+        <div class="gf-filter-group">
+            <label for="filter-date" class="gf-filter-label"><i class="bi bi-calendar3"></i> Date</label>
+            <input type="date" id="filter-date" class="gf-filter-input">
+        </div>
+        <div class="gf-filter-divider" aria-hidden="true"></div>
+        <div class="gf-filter-group">
+            <label for="filter-time" class="gf-filter-label"><i class="bi bi-clock"></i> Time</label>
+            <select id="filter-time" class="gf-filter-input">
+                <option value="">All Times</option>
+                <option>Morning (9AM–12PM)</option>
+                <option>Afternoon (12PM–5PM)</option>
+                <option>Evening (5PM–9PM)</option>
+                <option>Night (9PM+)</option>
+            </select>
+        </div>
+        <div class="gf-filter-divider" aria-hidden="true"></div>
+        <div class="gf-filter-group">
+            <label for="filter-genre" class="gf-filter-label"><i class="bi bi-collection-play"></i> Genre</label>
+            <select id="filter-genre" class="gf-filter-input">
+                <option value="">All Genres</option>
+                <option>Action</option>
+                <option>Drama</option>
+                <option>Comedy</option>
+                <option>Sci-Fi</option>
+                <option>Thriller</option>
+                <option>Horror</option>
+                <option>Romance</option>
+            </select>
+        </div>
+        <button class="btn-filter-search" id="filter-search-btn" aria-label="Search movies">
+            <i class="bi bi-search"></i> Search
+        </button>
+    </div>
+</section> -->
+
+<!-- ===================== TRENDING NOW ===================== -->
+<section class="gf-section" id="trending" aria-labelledby="trending-heading">
+    <div class="gf-section-header">
+        <div>
+            <h2 class="gf-section-title" id="trending-heading">Trending Now</h2>
+            <p class="gf-section-subtitle">Most-booked films this week</p>
+        </div>
+        <div class="gf-scroll-controls">
+            <button class="gf-scroll-btn" id="trending-prev" aria-label="Scroll left"><i class="bi bi-chevron-left"></i></button>
+            <button class="gf-scroll-btn" id="trending-next" aria-label="Scroll right"><i class="bi bi-chevron-right"></i></button>
+        </div>
+    </div>
+
+    <div class="gf-cards-track" id="trending-track" role="list">
+        <!-- Card -->
+        <article class="gf-movie-card" id="movie-intermission" role="listitem">
+            <div class="gf-movie-poster-wrap">
+                <img src="https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=300&q=80" alt="Intermission poster" class="gf-movie-poster" loading="lazy">
+                <div class="gf-movie-overlay">
+                    <button class="gf-play-btn" aria-label="Play trailer for Intermission"><i class="bi bi-play-fill"></i></button>
+                </div>
+                <span class="gf-badge-rating">8.1</span>
+                <span class="gf-badge-tag">PG-13</span>
+            </div>
+            <div class="gf-movie-info">
+                <h3 class="gf-movie-title">Intermission</h3>
+                <p class="gf-movie-meta">Drama &bull; 2h 18m</p>
+            </div>
+        </article>
+
+        <article class="gf-movie-card" id="movie-horizon" role="listitem">
+            <div class="gf-movie-poster-wrap">
+                <img src="https://images.unsplash.com/photo-1470813740244-df37b8c1edcb?w=300&q=80" alt="The Gilded Edge poster" class="gf-movie-poster" loading="lazy">
+                <div class="gf-movie-overlay">
+                    <button class="gf-play-btn" aria-label="Play trailer for The Gilded Edge"><i class="bi bi-play-fill"></i></button>
+                </div>
+                <span class="gf-badge-rating">9.2</span>
+                <span class="gf-badge-tag">R</span>
+            </div>
+            <div class="gf-movie-info">
+                <h3 class="gf-movie-title">The Gilded Edge</h3>
+                <p class="gf-movie-meta">Sci-Fi &bull; 2h 45m</p>
+            </div>
+        </article>
+
+        <article class="gf-movie-card" id="movie-citybella" role="listitem">
+            <div class="gf-movie-poster-wrap">
+                <img src="https://images.unsplash.com/photo-1435224668334-0f82ec57b605?w=300&q=80" alt="City in Bella poster" class="gf-movie-poster" loading="lazy">
+                <div class="gf-movie-overlay">
+                    <button class="gf-play-btn" aria-label="Play trailer for City in Bella"><i class="bi bi-play-fill"></i></button>
+                </div>
+                <span class="gf-badge-rating">7.4</span>
+                <span class="gf-badge-tag">PG</span>
+            </div>
+            <div class="gf-movie-info">
+                <h3 class="gf-movie-title">City in Bella</h3>
+                <p class="gf-movie-meta">Romance &bull; 1h 52m</p>
+            </div>
+        </article>
+
+        <article class="gf-movie-card" id="movie-beyond" role="listitem">
+            <div class="gf-movie-poster-wrap">
+                <img src="https://images.unsplash.com/photo-1451188502541-13943edb6acf?w=300&q=80" alt="Apex Moment poster" class="gf-movie-poster" loading="lazy">
+                <div class="gf-movie-overlay">
+                    <button class="gf-play-btn" aria-label="Play trailer for Apex Moment"><i class="bi bi-play-fill"></i></button>
+                </div>
+                <span class="gf-badge-rating">8.9</span>
+                <span class="gf-badge-tag">PG-13</span>
+            </div>
+            <div class="gf-movie-info">
+                <h3 class="gf-movie-title">Apex Moment</h3>
+                <p class="gf-movie-meta">Action &bull; 2h 22m</p>
+            </div>
+        </article>
+
+        <article class="gf-movie-card" id="movie-eternal" role="listitem">
+            <div class="gf-movie-poster-wrap">
+                <img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=300&q=80" alt="Eternal Dusk poster" class="gf-movie-poster" loading="lazy">
+                <div class="gf-movie-overlay">
+                    <button class="gf-play-btn" aria-label="Play trailer for Eternal Dusk"><i class="bi bi-play-fill"></i></button>
+                </div>
+                <span class="gf-badge-rating">7.8</span>
+                <span class="gf-badge-tag">R</span>
+            </div>
+            <div class="gf-movie-info">
+                <h3 class="gf-movie-title">Eternal Dusk</h3>
+                <p class="gf-movie-meta">Thriller &bull; 2h 05m</p>
+            </div>
+        </article>
+
+        <article class="gf-movie-card" id="movie-quantum" role="listitem">
+            <div class="gf-movie-poster-wrap">
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&q=80" alt="Quantum Falls poster" class="gf-movie-poster" loading="lazy">
+                <div class="gf-movie-overlay">
+                    <button class="gf-play-btn" aria-label="Play trailer for Quantum Falls"><i class="bi bi-play-fill"></i></button>
+                </div>
+                <span class="gf-badge-rating">8.3</span>
+                <span class="gf-badge-tag">PG-13</span>
+            </div>
+            <div class="gf-movie-info">
+                <h3 class="gf-movie-title">Quantum Falls</h3>
+                <p class="gf-movie-meta">Sci-Fi &bull; 2h 38m</p>
+            </div>
+        </article>
+    </div>
+</section>
+
+<!-- ===================== NOW SHOWING ===================== -->
+<section class="gf-section" id="now-showing" aria-labelledby="now-showing-heading">
+    <div class="gf-section-header">
+        <div>
+            <h2 class="gf-section-title" id="now-showing-heading">Now Showing</h2>
+            <p class="gf-section-subtitle">In cinemas near you</p>
+        </div>
+        <a href="#" class="gf-view-all" id="now-showing-view-all">View All <i class="bi bi-arrow-right"></i></a>
+    </div>
+
+    <div class="gf-showing-grid" id="now-showing-grid" role="list">
+        <!-- Wide Card 1 -->
+        <article class="gf-showing-card" id="show-card-1" role="listitem">
+            <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="Tangled Wolf poster" class="gf-showing-poster" loading="lazy">
+            <div class="gf-showing-overlay">
+                <span class="gf-showing-badge">
+                    <i class="bi bi-star-fill"></i> 7.6
+                </span>
+                <div class="gf-showing-info">
+                    <h3 class="gf-showing-title">Tangled Wolf</h3>
+                    <p class="gf-showing-meta">Action / Adventure &bull; 2h 14m</p>
+                    <a href="#" class="gf-showing-book-btn" id="book-tangled-wolf">Book Now</a>
+                </div>
+            </div>
+        </article>
+
+        <article class="gf-showing-card" id="show-card-2" role="listitem">
+            <img src="https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=600&q=80" alt="Amber Habit poster" class="gf-showing-poster" loading="lazy">
+            <div class="gf-showing-overlay">
+                <span class="gf-showing-badge">
+                    <i class="bi bi-star-fill"></i> 8.4
+                </span>
+                <div class="gf-showing-info">
+                    <h3 class="gf-showing-title">Amber Habit</h3>
+                    <p class="gf-showing-meta">Drama / Thriller &bull; 1h 58m</p>
+                    <a href="#" class="gf-showing-book-btn" id="book-amber-habit">Book Now</a>
+                </div>
+            </div>
+        </article>
+
+        <article class="gf-showing-card" id="show-card-3" role="listitem">
+            <img src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=600&q=80" alt="Neon Pilot poster" class="gf-showing-poster" loading="lazy">
+            <div class="gf-showing-overlay">
+                <span class="gf-showing-badge">
+                    <i class="bi bi-star-fill"></i> 9.1
+                </span>
+                <div class="gf-showing-info">
+                    <h3 class="gf-showing-title">NeonPilot</h3>
+                    <p class="gf-showing-meta">Sci-Fi / Action &bull; 2h 31m</p>
+                    <a href="#" class="gf-showing-book-btn" id="book-neonpilot">Book Now</a>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+
+<!-- ===================== GOLD STANDARD (FEATURES) ===================== -->
+<section class="gf-features" id="features" aria-labelledby="features-heading">
+    <div class="gf-features-inner">
+        <div class="gf-features-text">
+            <h2 class="gf-features-title" id="features-heading">The Gold Standard of Viewing</h2>
+            <p class="gf-features-desc">Every seat, every sound, every frame — crafted for those who refuse to compromise on the ultimate movie experience.</p>
+        </div>
+        <div class="gf-features-grid">
+            <div class="gf-feature-item" id="feature-picture">
+                <div class="gf-feature-icon"><i class="bi bi-display" aria-hidden="true"></i></div>
+                <h3 class="gf-feature-name">Best Picture<br>Quality</h3>
+                <p class="gf-feature-desc">True 4K laser projection with HDR10+ on every screen.</p>
+            </div>
+            <div class="gf-feature-item" id="feature-audio">
+                <div class="gf-feature-icon"><i class="bi bi-speaker-fill" aria-hidden="true"></i></div>
+                <h3 class="gf-feature-name">Dolby Atmos<br>Sound</h3>
+                <p class="gf-feature-desc">360° immersive audio that puts you inside the story.</p>
+            </div>
+            <div class="gf-feature-item" id="feature-seating">
+                <div class="gf-feature-icon"><i class="bi bi-compass" aria-hidden="true"></i></div>
+                <h3 class="gf-feature-name">Luxury<br>Seating</h3>
+                <p class="gf-feature-desc">Electric recliners with premium velvet upholstery.</p>
+            </div>
+            <div class="gf-feature-item" id="feature-dining">
+                <div class="gf-feature-icon"><i class="bi bi-cup-hot-fill" aria-hidden="true"></i></div>
+                <h3 class="gf-feature-name">In-Seat<br>Dining</h3>
+                <p class="gf-feature-desc">Gourmet food and drinks delivered right to your seat.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== COMING SOON ===================== -->
+<section class="gf-section" id="coming-soon" aria-labelledby="coming-soon-heading">
+    <div class="gf-section-header">
+        <div>
+            <h2 class="gf-section-title" id="coming-soon-heading">Coming Soon</h2>
+            <p class="gf-section-subtitle">Mark your calendars</p>
+        </div>
+        <a href="#" class="gf-view-all" id="coming-soon-view-all">View Release Schedule <i class="bi bi-arrow-right"></i></a>
+    </div>
+
+    <div class="gf-cards-track" id="coming-soon-track" role="list">
+        <article class="gf-coming-card" id="coming-black-ground" role="listitem">
+            <div class="gf-coming-poster-wrap">
+                <img src="https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=300&q=80" alt="Black Ground poster" class="gf-coming-poster" loading="lazy">
+                <div class="gf-coming-date-tag">AUG 14</div>
+            </div>
+            <h3 class="gf-coming-title">Black Ground</h3>
+            <p class="gf-coming-genre">Documentary</p>
+        </article>
+
+        <article class="gf-coming-card" id="coming-clockwork" role="listitem">
+            <div class="gf-coming-poster-wrap">
+                <img src="https://images.unsplash.com/photo-1462332420958-a05d1e002413?w=300&q=80" alt="Clockwork poster" class="gf-coming-poster" loading="lazy">
+                <div class="gf-coming-date-tag">AUG 22</div>
+            </div>
+            <h3 class="gf-coming-title">Clockwork</h3>
+            <p class="gf-coming-genre">Sci-Fi Thriller</p>
+        </article>
+
+        <article class="gf-coming-card" id="coming-wild-era" role="listitem">
+            <div class="gf-coming-poster-wrap">
+                <img src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=300&q=80" alt="Wild Era poster" class="gf-coming-poster" loading="lazy">
+                <div class="gf-coming-date-tag">SEP 05</div>
+            </div>
+            <h3 class="gf-coming-title">Wild Era</h3>
+            <p class="gf-coming-genre">Adventure</p>
+        </article>
+
+        <article class="gf-coming-card" id="coming-stardust" role="listitem">
+            <div class="gf-coming-poster-wrap">
+                <img src="https://images.unsplash.com/photo-1446941611757-91d2c3bd3d45?w=300&q=80" alt="Stardust poster" class="gf-coming-poster" loading="lazy">
+                <div class="gf-coming-date-tag">SEP 18</div>
+            </div>
+            <h3 class="gf-coming-title">Stardust</h3>
+            <p class="gf-coming-genre">Romance / Drama</p>
+        </article>
+
+        <article class="gf-coming-card" id="coming-threshold" role="listitem">
+            <div class="gf-coming-poster-wrap">
+                <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=300&q=80" alt="Threshold poster" class="gf-coming-poster" loading="lazy">
+                <div class="gf-coming-date-tag">OCT 03</div>
+            </div>
+            <h3 class="gf-coming-title">Threshold</h3>
+            <p class="gf-coming-genre">Mystery / Horror</p>
+        </article>
+    </div>
+</section>
+
+<!-- ===================== PREMIER LOCATIONS ===================== -->
+<section class="gf-section" id="locations" aria-labelledby="locations-heading">
+    <div class="gf-section-header">
+        <div>
+            <h2 class="gf-section-title" id="locations-heading">Premier Locations</h2>
+            <p class="gf-section-subtitle">Find a GoldenFrames cinema near you</p>
+        </div>
+    </div>
+
+    <div class="gf-locations-grid">
+        <article class="gf-location-card" id="loc-manhattan">
+            <div class="gf-location-icon"><i class="bi bi-building" aria-hidden="true"></i></div>
+            <div class="gf-location-body">
+                <h3 class="gf-location-name">The Grand Manhattan</h3>
+                <p class="gf-location-addr"><i class="bi bi-geo-alt"></i> 55 West 44th St, New York, NY</p>
+                <p class="gf-location-desc">12 screens · IMAX · Dolby Cinema · Valet Parking</p>
+            </div>
+        </article>
+
+        <article class="gf-location-card" id="loc-brooklyn">
+            <div class="gf-location-icon"><i class="bi bi-buildings" aria-hidden="true"></i></div>
+            <div class="gf-location-body">
+                <h3 class="gf-location-name">GoldenFrames Brooklyn</h3>
+                <p class="gf-location-addr"><i class="bi bi-geo-alt"></i> 210 Flatbush Ave, Brooklyn, NY</p>
+                <p class="gf-location-desc">8 screens · 4DX · Premium Dining · Rooftop Lounge</p>
+            </div>
+        </article>
+
+        <article class="gf-location-card" id="loc-lexington">
+            <div class="gf-location-icon"><i class="bi bi-bank" aria-hidden="true"></i></div>
+            <div class="gf-location-body">
+                <h3 class="gf-location-name">Lexington Premium</h3>
+                <p class="gf-location-addr"><i class="bi bi-geo-alt"></i> 888 Lexington Ave, New York, NY</p>
+                <p class="gf-location-desc">6 screens · Gold Lounge · Private Suites Available</p>
+            </div>
+        </article>
+
+        <article class="gf-location-card" id="loc-plaza">
+            <div class="gf-location-icon"><i class="bi bi-gem" aria-hidden="true"></i></div>
+            <div class="gf-location-body">
+                <h3 class="gf-location-name">The Plaza Cinema</h3>
+                <p class="gf-location-addr"><i class="bi bi-geo-alt"></i> 5th Ave & 59th St, New York, NY</p>
+                <p class="gf-location-desc">10 screens · ScreenX · Full Bar · In-Seat Service</p>
+            </div>
+        </article>
+    </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="gf-footer" id="gf-footer">
+    <div class="gf-footer-inner">
+        <div class="gf-footer-brand">
+            <a href="/home" class="gf-logo" id="footer-logo" aria-label="GoldenFrames Home">
+                <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 2H6C4.9 2 4 2.9 4 4v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h2v2H6V4zm0 4h2v2H6V8zm0 4h2v2H6v-2zm0 4h2v2H6v-2zm12 4H10v-2h8v2zm0-4H10v-2h8v2zm0-4H10V8h8v2zm0-4H10V4h8v2z"/></svg>
+                <span>GoldenFrames</span>
+            </a>
+            <p class="gf-footer-tagline">The gold standard of cinema.<br>Experience movies as they were meant to be seen.</p>
+            <div class="gf-footer-socials">
+                <a href="#" class="gf-social-btn" id="footer-instagram" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                <a href="#" class="gf-social-btn" id="footer-twitter" aria-label="Twitter / X"><i class="bi bi-twitter-x"></i></a>
+                <a href="#" class="gf-social-btn" id="footer-youtube" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+            </div>
+        </div>
+
+        <nav class="gf-footer-links" aria-label="Footer navigation">
+            <div class="gf-footer-col">
+                <h4 class="gf-footer-col-title">Explore</h4>
+                <ul role="list">
+                    <li><a href="#" id="footer-now-showing">Now Showing</a></li>
+                    <li><a href="#" id="footer-coming-soon">Coming Soon</a></li>
+                    <li><a href="#" id="footer-locations">Locations</a></li>
+                    <li><a href="#" id="footer-offers">Offers</a></li>
+                </ul>
+            </div>
+            <div class="gf-footer-col">
+                <h4 class="gf-footer-col-title">Account</h4>
+                <ul role="list">
+                    <li><a href="#" id="footer-profile">My Profile</a></li>
+                    <li><a href="#" id="footer-bookings">My Bookings</a></li>
+                    <li><a href="#" id="footer-membership">Membership</a></li>
+                    <li><a href="/login" id="footer-logout">Sign Out</a></li>
+                </ul>
+            </div>
+            <div class="gf-footer-col">
+                <h4 class="gf-footer-col-title">Help</h4>
+                <ul role="list">
+                    <li><a href="#" id="footer-faq">FAQ</a></li>
+                    <li><a href="#" id="footer-support">Support</a></li>
+                    <li><a href="#" id="footer-privacy">Privacy Policy</a></li>
+                    <li><a href="#" id="footer-terms">Terms of Service</a></li>
+                </ul>
+            </div>
+        </nav>
+    </div>
+
+    <div class="gf-footer-bottom">
+        <p>&copy; 2026 GoldenFrames Premium Cinema Group. All rights reserved.</p>
+    </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Home JS -->
+<script src="/js/home.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!-- Top Navbar -->
+<header class="top-navbar">
+  <button class="icon-btn" aria-label="Notifications">
+    <i class="fa-regular fa-bell"></i>
+    <span class="badge-dot"></span>
+  </button>
+  <button class="icon-btn" aria-label="Help">
+    <i class="fa-regular fa-circle-question"></i>
+  </button>
+
+  <div class="user-profile" onclick="window.location.href='/manager/profile'" style="cursor: pointer;">
+    <% if (locals.manager && locals.manager.profileImage) { %>
+      <img src="<%= manager.profileImage %>" alt="<%= manager.name %>" class="user-avatar" id="navbar-avatar-img">
+    <% } else { %>
+      <img src="/images/manager/avatar.png" alt="Avatar" class="user-avatar" id="navbar-avatar-img">
+    <% } %>
+    <div class="user-info">
+      <p class="user-name" id="navbar-user-name"><%= locals.manager ? manager.name : "Alex Sterling" %></p>
+      <p class="user-role">THEATER MANAGER</p>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manager Dashboard — GoldenFrames Enterprise</title>
+
+  <!-- External Stylesheets -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Custom Manager Dashboard CSS -->
+  <link rel="stylesheet" href="/css/manager/dashboard.css">
+</head>
+
+<body>
+  <div class="app-wrapper">
+
+    <!-- Left Navigation Sidebar -->
+    <%- include("partials/sidebar", { currentPage: 'dashboard' }) %>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+
+      <!-- Top Navbar -->
+      <%- include("partials/header") %>
+
+      <!-- Dashboard Body -->
+      <div class="dashboard-container">
+        
+        <!-- Dashboard Overview Header -->
+        <div class="dashboard-header">
+          <h2 class="dashboard-title">Dashboard Overview</h2>
+          <p class="dashboard-subtitle">Real-time performance metrics for GoldenFrames Enterprise.</p>
+        </div>
+
+        <!-- KYC Verification Alert Card -->
+        <div class="kyc-card">
+          <div class="kyc-content">
+            <div class="kyc-icon-box">
+              <i class="fa-solid fa-shield-check"></i>
+            </div>
+            <div>
+              <h3 class="kyc-title">Complete Your KYC Verification</h3>
+              <p class="kyc-desc">Your account is currently unverified. To start managing theaters, screens, seat layouts, movies, and shows, please complete your KYC verification.</p>
+              <span class="kyc-status-pill">PENDING VERIFICATION</span>
+            </div>
+          </div>
+          <div>
+            <button class="btn btn-complete-kyc">Complete KYC</button>
+          </div>
+        </div>
+
+        <!-- Top 4 Statistics Cards -->
+        <div class="row g-3">
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+              <div class="stat-header">
+                <div class="stat-icon-wrapper">
+                  <i class="fa-solid fa-building-circle-check"></i>
+                </div>
+                <span class="badge-growth">+2 this month</span>
+              </div>
+              <div class="stat-label">Total Theaters</div>
+              <h3 class="stat-value">24</h3>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+              <div class="stat-header">
+                <div class="stat-icon-wrapper">
+                  <i class="fa-solid fa-desktop"></i>
+                </div>
+                <span class="badge-growth">+12 new</span>
+              </div>
+              <div class="stat-label">Total Screens</div>
+              <h3 class="stat-value">112</h3>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+              <div class="stat-header">
+                <div class="stat-icon-wrapper">
+                  <i class="fa-solid fa-film"></i>
+                </div>
+                <span class="badge-live">Live Now</span>
+              </div>
+              <div class="stat-label">Today's Shows</div>
+              <h3 class="stat-value">482</h3>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+              <div class="stat-header">
+                <div class="stat-icon-wrapper">
+                  <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <span class="badge-growth">+18% vs yesterday</span>
+              </div>
+              <div class="stat-label">Tickets Today</div>
+              <h3 class="stat-value">12.4k</h3>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Dashboard Layout Grid -->
+        <div class="dashboard-grid">
+          
+          <!-- Left Column (Featured Shows + Live Show Schedule) -->
+          <div class="grid-col-main">
+
+            <!-- Featured Shows Card -->
+            <div class="dashboard-card">
+              <div class="card-header-flex">
+                <h3 class="card-title-main">Featured Shows</h3>
+                <a href="/manager/shows" class="card-action-link">View All Shows &rsaquo;</a>
+              </div>
+
+              <div class="movie-cards-row">
+                <!-- Movie Card 1 -->
+                <div class="movie-card">
+                  <img src="/images/manager/chronos.png" alt="Chronos: Beyond Time" class="movie-card-bg">
+                  <div class="movie-card-gradient"></div>
+                  <span class="movie-tag tag-blockbuster">BLOCKBUSTER</span>
+                  <div class="movie-card-info">
+                    <div class="movie-occupancy-row">92%</div>
+                    <h4 class="movie-title">Chronos: Beyond Time</h4>
+                    <div class="movie-showtimes">
+                      <span class="showtime-pill">14:30</span>
+                      <span class="showtime-pill">17:30</span>
+                      <span class="showtime-pill">21:15</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Movie Card 2 -->
+                <div class="movie-card">
+                  <img src="/images/manager/frontier.png" alt="The Last Frontier" class="movie-card-bg">
+                  <div class="movie-card-gradient"></div>
+                  <span class="movie-tag tag-popular">POPULAR</span>
+                  <div class="movie-card-info">
+                    <div class="movie-occupancy-row">65%</div>
+                    <h4 class="movie-title">The Last Frontier</h4>
+                    <div class="movie-showtimes">
+                      <span class="showtime-pill">13:15</span>
+                      <span class="showtime-pill">19:45</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Movie Card 3 -->
+                <div class="movie-card">
+                  <img src="/images/manager/midnight.png" alt="Midnight Protocol" class="movie-card-bg">
+                  <div class="movie-card-gradient"></div>
+                  <span class="movie-tag tag-housefull">HOUSEFULL</span>
+                  <div class="movie-card-info">
+                    <div class="movie-occupancy-row">100%</div>
+                    <h4 class="movie-title">Midnight Protocol</h4>
+                    <div class="movie-showtimes">
+                      <span class="showtime-pill">20:00</span>
+                      <span class="showtime-pill">23:15</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Show Schedule Table Card -->
+            <div class="dashboard-card mb-0">
+              <div class="card-header-flex">
+                <h3 class="card-title-main">Live Show Schedule</h3>
+                <div class="filter-btn-group">
+                  <button class="filter-btn active">All Screens</button>
+                  <button class="filter-btn">IMAX Only</button>
+                </div>
+              </div>
+
+              <div class="custom-table-container">
+                <table class="custom-table">
+                  <thead>
+                    <tr>
+                      <th>Movie Name</th>
+                      <th>Theater / Screen</th>
+                      <th>Time</th>
+                      <th>Booked</th>
+                      <th>Occupancy</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="movie-title-cell">Chronos: Beyond Time</td>
+                      <td class="screen-name-cell">Grand Plaza &bull; Screen 04 (IMAX)</td>
+                      <td class="time-cell">18:00</td>
+                      <td class="booked-cell">142/150</td>
+                      <td>
+                        <div class="progress-bar-container">
+                          <div class="progress-fill fill-green" style="width: 95%;"></div>
+                        </div>
+                      </td>
+                      <td><span class="status-badge badge-active">Active</span></td>
+                    </tr>
+                    <tr>
+                      <td class="movie-title-cell">The Last Frontier</td>
+                      <td class="screen-name-cell">Royal Cinema &bull; Screen 01</td>
+                      <td class="time-cell">19:45</td>
+                      <td class="booked-cell">86/220</td>
+                      <td>
+                        <div class="progress-bar-container">
+                          <div class="progress-fill fill-dark" style="width: 39%;"></div>
+                        </div>
+                      </td>
+                      <td><span class="status-badge badge-upcoming">Upcoming</span></td>
+                    </tr>
+                    <tr>
+                      <td class="movie-title-cell">Midnight Protocol</td>
+                      <td class="screen-name-cell">City Center &bull; Screen 07</td>
+                      <td class="time-cell">20:30</td>
+                      <td class="booked-cell">180/180</td>
+                      <td>
+                        <div class="progress-bar-container">
+                          <div class="progress-fill fill-red" style="width: 100%;"></div>
+                        </div>
+                      </td>
+                      <td><span class="status-badge badge-housefull">Housefull</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right Column (Occupancy Overview + Recent Activity) -->
+          <div class="grid-col-side">
+
+            <!-- Occupancy Overview Card -->
+            <div class="dashboard-card">
+              <h3 class="card-title-main mb-3">Occupancy Overview</h3>
+
+              <div class="occupancy-chart-box">
+                <div class="circular-chart-wrapper">
+                  <svg viewBox="0 0 36 36">
+                    <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <path class="circle-progress" stroke-dasharray="76, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                  </svg>
+                  <div class="chart-center-content">
+                    <div class="chart-percent">76%</div>
+                    <div class="chart-label">AVG TODAY</div>
+                  </div>
+                </div>
+
+                <div class="occupancy-stats-footer">
+                  <div class="occ-stat-item">
+                    <span class="label">Peak Time</span>
+                    <span class="val">20:00 - 22:00</span>
+                  </div>
+                  <div class="occ-stat-item text-end">
+                    <span class="label">Busiest Day</span>
+                    <span class="val">Saturday</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent Activity Panel Card -->
+            <div class="dashboard-card mb-0">
+              <h3 class="card-title-main mb-3">Recent Activity</h3>
+
+              <div class="activity-list">
+                <!-- Activity 1 -->
+                <div class="activity-item">
+                  <div class="activity-avatar">JD</div>
+                  <div class="activity-details">
+                    <div class="activity-main-text"><strong>John Doe</strong> booked <strong>3 seats</strong></div>
+                    <div class="activity-subtext">Chronos &bull; Row H (12, 13, 14)</div>
+                    <div class="activity-time">3 MINUTES AGO</div>
+                  </div>
+                </div>
+
+                <!-- Activity 2 -->
+                <div class="activity-item">
+                  <div class="activity-avatar">SM</div>
+                  <div class="activity-details">
+                    <div class="activity-main-text"><strong>Sarah Miller</strong> booked <strong>1 seat</strong></div>
+                    <div class="activity-subtext">The Last Frontier &bull; Row B (04)</div>
+                    <div class="activity-time">15 MINUTES AGO</div>
+                  </div>
+                </div>
+
+                <!-- Activity 3 -->
+                <div class="activity-item">
+                  <div class="activity-avatar">RK</div>
+                  <div class="activity-details">
+                    <div class="activity-main-text"><strong>Robert King</strong> booked <strong>5 seats</strong></div>
+                    <div class="activity-subtext">Midnight Protocol &bull; VIP Lounge</div>
+                    <div class="activity-time">42 MINUTES AGO</div>
+                  </div>
+                </div>
+              </div>
+
+              <button class="btn btn-view-activity">View All Activity</button>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <footer class="dashboard-footer">
+        <div>&copy; 2024 GoldenFrames Theater Management Systems</div>
+        <div class="footer-links">
+          <a href="#">System Status</a>
+          <a href="#">Privacy Policy</a>
+          <a href="#">Legal Documentation</a>
+          <a href="#">Support</a>
+        </div>
+      </footer>
+
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/manager/dashboard.js"></script>
+</body>
+
+</html>

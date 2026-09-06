@@ -1,0 +1,56 @@
+<!-- Left Navigation Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-top">
+    <div class="sidebar-brand">
+      <h1 class="brand-name">GoldenFrames</h1>
+      <p class="brand-subtitle">Enterprise Suite</p>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="nav-item">
+        <a href="/manager/dashboard" class="nav-link <%= typeof currentPage !== 'undefined' && currentPage === 'dashboard' ? 'active' : '' %>">
+          <i class="fa-solid fa-border-all"></i>
+          <span>Dashboard</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="/manager/theaters" class="nav-link <%= typeof currentPage !== 'undefined' && currentPage === 'theaters' ? 'active' : '' %>">
+          <i class="fa-solid fa-masks-theater"></i>
+          <span>Theaters</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="/manager/screens" class="nav-link <%= typeof currentPage !== 'undefined' && currentPage === 'screens' ? 'active' : '' %>">
+          <i class="fa-solid fa-desktop"></i>
+          <span>Screens</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="/manager/seat-layouts" class="nav-link <%= typeof currentPage !== 'undefined' && currentPage === 'seat-layouts' ? 'active' : '' %>">
+          <i class="fa-solid fa-cubes-stacked"></i>
+          <span>Seat Layouts</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="/manager/shows" class="nav-link <%= typeof currentPage !== 'undefined' && currentPage === 'shows' ? 'active' : '' %>">
+          <i class="fa-regular fa-calendar-days"></i>
+          <span>Shows</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="/manager/profile" class="nav-link <%= typeof currentPage !== 'undefined' && currentPage === 'profile' ? 'active' : '' %>">
+          <i class="fa-solid fa-gear"></i>
+          <span>Profile / Settings</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Logout Button Pinned at Bottom below Settings -->
+  <div class="sidebar-footer">
+    <a href="/manager/logout" class="logout-link">
+      <i class="fa-solid fa-right-from-bracket"></i>
+      <span>Logout</span>
+    </a>
+  </div>
+</aside>

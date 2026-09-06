@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Code — GoldenFrames Enterprise</title>
+
+  <!-- External Stylesheets -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --gf-navy: #10141f;
+      --gf-navy-light: #161b29;
+      --gf-gold: #f2b544;
+      --gf-bg: #f8fafc;
+      --gf-text: #0f172a;
+      --gf-muted: #64748b;
+      --gf-border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    h1, h2, h3, h4, h5, h6, .brand-title, .brand-hero-title-large {
+      font-family: 'Poppins', sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: #ffffff;
+      color: var(--gf-text);
+    }
+
+    /* ===== MAIN LAYOUT ===== */
+    .login-container {
+      min-height: 100vh;
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    /* ===== LEFT BRANDING PANEL ===== */
+    .brand-panel {
+      flex: 0 0 42%;
+      max-width: 42%;
+      background-color: var(--gf-navy);
+      background-image: 
+        radial-gradient(circle at 80% 20%, rgba(30, 41, 59, 0.5) 0%, transparent 50%),
+        radial-gradient(circle at 20% 80%, rgba(15, 23, 42, 0.8) 0%, transparent 50%);
+      color: #ffffff;
+      padding: 2.8rem 3.2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 2rem;
+      z-index: 2;
+    }
+
+    .brand-logo-icon {
+      width: 32px;
+      height: 32px;
+      background-color: var(--gf-gold);
+      color: var(--gf-navy);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-content-wrapper {
+      position: relative;
+      z-index: 2;
+      margin: auto 0;
+    }
+
+    .brand-hero-title-large {
+      font-weight: 800;
+      font-size: 2.2rem;
+      line-height: 1.15;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+
+    .poster-card-container {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background-color: #0b101c;
+    }
+
+    .poster-card-container img {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+      display: block;
+      opacity: 0.85;
+    }
+
+    .glass-info-box {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 1.15rem 1.4rem;
+      color: #cbd5e1;
+      font-size: 0.85rem;
+      line-height: 1.55;
+    }
+
+    .brand-footer-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #64748b;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      z-index: 2;
+      margin-top: 2rem;
+    }
+
+    /* ===== RIGHT FORM PANEL ===== */
+    .form-panel {
+      flex: 0 0 58%;
+      max-width: 58%;
+      background-color: #ffffff;
+      padding: 3rem 4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .form-wrapper {
+      width: 100%;
+      max-width: 460px;
+    }
+
+    .security-badge-icon {
+      width: 44px;
+      height: 44px;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      margin: 0 auto 1.4rem auto;
+    }
+
+    .form-heading {
+      font-weight: 700;
+      font-size: 1.75rem;
+      color: #0f172a;
+      margin-bottom: 0.4rem;
+    }
+
+    .form-subheading {
+      color: var(--gf-muted);
+      font-size: 0.88rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .email-highlight-text {
+      color: #334155;
+      font-weight: 600;
+      font-size: 0.88rem;
+      margin-bottom: 2rem;
+      word-break: break-all;
+    }
+
+    /* ===== OTP INPUTS STYLING ===== */
+    .otp-inputs-wrapper {
+      display: flex;
+      gap: 0.6rem;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+
+    .otp-input {
+      width: 52px;
+      height: 58px;
+      border-radius: 12px;
+      border: 1.5px solid var(--gf-border);
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--gf-navy);
+      background-color: #f8fafc;
+      transition: all 0.2s ease;
+    }
+
+    .otp-input:focus {
+      border-color: var(--gf-navy);
+      background-color: #ffffff;
+      box-shadow: 0 0 0 4px rgba(16, 20, 31, 0.08);
+      outline: none;
+      transform: translateY(-2px);
+    }
+
+    .otp-input.filled {
+      background-color: #ffffff;
+      border-color: #94a3b8;
+    }
+
+    .btn-submit {
+      background-color: var(--gf-navy);
+      border: none;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 0.8rem;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-submit:hover {
+      background-color: #1a2336;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    /* ACTIONS ROW */
+    .actions-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.4rem;
+      font-size: 0.8rem;
+      color: var(--gf-muted);
+    }
+
+    .resend-text {
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .btn-resend {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--gf-navy);
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .btn-resend:hover {
+      color: #3b82f6;
+      text-decoration: underline;
+    }
+
+    .change-email-link {
+      color: #64748b;
+      font-weight: 600;
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .change-email-link:hover {
+      color: #0f172a;
+      text-decoration: underline;
+    }
+
+    .back-login-container {
+      text-align: center;
+      margin-top: 2.2rem;
+    }
+
+    .back-login-link {
+      color: #64748b;
+      font-size: 0.83rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .back-login-link:hover {
+      color: #0f172a;
+      text-decoration: underline;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 991.98px) {
+      .brand-panel {
+        flex: 0 0 100%;
+        max-width: 100%;
+        padding: 2rem 1.75rem;
+      }
+
+      .form-panel {
+        flex: 0 0 100%;
+        max-width: 100%;
+        padding: 2.5rem 1.75rem;
+      }
+
+      .otp-input {
+        width: 44px;
+        height: 50px;
+        font-size: 1.2rem;
+      }
+
+      .brand-hero-title-large {
+        font-size: 1.75rem;
+      }
+
+      .brand-footer-flex {
+        flex-direction: column;
+        gap: 0.4rem;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="login-container">
+
+    <!-- LEFT BRANDING PANEL -->
+    <aside class="brand-panel">
+      <div class="brand-header">
+        <div class="brand-logo-icon">
+          <i class="fa-solid fa-film"></i>
+        </div>
+        <span class="brand-title">GoldenFrames</span>
+      </div>
+
+      <div class="brand-content-wrapper">
+        <h1 class="brand-hero-title-large">
+          THEATER<br>
+          MANAGEMENT<br>
+          PORTAL
+        </h1>
+
+        <div class="poster-card-container d-none d-md-block">
+          <img src="/images/theater_management_poster.png" alt="Theater Management Poster">
+        </div>
+
+        <div class="glass-info-box">
+          Securing the next generation of cinematic excellence with enterprise-grade operational tools.
+        </div>
+      </div>
+
+      <div class="brand-footer-flex">
+        <span>ENTERPRISE SOLUTIONS <small class="opacity-50 ms-1">v4.2.0-secure-build</small></span>
+        <span>© 2024 GoldenFrames Cinema Group.</span>
+      </div>
+    </aside>
+
+    <!-- RIGHT VERIFY OTP FORM PANEL -->
+    <main class="form-panel">
+      <div class="form-wrapper">
+
+        <div class="security-badge-icon">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+
+        <h2 class="form-heading text-center">Verify Reset Code</h2>
+        <p class="form-subheading text-center">
+          We sent a 6-digit verification code to
+        </p>
+        <div class="email-highlight-text text-center">
+          <%= typeof email !== 'undefined' && email ? email : 'johndoe@example.com' %>
+        </div>
+
+        <!-- DYNAMIC ALERTS (EXPRESS / EJS) -->
+        <% if (typeof error !== 'undefined' && error) { %>
+          <div class="alert alert-danger py-2.5 px-3 fs-7 border-0 rounded-3 mb-3">
+            <i class="fa-solid fa-circle-exclamation me-2"></i><%= error %>
+          </div>
+        <% } %>
+
+        <% if (typeof success !== 'undefined' && success) { %>
+          <div class="alert alert-success py-2.5 px-3 fs-7 border-0 rounded-3 mb-3">
+            <i class="fa-solid fa-circle-check me-2"></i><%= success %>
+          </div>
+        <% } %>
+
+        <form id="verifyOtpForm" action="/manager/verify-email" method="POST" novalidate>
+
+          <!-- 6-DIGIT OTP BOXES -->
+          <div class="otp-inputs-wrapper">
+            <input type="text" name="otp1" maxlength="1" class="form-control otp-input" id="otp1" autocomplete="off" required pattern="[0-9]*" inputmode="numeric">
+            <input type="text" name="otp2" maxlength="1" class="form-control otp-input" id="otp2" autocomplete="off" required pattern="[0-9]*" inputmode="numeric">
+            <input type="text" name="otp3" maxlength="1" class="form-control otp-input" id="otp3" autocomplete="off" required pattern="[0-9]*" inputmode="numeric">
+            <input type="text" name="otp4" maxlength="1" class="form-control otp-input" id="otp4" autocomplete="off" required pattern="[0-9]*" inputmode="numeric">
+            <input type="text" name="otp5" maxlength="1" class="form-control otp-input" id="otp5" autocomplete="off" required pattern="[0-9]*" inputmode="numeric">
+            <input type="text" name="otp6" maxlength="1" class="form-control otp-input" id="otp6" autocomplete="off" required pattern="[0-9]*" inputmode="numeric">
+          </div>
+
+          <!-- SUBMIT BUTTON -->
+          <button type="submit" class="btn btn-submit w-100">Verify Code</button>
+
+          <!-- ACTIONS ROW -->
+          <div class="actions-row">
+            <div class="timer-resend-wrapper">
+              <span id="timerText" class="resend-text">
+                <i class="fa-solid fa-rotate-right me-1"></i> Resend Code (<strong id="countdown">00:30</strong>)
+              </span>
+              <button type="button" class="btn-resend d-none" id="resendBtn">
+                <i class="fa-solid fa-rotate-right me-1"></i> Resend Code
+              </button>
+            </div>
+
+            <a href="/manager/register" class="change-email-link">
+              <i class="fa-regular fa-envelope me-1"></i> Change Email Address
+            </a>
+          </div>
+
+        </form>
+
+        <!-- BACK TO LOGIN LINK -->
+        <div class="back-login-container">
+          <a href="/manager/login" class="back-login-link">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to Login
+          </a>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- SCRIPT FOR OTP AUTO-FOCUS, PASTE & 30s RESEND TIMER -->
+  <script src="/js/manager/verify-email.js"></script>
+</body>
+
+</html>

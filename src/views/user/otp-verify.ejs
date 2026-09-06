@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Your Account - GoldenFrames Premium Cinema</title>
+    <meta name="description" content="Verify your GoldenFrames account with the 6-digit OTP sent to your email and phone number.">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Shared Auth Stylesheet -->
+    <link rel="stylesheet" href="/css/user/auth.css">
+    <!-- OTP Page Specific Styles -->
+    <link rel="stylesheet" href="/css/user/otp.css">
+</head>
+<body>
+
+    <main class="container-fluid p-0">
+        <div class="row g-0 auth-wrapper">
+
+            <!-- LEFT SECTION: Cinematic Background -->
+            <section class="col-lg-5 auth-left otp-left d-none d-lg-flex" aria-label="Cinematic Promotion">
+                <!-- Branding Logo -->
+                <a href="/" class="brand-logo" id="brand-logo-link" aria-label="GoldenFrames Home">
+                    <svg width="36" height="36" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M18 2H6C4.9 2 4 2.9 4 4v16c0 1.1 0.9 2 2 2h12c1.1 0 2-.09 2-2V4c0-1.1-.9-2-2-2zM6 4h2v2H6V4zm0 4h2v2H6V8zm0 4h2v2H6v-2zm0 4h2v2H6v-2zm12 4H10v-2h8v2zm0-4H10v-2h8v2zm0-4H10V8h8v2zm0-4H10V4h8v2z"/>
+                    </svg>
+                    <span class="brand-text">GoldenFrames</span>
+                </a>
+
+                <!-- Tagline Content -->
+                <div class="otp-left-content">
+                    <h1 class="auth-tagline">
+                        A Cinematic<br>
+                        <span>Journey Awaits</span>
+                    </h1>
+                    <p class="otp-left-desc">Experience movies exactly how the directors intended. Your premium access starts here.</p>
+
+                    <!-- Carousel Dots -->
+                    <div class="otp-carousel-dots" aria-label="Slide indicators">
+                        <span class="dot dot-active"></span>
+                        <span class="dot"></span>
+                        <span class="dot"></span>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <footer class="auth-left-footer">
+                    <p class="m-0">&copy; 2026 GoldenFrames Premium Cinema Group.</p>
+                </footer>
+            </section>
+
+            <!-- RIGHT SECTION: OTP Form -->
+            <section class="col-lg-7 auth-right" aria-label="OTP Verification Section">
+                <div class="form-content-inner otp-form-wrapper">
+
+                    <!-- OTP Card -->
+                    <div class="otp-card">
+
+                        <!-- Brand Heading (GoldenFrames style as per reference) -->
+                        <div class="otp-brand-heading" aria-label="GoldenFrames">
+                            <span class="otp-brand-text">GoldenFrames</span>
+                        </div>
+
+                        <!-- Title & Subtitle -->
+                        <header class="otp-header">
+                            <h2 class="otp-title">Verify Your Account</h2>
+                            <p class="otp-subtitle">Enter the 6-digit verification code sent to your<br>email and phone number.</p>
+                        </header>
+
+                        <!-- Contact Info -->
+                        <div class="otp-contact-info">
+                            <div class="otp-contact-item">
+                                <i class="bi bi-envelope" aria-hidden="true"></i>
+                                <span id="otp-email-display"><%= typeof maskedEmail !== 'undefined' ? maskedEmail : 'am****@gmail.com' %></span>
+                            </div>
+                            <div class="otp-contact-item">
+                                <i class="bi bi-phone" aria-hidden="true"></i>
+                                <span id="otp-phone-display"><%= typeof maskedPhone !== 'undefined' ? maskedPhone : '+91 ******4321' %></span>
+                            </div>
+                        </div>
+
+                        <!-- OTP Input Fields -->
+                        <form class="otp-form" action="/verify-otp" method="POST" novalidate id="otp-form">
+                            <fieldset>
+                                <% if (typeof error !== "undefined" && error) { %>
+                                        <div class="alert alert-danger">
+                                            <%= error %>
+                                        </div>
+                                <% } %>
+                                <legend class="visually-hidden">Enter 6-digit OTP</legend>
+                                <div class="otp-inputs" id="otp-inputs" role="group" aria-label="OTP input boxes">
+                                    <input type="text" class="otp-box" id="otp-1" name="otp1" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="one-time-code" aria-label="OTP digit 1" required>
+                                    <input type="text" class="otp-box" id="otp-2" name="otp2" maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="OTP digit 2" required>
+                                    <input type="text" class="otp-box" id="otp-3" name="otp3" maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="OTP digit 3" required>
+                                    <input type="text" class="otp-box" id="otp-4" name="otp4" maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="OTP digit 4" required>
+                                    <input type="text" class="otp-box" id="otp-5" name="otp5" maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="OTP digit 5" required>
+                                    <input type="text" class="otp-box" id="otp-6" name="otp6" maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="OTP digit 6" required>
+                                </div>
+                                <div class="otp-error-msg" id="otp-error" role="alert" aria-live="assertive"></div>
+                            </fieldset>
+
+                            <!-- Verify Button -->
+                            <button type="submit" class="btn-gold" id="otp-verify-btn">Verify Account</button>
+                        </form>
+
+                        <!-- Resend Code Section -->
+                        <div class="otp-resend-section">
+                            <p class="otp-resend-text">
+                                Didn't receive the code?
+                                <button type="button" class="btn-resend" id="resend-btn" disabled>Resend Code</button>
+                            </p>
+                            <div class="otp-timer" id="otp-timer-wrapper" aria-live="polite">
+                                <i class="bi bi-clock" aria-hidden="true"></i>
+                                Resend available in <span class="timer-value" id="timer-display">00:45</span>
+                            </div>
+                        </div>
+
+                        <!-- Footer Links -->
+                        <nav class="otp-footer-links" aria-label="Policy links">
+                            <a href="#" id="otp-support-link">Support</a>
+                            <a href="#" id="otp-privacy-link">Privacy Policy</a>
+                            <a href="#" id="otp-terms-link">Terms</a>
+                        </nav>
+
+                    </div><!-- /.otp-card -->
+
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- OTP Page Script -->
+    <script src="/js/otp.js"></script>
+</body>
+</html>

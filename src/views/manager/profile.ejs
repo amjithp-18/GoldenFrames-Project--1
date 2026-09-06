@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manager Profile — GoldenFrames Enterprise</title>
+
+  <!-- External Stylesheets -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <!-- Custom Manager Dashboard & Profile CSS -->
+  <link rel="stylesheet" href="/css/manager/dashboard.css">
+  <link rel="stylesheet" href="/css/manager/profile.css">
+</head>
+
+<body>
+  <div class="app-wrapper">
+
+    <!-- Left Navigation Sidebar -->
+    <%- include("partials/sidebar", { currentPage: 'profile' }) %>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+
+      <!-- Top Navbar -->
+      <%- include("partials/header") %>
+
+      <!-- Profile Container -->
+      <div class="dashboard-container">
+
+        <!-- Profile Header -->
+        <div class="dashboard-header mb-4">
+          <h2 class="dashboard-title">Profile Settings</h2>
+          <p class="dashboard-subtitle">Manage your personal information, email address, and password.</p>
+        </div>
+
+        <div class="row g-4">
+          <!-- Left Column — Avatar Card -->
+          <div class="col-lg-4">
+            <div class="profile-card text-center py-5">
+              <div class="avatar-glow-ring mx-auto mb-4">
+                <div class="avatar-wrapper mx-auto position-relative" id="avatar-wrapper" style="width: 130px; height: 130px;">
+                  <% if (manager.profileImage) { %>
+                    <img src="<%= manager.profileImage %>" class="avatar-img rounded-circle" id="profile-avatar-img" alt="Profile Picture" width="130" height="130" style="object-fit: cover;">
+                  <% } else { %>
+                    <div class="avatar-placeholder rounded-circle mx-auto d-flex align-items-center justify-content-center" id="profile-avatar-placeholder" style="width: 130px; height: 130px; background-color: var(--navy-bg); color: var(--gold-accent); font-size: 3rem; font-weight: 700;">
+                      <%= manager.name.charAt(0).toUpperCase() %>
+                    </div>
+                  <% } %>
+                  <div class="avatar-overlay position-absolute top-0 start-0 w-100 h-100 rounded-circle d-flex flex-column align-items-center justify-content-center" onclick="document.getElementById('photo-input').click()">
+                    <i class="fa-solid fa-camera text-white mb-1" style="font-size: 1.5rem;"></i>
+                    <span class="text-white small">Change</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Hidden file input -->
+              <input type="file" id="photo-input" accept="image/*" class="d-none" aria-label="Upload profile picture">
+
+              <h3 class="avatar-name h5 mb-1 text-main font-weight-bold" id="display-name"><%= manager.name %></h3>
+              <p class="avatar-email text-muted small mb-3" id="display-email"><%= manager.email %></p>
+              <button class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('photo-input').click()">
+                <i class="fa-solid fa-arrow-up-from-bracket me-2"></i>Change Photo
+              </button>
+              <p class="text-muted small mt-2 mb-0">Max 5 MB (JPG, PNG, GIF)</p>
+            </div>
+          </div>
+
+          <!-- Right Column — Cards -->
+          <div class="col-lg-8">
+            <!-- Profile Details Form -->
+            <div class="profile-card p-4 mb-4">
+              <h3 class="card-title h5 mb-3 font-weight-bold border-bottom pb-2">
+                <i class="fa-solid fa-user me-2 text-gold"></i>Profile Details
+              </h3>
+              <form id="edit-profile-form" action="/manager/profile/edit" method="POST">
+                <div class="row g-3">
+                  <div class="col-md-12">
+                    <label for="edit-fullname" class="form-label text-muted small font-weight-medium">Full Name</label>
+                    <input type="text" name="name" id="edit-fullname" class="form-control" value="<%= manager.name %>" required>
+                    <div class="invalid-feedback" id="nameError">Please enter a valid full name.</div>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="edit-phone" class="form-label text-muted small font-weight-medium">Phone Number</label>
+                    <input type="tel" name="phone" id="edit-phone" class="form-control" value="<%= manager.phone || '' %>">
+                    <div class="invalid-feedback">Please enter a valid phone number.</div>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="edit-gender" class="form-label text-muted small font-weight-medium">Gender</label>
+                    <select name="gender" id="edit-gender" class="form-select">
+                      <option value="" disabled <%= !manager.gender ? "selected" : "" %>>Select Gender</option>
+                      <option value="Male" <%= manager.gender === 'Male' ? 'selected' : '' %>>Male</option>
+                      <option value="Female" <%= manager.gender === 'Female' ? 'selected' : '' %>>Female</option>
+                      <option value="Other" <%= manager.gender === 'Other' ? 'selected' : '' %>>Other</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="mt-4 text-end">
+                  <button type="submit" class="btn btn-save-profile px-4 text-white">Save Changes</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Email Display and Edit -->
+            <div class="profile-card p-4 mb-4">
+              <h3 class="card-title h5 mb-3 font-weight-bold border-bottom pb-2">
+                <i class="fa-solid fa-envelope me-2 text-gold"></i>Email Address
+              </h3>
+              <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-2">
+                  <i class="fa-solid fa-shield-halved text-success"></i>
+                  <span class="text-main font-weight-medium" id="sec-email-display"><%= manager.email %></span>
+                  <span class="badge bg-success-subtle text-success small border border-success-subtle">Verified</span>
+                </div>
+                <% if (manager.authProvider !== 'google') { %>
+                  <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#changeEmailModal">
+                    <i class="fa-solid fa-arrows-rotate me-2"></i>Change Email
+                  </button>
+                <% } else { %>
+                  <span class="text-muted small" title="Google accounts cannot change email">Managed by Google</span>
+                <% } %>
+              </div>
+            </div>
+
+            <!-- Password Change -->
+            <% if (manager.authProvider !== 'google') { %>
+              <div class="profile-card p-4 mb-4">
+                <h3 class="card-title h5 mb-3 font-weight-bold border-bottom pb-2">
+                  <i class="fa-solid fa-lock me-2 text-gold"></i>Password
+                </h3>
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                  <div class="d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-key text-gold"></i>
+                    <span class="text-muted">••••••••••••</span>
+                    <span class="badge bg-info-subtle text-info small border border-info-subtle">Protected</span>
+                  </div>
+                  <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#changePasswordModal">
+                    <i class="fa-solid fa-key me-2"></i>Change Password
+                  </button>
+                </div>
+              </div>
+            <% } %>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Modals -->
+  <!-- Change Email Modal -->
+  <div class="modal fade" id="changeEmailModal" tabindex="-1" aria-labelledby="changeEmailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg">
+        <div class="modal-header border-bottom py-3">
+          <div class="d-flex align-items-center gap-2">
+            <div class="icon-box bg-primary-subtle text-primary rounded p-2">
+              <i class="fa-solid fa-envelope-open-text"></i>
+            </div>
+            <div>
+              <h5 class="modal-title font-weight-bold" id="changeEmailModalLabel">Change Email Address</h5>
+              <p class="text-muted small mb-0">We will send an OTP to verify your new email</p>
+            </div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <form id="change-email-form" novalidate>
+            <div class="mb-3">
+              <label for="current-email" class="form-label text-muted small">Current Email</label>
+              <input type="email" id="current-email" class="form-control bg-light" value="<%= manager.email %>" readonly>
+            </div>
+            <div class="mb-3">
+              <label for="new-email" class="form-label text-muted small">New Email Address</label>
+              <input type="email" id="new-email" class="form-control" placeholder="Enter new email address" required>
+              <div class="invalid-feedback">Please enter a valid email address.</div>
+            </div>
+
+            <!-- OTP Input Section (Hidden initially) -->
+            <div class="otp-section d-none" id="email-otp-section">
+              <label class="form-label text-muted small d-block text-center">Enter 6-Digit OTP</label>
+              <div class="d-flex gap-2 justify-content-center otp-input-row my-3">
+                <input type="text" maxlength="1" class="form-control otp-box text-center font-weight-bold" id="email-otp-1" style="width: 45px; height: 45px; font-size: 1.25rem;">
+                <input type="text" maxlength="1" class="form-control otp-box text-center font-weight-bold" id="email-otp-2" style="width: 45px; height: 45px; font-size: 1.25rem;">
+                <input type="text" maxlength="1" class="form-control otp-box text-center font-weight-bold" id="email-otp-3" style="width: 45px; height: 45px; font-size: 1.25rem;">
+                <input type="text" maxlength="1" class="form-control otp-box text-center font-weight-bold" id="email-otp-4" style="width: 45px; height: 45px; font-size: 1.25rem;">
+                <input type="text" maxlength="1" class="form-control otp-box text-center font-weight-bold" id="email-otp-5" style="width: 45px; height: 45px; font-size: 1.25rem;">
+                <input type="text" maxlength="1" class="form-control otp-box text-center font-weight-bold" id="email-otp-6" style="width: 45px; height: 45px; font-size: 1.25rem;">
+              </div>
+              <p class="text-center text-muted small mt-2">
+                Didn't receive? <button type="button" class="btn btn-link btn-sm text-decoration-none text-gold p-0 font-weight-semibold" id="email-resend-btn">Resend OTP</button>
+              </p>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer border-top bg-light">
+          <button type="button" class="btn btn-secondary px-3" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-gold text-white px-4" id="send-email-otp-btn">
+            <i class="fa-solid fa-paper-plane me-2"></i>Send OTP
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change Password Modal -->
+  <% if (manager.authProvider !== 'google') { %>
+    <div class="modal fade" id="changePasswordModal" tabindex="-1" aria-labelledby="changePasswordModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+          <div class="modal-header border-bottom py-3">
+            <div class="d-flex align-items-center gap-2">
+              <div class="icon-box bg-warning-subtle text-warning rounded p-2">
+                <i class="fa-solid fa-shield-lock"></i>
+              </div>
+              <div>
+                <h5 class="modal-title font-weight-bold" id="changePasswordModalLabel">Change Password</h5>
+                <p class="text-muted small mb-0">Use a secure password to protect your account</p>
+              </div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-4">
+            <form id="change-password-form" novalidate>
+              <div class="mb-3">
+                <label for="current-password" class="form-label text-muted small">Current Password</label>
+                <div class="input-group">
+                  <input type="password" id="current-password" class="form-control border-end-0" placeholder="Enter current password" required>
+                  <button type="button" class="btn btn-outline-secondary border-start-0 btn-toggle-password" data-target="current-password">
+                    <i class="fa-regular fa-eye"></i>
+                  </button>
+                </div>
+                <div class="invalid-feedback">Please enter your current password.</div>
+              </div>
+
+              <div class="mb-3">
+                <label for="new-password" class="form-label text-muted small">New Password</label>
+                <div class="input-group">
+                  <input type="password" id="new-password" class="form-control border-end-0" placeholder="Enter new password" required>
+                  <button type="button" class="btn btn-outline-secondary border-start-0 btn-toggle-password" data-target="new-password">
+                    <i class="fa-regular fa-eye"></i>
+                  </button>
+                </div>
+                <div class="invalid-feedback">Password does not meet requirements.</div>
+
+                <!-- Strength Indicator -->
+                <div class="mt-2">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="text-muted small">Password Strength:</span>
+                    <span class="small font-weight-semibold text-danger" id="password-strength-text">Weak</span>
+                  </div>
+                  <div class="progress" style="height: 6px;">
+                    <div class="progress-bar bg-danger" id="password-strength-bar" role="progressbar" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="confirm-password" class="form-label text-muted small">Confirm New Password</label>
+                <div class="input-group">
+                  <input type="password" id="confirm-password" class="form-control border-end-0" placeholder="Confirm new password" required>
+                  <button type="button" class="btn btn-outline-secondary border-start-0 btn-toggle-password" data-target="confirm-password">
+                    <i class="fa-regular fa-eye"></i>
+                  </button>
+                </div>
+                <div class="invalid-feedback">Passwords do not match.</div>
+              </div>
+
+              <!-- Requirements checklist -->
+              <div class="p-3 bg-light rounded border">
+                <div class="font-weight-semibold small mb-2 text-main"><i class="fa-solid fa-list-check me-2 text-gold"></i>Password must contain:</div>
+                <ul class="list-unstyled small mb-0 text-muted" id="password-requirements" style="line-height: 1.6;">
+                  <li id="req-length" class="req-item"><i class="fa-regular fa-circle me-2"></i>Minimum 8 characters</li>
+                  <li id="req-uppercase" class="req-item"><i class="fa-regular fa-circle me-2"></i>At least one uppercase letter (A-Z)</li>
+                  <li id="req-lowercase" class="req-item"><i class="fa-regular fa-circle me-2"></i>At least one lowercase letter (a-z)</li>
+                  <li id="req-number" class="req-item"><i class="fa-regular fa-circle me-2"></i>At least one number (0-9)</li>
+                  <li id="req-special" class="req-item"><i class="fa-regular fa-circle me-2"></i>At least one special character (!@#$%^&*)</li>
+                </ul>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer border-top bg-light">
+            <button type="button" class="btn btn-secondary px-3" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-gold text-white px-4" id="update-password-btn">Update Password</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% } %>
+
+  <!-- Toast Notification -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 9999;">
+    <div id="profile-toast" class="toast align-items-center text-white bg-dark border-0" role="alert" aria-live="polite" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body" id="toast-msg">
+          <i class="fa-solid fa-circle-check text-success me-2"></i>Changes saved successfully!
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/manager/profile.js"></script>
+</body>
+
+</html>
