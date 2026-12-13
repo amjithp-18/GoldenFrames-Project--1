@@ -1,5 +1,6 @@
 const express = require("express");
 const path = require("path");
+const MongoStore = require("connect-mongo").default;
 const session = require("express-session");
 const cookieParser = require("cookie-parser");
 const app = express()
@@ -19,32 +20,41 @@ app.use(cookieParser());
 
 
 
+// app.use(session({
+//     secret: process.env.SESSION_SECRET,
+//     resave: false,
+//     saveUninitialized: false,
+
+//     cookie: {
+//         httpOnly: true,
+//         maxAge: 1000 * 60 * 60 * 24
+//     }
+// }));
+
+if (process.env.NODE_ENV === "production") {
+    app.set("trust proxy", 1);
+}
+
 app.use(session({
+    name: "goldenframes.sid",
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
 
+    store: MongoStore.create({
+        mongoUrl: process.env.MONGODB_URI,
+        collectionName: "sessions",
+        ttl: 14 * 24 * 60 * 60,
+        autoRemove: "native"
+    }),
+
     cookie: {
         httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
         maxAge: 1000 * 60 * 60 * 24
     }
 }));
-
-// app.use((req,res,next)=>{
-
-//     res.locals.user = req.session.userId
-//     next();
-// })
-
-// app.use((req, res, next) => {
-
-//     res.locals.user = req.session.userId || null;
-//     res.locals.manager = req.session.manager || null
-//     res.locals.userProfile = req.session.userProfile || null;
-
-//     next();
-
-// });
 
 app.use((req, res, next) => {
 
