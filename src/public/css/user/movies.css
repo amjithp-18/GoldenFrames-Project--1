@@ -1,0 +1,663 @@
+/* ============================================================
+   GoldenFrames — Explore Movies Page Stylesheet
+   ============================================================ */
+
+:root {
+    --bg-page:       #0B0B0B;
+    --bg-card:       #111522;
+    --bg-card-hover: #161b2c;
+    --bg-input:      #0c0f18;
+    --gold:          #F5C542;
+    --gold-hover:    #FFD255;
+    --gold-dim:      rgba(245, 197, 66, 0.12);
+    --gold-border:   rgba(245, 197, 66, 0.35);
+    --text-primary:  #FFFFFF;
+    --text-muted:    #A3A9B9;
+    --text-faint:    #697184;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --radius-card:   14px;
+    --radius-btn:    8px;
+    --nav-height:    72px;
+}
+
+body.gf-movies-body {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    padding-top: var(--nav-height);
+    margin: 0;
+}
+
+/* Page Container */
+.gf-movies-page {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 2.25rem 1.5rem 5rem;
+    width: 100%;
+}
+
+/* Page Header */
+.gf-movies-header {
+    margin-bottom: 2rem;
+}
+
+.gf-movies-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+}
+
+.gf-movies-heading {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.35rem;
+}
+
+.gf-movies-heading span {
+    color: var(--gold);
+}
+
+.gf-movies-subtitle {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin: 0;
+    max-width: 580px;
+    line-height: 1.5;
+}
+
+.gf-movies-count-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: var(--gold-dim);
+    border: 1px solid var(--gold-border);
+    color: var(--gold);
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 0.38rem 0.95rem;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+}
+
+/* Controls Panel (Search + Filters + Sort) */
+.gf-movies-controls {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-card);
+    padding: 1.35rem 1.5rem;
+    margin-bottom: 2.25rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+/* Search Bar */
+.gf-movies-search-wrap {
+    position: relative;
+    width: 100%;
+    margin-bottom: 1.15rem;
+}
+
+.gf-movies-search-icon {
+    position: absolute;
+    left: 1.15rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gold);
+    font-size: 1.1rem;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.gf-movies-search-input {
+    width: 100%;
+    height: 48px;
+    background: var(--bg-input);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    color: #ffffff;
+    padding: 0 2.85rem 0 3.1rem;
+    font-size: 0.96rem;
+    font-family: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+
+.gf-movies-search-input:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(245, 197, 66, 0.18);
+    background: #0f131f;
+}
+
+.gf-movies-search-input::placeholder {
+    color: var(--text-faint);
+}
+
+.gf-movies-search-clear {
+    position: absolute;
+    right: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text-faint);
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 0.35rem;
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.18s, background-color 0.18s;
+}
+
+.gf-movies-search-clear.visible {
+    display: flex;
+}
+
+.gf-movies-search-clear:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* Filters & Sort Row */
+.gf-movies-filters-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 0.85rem;
+    align-items: end;
+}
+
+.gf-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.gf-filter-label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+.gf-filter-select {
+    width: 100%;
+    height: 42px;
+    background: var(--bg-input);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: #ffffff;
+    padding: 0 2rem 0 0.85rem;
+    font-size: 0.86rem;
+    font-family: inherit;
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23F5C542'%3e%3cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 11px;
+    cursor: pointer;
+    transition: border-color 0.18s;
+}
+
+.gf-filter-select:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.18);
+}
+
+.gf-filter-select option {
+    background: #111522;
+    color: #ffffff;
+}
+
+/* Filter Actions (Apply / Clear) */
+.gf-filter-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.gf-btn-clear-filters {
+    height: 42px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0 1rem;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+    width: 100%;
+}
+
+.gf-btn-clear-filters:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Active Filter Chips / Tags */
+.gf-active-chips-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.gf-active-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: rgba(245, 197, 66, 0.1);
+    border: 1px solid rgba(245, 197, 66, 0.25);
+    color: var(--gold);
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+}
+
+.gf-active-chip-remove {
+    background: none;
+    border: none;
+    color: var(--gold);
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    opacity: 0.75;
+    font-size: 0.8rem;
+}
+
+.gf-active-chip-remove:hover {
+    opacity: 1;
+}
+
+/* Movie Cards Grid */
+.gf-movies-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+    gap: 1.65rem;
+    margin-bottom: 2.75rem;
+    position: relative;
+    min-height: 250px;
+}
+
+/* Individual Movie Card */
+.gf-movie-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.25s, border-color 0.25s;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+.gf-movie-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(245, 197, 66, 0.4);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 18px rgba(245, 197, 66, 0.1);
+    background: var(--bg-card-hover);
+}
+
+/* Poster Wrap */
+.gf-movie-card-poster-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    background: #141824;
+    overflow: hidden;
+}
+
+.gf-movie-card-poster {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    transition: transform 0.35s ease;
+}
+
+.gf-movie-card:hover .gf-movie-card-poster {
+    transform: scale(1.04);
+}
+
+/* Overlay gradient for bottom of poster */
+.gf-movie-card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 0%, transparent 40%, rgba(17, 21, 34, 0.85) 100%);
+    pointer-events: none;
+}
+
+/* Badges on Poster */
+.gf-movie-card-rating {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    background: rgba(11, 11, 11, 0.78);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgba(245, 197, 66, 0.35);
+    color: #ffffff;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    z-index: 2;
+}
+
+.gf-movie-card-rating i {
+    color: var(--gold);
+    font-size: 0.75rem;
+}
+
+.gf-movie-card-status {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    z-index: 2;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.gf-status-now-showing {
+    background: rgba(34, 197, 94, 0.2);
+    border: 1px solid rgba(34, 197, 94, 0.45);
+    color: #4ade80;
+}
+
+.gf-status-coming-soon {
+    background: rgba(245, 197, 66, 0.2);
+    border: 1px solid rgba(245, 197, 66, 0.45);
+    color: var(--gold);
+}
+
+/* Card Body */
+.gf-movie-card-body {
+    padding: 0.95rem 1.05rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: space-between;
+}
+
+.gf-movie-card-title {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0 0 0.3rem;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.gf-movie-card-genres {
+    font-size: 0.76rem;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.gf-movie-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.73rem;
+    color: var(--text-faint);
+    margin-bottom: 0.95rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.gf-movie-card-meta-dot {
+    opacity: 0.5;
+}
+
+.gf-movie-card-btn {
+    width: 100%;
+    background: var(--gold);
+    color: #0b0b0b;
+    font-weight: 700;
+    font-size: 0.82rem;
+    padding: 0.52rem 0.9rem;
+    border-radius: var(--radius-btn);
+    border: 1px solid var(--gold);
+    text-align: center;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    box-shadow: 0 2px 8px rgba(245, 197, 66, 0.2);
+    transition: background 0.18s, color 0.18s, transform 0.18s, box-shadow 0.18s;
+}
+
+.gf-movie-card-btn:hover {
+    background: var(--gold-hover);
+    color: #000000;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(245, 197, 66, 0.4);
+}
+
+/* Empty State */
+.gf-movies-empty {
+    text-align: center;
+    padding: 4.5rem 1.5rem;
+    background: var(--bg-card);
+    border: 1px dashed rgba(255, 255, 255, 0.14);
+    border-radius: var(--radius-card);
+    grid-column: 1 / -1;
+    width: 100%;
+}
+
+.gf-movies-empty-icon {
+    font-size: 3.2rem;
+    color: var(--gold);
+    opacity: 0.85;
+    margin-bottom: 1rem;
+}
+
+.gf-movies-empty-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0 0 0.5rem;
+}
+
+.gf-movies-empty-text {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    max-width: 440px;
+    margin: 0 auto 1.5rem;
+    line-height: 1.5;
+}
+
+.gf-movies-empty-btn {
+    background: var(--gold);
+    color: #000000;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 0.55rem 1.25rem;
+    border-radius: var(--radius-btn);
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: background 0.18s;
+}
+
+.gf-movies-empty-btn:hover {
+    background: var(--gold-hover);
+}
+
+/* Loading Skeletons */
+.gf-movie-skeleton {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    height: 380px;
+    position: relative;
+    animation: gfSkeletonPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes gfSkeletonPulse {
+    0% { opacity: 0.5; }
+    50% { opacity: 0.85; }
+    100% { opacity: 0.5; }
+}
+
+/* Pagination */
+.gf-pagination-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+}
+
+.gf-page-btn {
+    min-width: 40px;
+    height: 40px;
+    padding: 0 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-btn);
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    color: #ffffff;
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.gf-page-btn:hover:not(.disabled):not(.active) {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: var(--gold-dim);
+}
+
+.gf-page-btn.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #0b0b0b;
+    font-weight: 700;
+    cursor: default;
+}
+
+.gf-page-btn.disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.gf-pagination-info {
+    font-size: 0.82rem;
+    color: var(--text-faint);
+    margin: 0 0.6rem;
+    white-space: nowrap;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 991px) {
+    .gf-movies-heading {
+        font-size: 1.85rem;
+    }
+    .gf-movies-grid {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1.25rem;
+    }
+    .gf-movies-controls {
+        padding: 1.15rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .gf-movies-page {
+        padding: 1.5rem 1rem 4rem;
+    }
+    .gf-movies-heading {
+        font-size: 1.55rem;
+    }
+    .gf-movies-subtitle {
+        font-size: 0.86rem;
+    }
+    .gf-movies-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.85rem;
+    }
+    .gf-movies-controls {
+        padding: 1rem;
+    }
+    .gf-movies-search-input {
+        height: 44px;
+        font-size: 0.9rem;
+    }
+    .gf-movies-filters-row {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.65rem;
+    }
+    .gf-filter-actions {
+        grid-column: 1 / -1;
+    }
+    .gf-movie-card-body {
+        padding: 0.75rem 0.8rem;
+    }
+    .gf-movie-card-title {
+        font-size: 0.9rem;
+    }
+    .gf-movie-card-genres {
+        font-size: 0.7rem;
+    }
+    .gf-movie-card-meta {
+        font-size: 0.68rem;
+        margin-bottom: 0.7rem;
+    }
+    .gf-movie-card-btn {
+        font-size: 0.74rem;
+        padding: 0.42rem 0.6rem;
+    }
+}
+
+@media (max-width: 380px) {
+    .gf-movies-grid {
+        grid-template-columns: 1fr;
+    }
+}

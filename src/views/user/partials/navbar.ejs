@@ -2,9 +2,18 @@
 
     <div class="gf-nav-container">
 
-        <a href="/" class="gf-logo">
-            <span>GoldenFrames</span>
-        </a>
+        <div class="gf-left-group">
+            <a href="/" class="gf-logo">
+                <span>GoldenFrames</span>
+            </a>
+
+            <!-- Location Selector Button (Left Side) -->
+            <button class="gf-location-btn" id="navLocationBtn" type="button" aria-label="Select Location">
+                <i class="bi bi-geo-alt-fill gf-loc-icon"></i>
+                <span class="gf-loc-text" id="navSelectedCity">Select City</span>
+                <i class="bi bi-chevron-down gf-loc-arrow"></i>
+            </button>
+        </div>
 
 
         <ul class="gf-nav-links">
@@ -32,13 +41,24 @@
 
         <div class="gf-right">
 
-            <div class="gf-search">
-
-                <i class="bi bi-search"></i>
-
-                <input type="text" placeholder="Search movies">
-
+            <!-- ===== GLOBAL SEARCH WIDGET ===== -->
+            <div class="gf-search-wrap" id="gfSearchWrap" role="search" aria-label="Search movies">
+                <div class="gf-search" id="gfSearchBar">
+                    <i class="bi bi-search" id="gfSearchIcon" aria-hidden="true"></i>
+                    <input type="text" id="gfSearchInput" class="gf-search-input" placeholder="Search movies…"
+                        autocomplete="off" aria-label="Search movies" aria-autocomplete="list"
+                        aria-controls="gfSearchDropdown" aria-expanded="false" maxlength="100">
+                    <button type="button" class="gf-search-clear d-none" id="gfSearchClear" aria-label="Clear search">
+                        <i class="bi bi-x"></i>
+                    </button>
+                </div>
+                <!-- Suggestions dropdown -->
+                <div class="gf-search-dropdown d-none" id="gfSearchDropdown" role="listbox"
+                    aria-label="Movie suggestions">
+                    <!-- Populated by navbar-search.js -->
+                </div>
             </div>
+            <!-- ===== END GLOBAL SEARCH WIDGET ===== -->
 
             <% if(user){ %>
 
@@ -51,7 +71,8 @@
                 <a href="/profile" class="gf-avatar" id="nav-profile-link" aria-label="My Profile">
 
                     <% if (user && user.profileImage) { %>
-                        <img src="<%= user.profileImage %>" alt="Profile" id="nav-user-avatar-img" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                        <img src="<%= user.profileImage %>" alt="Profile" id="nav-user-avatar-img"
+                            style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
                         <% } else { %>
                             <i class="bi bi-person-fill" id="nav-user-avatar-icon"></i>
                             <% } %>
@@ -80,3 +101,40 @@
     </div>
 
 </header>
+
+<!-- Location Selection Modal Partial -->
+<%- include("./location-modal") %>
+    <script src="/js/user/location-modal.js" defer></script>
+    <script src="/js/user/navbar-search.js" defer></script>
+
+    <% if (typeof user !=='undefined' && user) { %>
+        <!-- Blocked Account Notification Modal -->
+        <div id="gfBlockedModal" class="d-none" role="dialog" aria-modal="true" aria-labelledby="gfBlockedModalTitle"
+            aria-hidden="true"
+            style="display: none; position: fixed; inset: 0; z-index: 99999; background: rgba(7, 10, 18, 0.85); backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 16px;">
+            <div
+                style="width: 100%; max-width: 440px; background: #131926; border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 18px; padding: 28px 24px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65); text-align: center; color: #f8fafc;">
+                <div
+                    style="width: 58px; height: 58px; margin: 0 auto 16px; border-radius: 50%; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.4); display: flex; align-items: center; justify-content: center; color: #ef4444; font-size: 26px;">
+                    <i class="bi bi-shield-exclamation"></i>
+                </div>
+                <h3 id="gfBlockedModalTitle"
+                    style="font-size: 1.25rem; font-weight: 700; margin: 0 0 10px; color: #ffffff;">Account Blocked</h3>
+                <p id="gfBlockedModalMsg"
+                    style="font-size: 0.95rem; line-height: 1.55; color: #cbd5e1; margin: 0 0 22px;">
+                    Your account has been blocked by the administrator.
+                </p>
+                <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                    <a href="mailto:support@goldenframes.com?subject=Account%20Blocked%20-%20Support%20Request"
+                        style="padding: 10px 18px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.06); color: #f8fafc; font-size: 0.9rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                        <i class="bi bi-envelope"></i> Contact Support
+                    </a>
+                    <button type="button" id="gfBlockedAckBtn"
+                        style="padding: 10px 22px; border-radius: 10px; border: none; background: #f5c84c; color: #111827; font-size: 0.9rem; font-weight: 700; cursor: pointer;">
+                        OK, Go to Login
+                    </button>
+                </div>
+            </div>
+        </div>
+        <script src="/js/user/account-status-guard.js" defer></script>
+        <% } %>

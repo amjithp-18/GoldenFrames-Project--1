@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <meta name="description" content="Create a new promotional offer in GoldenFrames Admin.">
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <!-- FontAwesome & Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Toast Notification System CSS -->
+  <link rel="stylesheet" href="/css/admin/toast.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --gf-navy:        #10141f;
+      --gf-navy-2:      #171c2b;
+      --gf-navy-border: #262c3d;
+      --gf-gold:        #f2b544;
+      --gf-gold-dark:   #d99e2b;
+      --gf-gold-glow:   rgba(242, 181, 68, 0.18);
+      --gf-bg:          #f4f5f7;
+      --gf-card:        #ffffff;
+      --gf-border:      #e7e8ec;
+      --gf-text:        #1b1e27;
+      --gf-muted:       #8b8f9a;
+      --gf-green:       #2fa860;
+      --gf-red:         #e0574c;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    * { font-family: 'Inter', sans-serif; }
+    h1,h2,h3,h4,h5,h6 { font-family: 'Poppins', sans-serif; }
+    html, body { height: 100%; background-color: var(--gf-bg); color: var(--gf-text); margin: 0; }
+
+    .app-shell { display: flex; min-height: 100vh; }
+    .main-content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+    .topbar {
+      background-color: var(--gf-card);
+      border-bottom: 1px solid var(--gf-border);
+      padding: 0.9rem 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+    }
+    .topbar h4 { font-weight: 600; font-size: 1.15rem; margin: 0; }
+
+    .content-area {
+      padding: 1.75rem;
+      flex: 1;
+      max-width: 1080px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .form-card {
+      background: var(--gf-card);
+      border: 1px solid var(--gf-border);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.03);
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--gf-navy);
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--gf-border);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .form-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--gf-navy);
+      margin-bottom: 0.35rem;
+    }
+    .form-text {
+      font-size: 0.74rem;
+      color: var(--gf-muted);
+    }
+    .form-control, .form-select {
+      border: 1px solid var(--gf-border);
+      border-radius: 10px;
+      padding: 0.6rem 0.85rem;
+      font-size: 0.86rem;
+      color: var(--gf-text);
+      background-color: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--gf-gold);
+      box-shadow: 0 0 0 3px var(--gf-gold-glow);
+      outline: none;
+    }
+
+    /* Scrollable checkbox container */
+    .selection-scroll-box {
+      border: 1px solid var(--gf-border);
+      border-radius: 10px;
+      padding: 0.75rem;
+      max-height: 220px;
+      overflow-y: auto;
+      background: #fafbfc;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 0.5rem;
+    }
+    .selection-item {
+      background: #fff;
+      border: 1px solid var(--gf-border);
+      border-radius: 8px;
+      padding: 0.45rem 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      font-size: 0.82rem;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .selection-item:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    /* Validation & Feedback Styles */
+    .form-control.is-invalid, .form-select.is-invalid {
+      border-color: var(--gf-red) !important;
+      box-shadow: 0 0 0 3px rgba(224, 87, 76, 0.15) !important;
+    }
+    .selection-scroll-box.is-invalid {
+      border-color: var(--gf-red) !important;
+      box-shadow: 0 0 0 3px rgba(224, 87, 76, 0.15) !important;
+      background-color: #fff9f9 !important;
+    }
+    .invalid-feedback-custom {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: var(--gf-red);
+      font-size: 0.76rem;
+      font-weight: 500;
+      margin-top: 0.35rem;
+      line-height: 1.3;
+    }
+
+    /* Primary buttons */
+    .btn-gf-primary {
+      background: linear-gradient(135deg, var(--gf-gold) 0%, var(--gf-gold-dark) 100%);
+      color: var(--gf-navy);
+      font-weight: 600;
+      font-size: 0.88rem;
+      border: none;
+      padding: 0.65rem 1.6rem;
+      border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(242, 181, 68, 0.25);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-gf-primary:hover {
+      color: var(--gf-navy);
+      transform: translateY(-1px);
+      box-shadow: 0 5px 15px rgba(242, 181, 68, 0.35);
+    }
+    .btn-gf-secondary {
+      background: #fff;
+      border: 1px solid var(--gf-border);
+      color: var(--gf-text);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 0.65rem 1.4rem;
+      border-radius: 10px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: background 0.15s;
+    }
+    .btn-gf-secondary:hover {
+      background: var(--gf-bg);
+      color: var(--gf-navy);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-shell">
+
+    <!-- Sidebar Partial -->
+    <%- include('../partials/sidebar', { currentPage: 'offers' }) %>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="d-flex align-items-center gap-2">
+          <a href="/admin/offers" class="btn btn-sm btn-outline-secondary py-1 px-2" style="border-radius: 8px;">
+            <i class="fa-solid fa-arrow-left"></i>
+          </a>
+          <h4 class="mb-0">Create Promotional Offer</h4>
+        </div>
+        <span class="text-muted small"><i class="bi bi-shield-check text-warning me-1"></i> Admin Console</span>
+      </header>
+
+      <!-- Content Area -->
+      <main class="content-area">
+
+        <!-- Error Alert -->
+        <% if (errorMessage) { %>
+        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-start gap-2 mb-4" role="alert">
+          <i class="bi bi-exclamation-triangle-fill fs-5 mt-1"></i>
+          <div>
+            <strong>Validation Error:</strong>
+            <p class="mb-0 small"><%= errorMessage %></p>
+            <% if (validationErrors && validationErrors.length > 1) { %>
+            <ul class="mb-0 mt-2 small ps-3">
+              <% validationErrors.forEach(function(e) { %>
+              <li><%= e %></li>
+              <% }); %>
+            </ul>
+            <% } %>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        <% } %>
+
+        <div class="form-card">
+
+          <form id="offerForm" action="/admin/offers/create" method="POST" enctype="multipart/form-data" novalidate>
+
+            <!-- Section 1: Basic Information -->
+            <div class="section-title">
+              <i class="fa-solid fa-circle-info text-warning"></i> 1. Basic Information
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-md-12">
+                <label for="title" class="form-label">Offer Title <span class="text-danger">*</span></label>
+                <input type="text"
+                       class="form-control"
+                       id="title"
+                       name="title"
+                       placeholder="e.g., Weekend Blockbuster Bonanza, Festive 20% Off"
+                       value="<%= formData.title || '' %>"
+                       required
+                       maxlength="100">
+                <div class="form-text">Display title visible to customers during booking.</div>
+              </div>
+
+              <div class="col-md-12">
+                <label for="description" class="form-label">Offer Description <span class="text-danger">*</span></label>
+                <textarea class="form-control"
+                          id="description"
+                          name="description"
+                          rows="3"
+                          placeholder="Describe the promotion terms and benefits..."
+                          required
+                          maxlength="500"><%= formData.description || '' %></textarea>
+                <div class="form-text">Brief explanation of the promotional discount rules.</div>
+              </div>
+
+              <div class="col-md-12">
+                <label for="image" class="form-label">Promotional Banner Image <span class="text-muted">(Optional)</span></label>
+                <input type="file"
+                       class="form-control"
+                       id="image"
+                       name="image"
+                       accept="image/*">
+                <div class="form-text">Recommended size: 800×400px (JPG, PNG, WebP up to 5MB).</div>
+              </div>
+            </div>
+
+            <!-- Section 2: Discount & Pricing Rules -->
+            <div class="section-title">
+              <i class="fa-solid fa-percent text-warning"></i> 2. Discount & Pricing Configuration
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-md-4">
+                <label for="discountType" class="form-label">Discount Type <span class="text-danger">*</span></label>
+                <select class="form-select" id="discountType" name="discountType" required>
+                  <option value="percentage" <%= formData.discountType === 'percentage' || !formData.discountType ? 'selected' : '' %>>Percentage (%)</option>
+                  <option value="fixed" <%= formData.discountType === 'fixed' ? 'selected' : '' %>>Fixed Amount (₹)</option>
+                </select>
+              </div>
+
+              <div class="col-md-4">
+                <label for="discountValue" class="form-label" id="discountValueLabel">
+                  Discount Value <span class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light" id="discountUnitSymbol">%</span>
+                  <input type="number"
+                         step="0.01"
+                         class="form-control"
+                         id="discountValue"
+                         name="discountValue"
+                         placeholder="e.g. 20"
+                         value="<%= formData.discountValue || '' %>"
+                         required
+                         min="0.01">
+                </div>
+                <div class="form-text" id="discountValueHelp">Percentage discount between 1% and 100%.</div>
+              </div>
+
+              <div class="col-md-4" id="maxDiscountCol">
+                <label for="maxDiscount" class="form-label">Maximum Discount (₹) <span class="text-muted">(Optional)</span></label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light">₹</span>
+                  <input type="number"
+                         step="0.01"
+                         class="form-control"
+                         id="maxDiscount"
+                         name="maxDiscount"
+                         placeholder="e.g. 150"
+                         value="<%= formData.maxDiscount || '' %>"
+                         min="0">
+                </div>
+                <div class="form-text">Caps percentage discount to this amount. Leave blank for no cap.</div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="minBookingAmount" class="form-label">Minimum Booking Subtotal (₹)</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light">₹</span>
+                  <input type="number"
+                         step="0.01"
+                         class="form-control"
+                         id="minBookingAmount"
+                         name="minBookingAmount"
+                         placeholder="0"
+                         value="<%= formData.minBookingAmount !== undefined ? formData.minBookingAmount : 0 %>"
+                         min="0">
+                </div>
+                <div class="form-text">Booking ticket subtotal must be greater than or equal to this amount.</div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="status" class="form-label">Administrative Status <span class="text-danger">*</span></label>
+                <select class="form-select" id="status" name="status" required>
+                  <option value="active" <%= formData.status === 'active' ? 'selected' : '' %>>Active</option>
+                  <option value="inactive" <%= formData.status === 'inactive' || !formData.status ? 'selected' : '' %>>Inactive</option>
+                </select>
+                <div class="form-text">Inactive offers are never applied to customer checkout.</div>
+              </div>
+            </div>
+
+            <!-- Section 3: Restrictions & Eligibility -->
+            <div class="section-title">
+              <i class="fa-solid fa-sliders text-warning"></i> 3. Movie & Theater Scope
+            </div>
+
+            <div class="row g-3 mb-4">
+              <!-- Movie Scope -->
+              <div class="col-md-12">
+                <label class="form-label d-block">Applicable Movies</label>
+                <div class="d-flex align-items-center gap-4 mb-2">
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="movieScope" id="movieScopeAll" value="all" <%= !formData.applicableMovies || formData.applicableMovies.length === 0 ? 'checked' : '' %>>
+                    <label class="form-check-label" for="movieScopeAll">
+                      All Movies (No Restrictions)
+                    </label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="movieScope" id="movieScopeSelected" value="selected" <%= formData.applicableMovies && formData.applicableMovies.length > 0 ? 'checked' : '' %>>
+                    <label class="form-check-label" for="movieScopeSelected">
+                      Specific Selected Movies
+                    </label>
+                  </div>
+                </div>
+
+                <div id="movieSelectContainer" class="<%= !formData.applicableMovies || formData.applicableMovies.length === 0 ? 'd-none' : '' %>">
+                  <div class="selection-scroll-box">
+                    <% (movies || []).forEach(function(m) { %>
+                    <label class="selection-item">
+                      <input type="checkbox"
+                             name="applicableMovies"
+                             value="<%= m._id %>"
+                             class="form-check-input mt-0"
+                             <%= (formData.applicableMovies && (Array.isArray(formData.applicableMovies) ? formData.applicableMovies.includes(m._id.toString()) : formData.applicableMovies === m._id.toString())) ? 'checked' : '' %>>
+                      <span><%= m.title %></span>
+                    </label>
+                    <% }); %>
+                  </div>
+                  <div class="form-text mt-1">Select one or more movies where this offer applies.</div>
+                </div>
+              </div>
+
+              <!-- Theater Scope -->
+              <div class="col-md-12">
+                <label class="form-label d-block">Applicable Theaters</label>
+                <div class="d-flex align-items-center gap-4 mb-2">
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="theaterScope" id="theaterScopeAll" value="all" <%= !formData.applicableTheaters || formData.applicableTheaters.length === 0 ? 'checked' : '' %>>
+                    <label class="form-check-label" for="theaterScopeAll">
+                      All Theaters (No Restrictions)
+                    </label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="theaterScope" id="theaterScopeSelected" value="selected" <%= formData.applicableTheaters && formData.applicableTheaters.length > 0 ? 'checked' : '' %>>
+                    <label class="form-check-label" for="theaterScopeSelected">
+                      Specific Selected Theaters
+                    </label>
+                  </div>
+                </div>
+
+                <div id="theaterSelectContainer" class="<%= !formData.applicableTheaters || formData.applicableTheaters.length === 0 ? 'd-none' : '' %>">
+                  <div class="selection-scroll-box">
+                    <% (theaters || []).forEach(function(t) { %>
+                    <label class="selection-item">
+                      <input type="checkbox"
+                             name="applicableTheaters"
+                             value="<%= t._id %>"
+                             class="form-check-input mt-0"
+                             <%= (formData.applicableTheaters && (Array.isArray(formData.applicableTheaters) ? formData.applicableTheaters.includes(t._id.toString()) : formData.applicableTheaters === t._id.toString())) ? 'checked' : '' %>>
+                      <span><%= t.name %> (<%= t.city %>)</span>
+                    </label>
+                    <% }); %>
+                  </div>
+                  <div class="form-text mt-1">Select one or more theaters where this offer applies.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 4: Validity Schedule -->
+            <div class="section-title">
+              <i class="fa-solid fa-calendar-days text-warning"></i> 4. Schedule & Validity Timeline
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label for="startDate" class="form-label">Start Date & Time <span class="text-danger">*</span></label>
+                <input type="datetime-local"
+                       class="form-control"
+                       id="startDate"
+                       name="startDate"
+                       value="<%= formData.startDate ? new Date(formData.startDate).toISOString().slice(0,16) : '' %>"
+                       required>
+                <div class="form-text">When the offer becomes active.</div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="expiryDate" class="form-label">Expiry Date & Time <span class="text-danger">*</span></label>
+                <input type="datetime-local"
+                       class="form-control"
+                       id="expiryDate"
+                       name="expiryDate"
+                       value="<%= formData.expiryDate ? new Date(formData.expiryDate).toISOString().slice(0,16) : '' %>"
+                       required>
+                <div class="form-text">Must be later than the start date and time.</div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex align-items-center justify-content-end gap-3 pt-3 border-top">
+              <a href="/admin/offers" class="btn-gf-secondary">Cancel</a>
+              <button type="submit" class="btn-gf-primary" id="btnSubmit">
+                <i class="fa-solid fa-check"></i> Create Offer
+              </button>
+            </div>
+
+          </form>
+
+        </div>
+
+      </main>
+
+    </div>
+
+  </div>
+
+  <!-- Bootstrap 5 JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Reusable Toast Notification Utility -->
+  <script src="/js/admin/toast.js"></script>
+
+  <!-- Offer Form Validation & Dynamic Behavior -->
+  <script src="/js/admin/offer-form-validation.js"></script>
+
+</body>
+</html>

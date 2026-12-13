@@ -4,33 +4,74 @@ const GoogleStrategy = require("passport-google-oauth20").Strategy;
 const User = require("../models/user");
 const Manager = require("../models/manager");
 
+// passport.use(
+//     "google-user",
+//     new GoogleStrategy(
+//         {
+//             clientID: process.env.GOOGLE_CLIENT_ID,
+//             clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+//             callbackURL: "http://localhost:3000/auth/google/callback"
+//         },
+//         async (accessToken, refreshToken, profile, done) => {
+
+//             const email = profile.emails[0].value;
+
+//             let user = await User.findOne({ email });
+
+//             if (!user) {
+//                 user = await User.create({
+//                     name: profile.displayName,
+//                     email,
+//                     googleId: profile.id,
+//                     authProvider: "google",
+//                     isVerified: true
+//                 });
+//             }
+
+//             return done(null, user);
+//         }
+//     )
+// );
 passport.use(
-    "google-user",
-    new GoogleStrategy(
-        {
-            clientID: process.env.GOOGLE_CLIENT_ID,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-            callbackURL: "http://localhost:3000/auth/google/callback"
-        },
-        async (accessToken, refreshToken, profile, done) => {
+  "google-user",
+  new GoogleStrategy(
+    {
+      clientID: process.env.GOOGLE_CLIENT_ID,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+      callbackURL: "http://localhost:3000/auth/google/callback"
+    },
+    async (accessToken, refreshToken, profile, done) => {
+      try {
+        const email = profile.emails[0].value;
 
-            const email = profile.emails[0].value;
+        let user = await User.findOne({ email });
 
-            let user = await User.findOne({ email });
-
-            if (!user) {
-                user = await User.create({
-                    name: profile.displayName,
-                    email,
-                    googleId: profile.id,
-                    authProvider: "google",
-                    isVerified: true
-                });
-            }
-
-            return done(null, user);
+        if (!user) {
+          user = await User.create({
+            name: profile.displayName,
+            email,
+            googleId: profile.id,
+            authProvider: "google",
+            isVerified: true
+          });
         }
-    )
+
+        // Check whether the account is blocked
+        if (user.isBlocked) {
+          return done(null, false, {
+            message: "Your account has been blocked by the administrator."
+          });
+        }
+
+        
+
+        return done(null, user);
+
+      } catch (error) {
+        return done(error, null);
+      }
+    }
+  )
 );
 
 passport.use(
@@ -62,48 +103,7 @@ passport.use(
     )
 );
 
-// passport.use(
-//   new GoogleStrategy(
-//     {
-//       clientID: process.env.GOOGLE_CLIENT_ID,
-//       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-//       callbackURL: "http://localhost:3000/auth/google/callback",
-//     },
 
-//     async (accessToken, refreshToken, profile, done) => {
-//       try {
-//         const email = profile.emails[0].value;
-
-//         let user = await User.findOne({
-//           email: email,
-//         });
-
-//         if (user) {
-//           // Existing account: connect Google ID if necessary
-//           if (!user.googleId) {
-//             user.googleId = profile.id;
-//             await user.save();
-//           }
-
-//           return done(null, user);
-//         }
-
-//         // New user: create account
-//         user = await User.create({
-//           name: profile.displayName,
-//           email: email,
-//           googleId: profile.id,
-//           authProvider: "google",
-//           isVerified: true,
-//         });
-
-//         return done(null, user);
-//       } catch (error) {
-//         return done(error, null);
-//       }
-//     }
-//   )
-// );
 
 passport.serializeUser((user, done) => {
   done(null, user._id);

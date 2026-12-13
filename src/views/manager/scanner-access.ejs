@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scanner Access — GoldenFrames Enterprise</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/manager/dashboard.css">
+</head>
+<body>
+  <div class="app-wrapper">
+    <%- include("partials/sidebar", { currentPage: 'scanner-access' }) %>
+
+    <div class="main-content">
+      <%- include("partials/header") %>
+
+      <div class="dashboard-container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+          <div>
+            <h2 class="dashboard-title mb-1">Ticket Verification — Scanner Access</h2>
+            <p class="dashboard-subtitle mb-0">Authorize gate staff devices with short-lived QR codes without creating individual staff accounts.</p>
+          </div>
+
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <% if (theaters && theaters.length > 1) { %>
+              <select id="theaterSelect" class="form-select form-select-sm" style="min-width: 200px;" onchange="window.location.href='/manager/scanner/access?theaterId=' + this.value">
+                <% theaters.forEach(t => { %>
+                  <option value="<%= t._id %>" <%= selectedTheater && selectedTheater._id.toString() === t._id.toString() ? 'selected' : '' %>>
+                    <%= t.name %> (<%= t.city %>)
+                  </option>
+                <% }); %>
+              </select>
+            <% } %>
+
+            <% if (selectedTheater && selectedTheater.status === 'approved' && selectedTheater.isActive) { %>
+              <button type="button" class="btn btn-dark fw-semibold px-3 py-2" data-bs-toggle="modal" data-bs-target="#authorizeDeviceModal" id="btnOpenAuthorizeModal">
+                <i class="fa-solid fa-qrcode me-2 text-warning"></i> Authorize New Device
+              </button>
+            <% } %>
+          </div>
+        </div>
+
+        <% if (typeof error !== 'undefined' && error) { %>
+          <div class="alert alert-danger mb-4"><%= error %></div>
+        <% } %>
+
+        <div id="scannerAlertBox" class="alert d-none mb-4" role="alert"></div>
+
+        <% if (!selectedTheater) { %>
+          <div class="card border-0 shadow-sm p-5 text-center">
+            <i class="fa-solid fa-masks-theater fa-3x text-muted mb-3"></i>
+            <h5 class="fw-bold">No Theaters Found</h5>
+            <p class="text-muted mb-3">Add and get at least one theater approved before authorizing scanner devices.</p>
+            <a href="/manager/theaters" class="btn btn-dark px-4">Manage Theaters</a>
+          </div>
+        <% } else { %>
+
+          <!-- Stats Cards -->
+          <div class="row g-3 mb-4">
+            <div class="col-6 col-xl-3">
+              <div class="stat-card">
+                <div class="stat-header">
+                  <span class="stat-label">Total Devices</span>
+                  <div class="stat-icon icon-blue"><i class="fa-solid fa-mobile-screen-button"></i></div>
+                </div>
+                <div class="stat-value" id="statTotal"><%= stats.total %></div>
+              </div>
+            </div>
+            <div class="col-6 col-xl-3">
+              <div class="stat-card">
+                <div class="stat-header">
+                  <span class="stat-label">Active Sessions</span>
+                  <div class="stat-icon icon-green"><i class="fa-solid fa-circle-check"></i></div>
+                </div>
+                <div class="stat-value text-success" id="statActive"><%= stats.active %></div>
+              </div>
+            </div>
+            <div class="col-6 col-xl-3">
+              <div class="stat-card">
+                <div class="stat-header">
+                  <span class="stat-label">Expired</span>
+                  <div class="stat-icon icon-gold"><i class="fa-solid fa-hourglass-end"></i></div>
+                </div>
+                <div class="stat-value text-warning" id="statExpired"><%= stats.expired %></div>
+              </div>
+            </div>
+            <div class="col-6 col-xl-3">
+              <div class="stat-card">
+                <div class="stat-header">
+                  <span class="stat-label">Revoked</span>
+                  <div class="stat-icon" style="background: rgba(239,68,68,0.12); color: #ef4444;"><i class="fa-solid fa-ban"></i></div>
+                </div>
+                <div class="stat-value text-danger" id="statRevoked"><%= stats.revoked %></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Authorized Devices Table -->
+          <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <div>
+                <h5 class="fw-bold mb-0">Authorized Scanner Devices</h5>
+                <small class="text-muted">Theater: <strong><%= selectedTheater.name %></strong></small>
+              </div>
+              <a href="/manager/scanner/history?theaterId=<%= selectedTheater._id %>" class="btn btn-outline-dark btn-sm">
+                <i class="fa-solid fa-clock-rotate-left me-1"></i> View Verification Logs
+              </a>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th class="ps-4">Device Name</th>
+                    <th>Status</th>
+                    <th>Authorized At</th>
+                    <th>Last Activity</th>
+                    <th>Expires At</th>
+                    <th class="text-end pe-4">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="devicesTableBody">
+                  <% if (!devices || devices.length === 0) { %>
+                    <tr>
+                      <td colspan="6" class="text-center py-5 text-muted">
+                        <i class="fa-solid fa-qrcode fa-2x mb-2 d-block opacity-50"></i>
+                        No scanner devices authorized yet. Click <strong>Authorize New Device</strong> to generate a setup QR code.
+                      </td>
+                    </tr>
+                  <% } else { %>
+                    <% devices.forEach(dev => { %>
+                      <tr data-session-id="<%= dev._id %>">
+                        <td class="ps-4">
+                          <div class="fw-semibold text-dark"><%= dev.deviceName %></div>
+                          <small class="text-muted"><%= dev.theater ? dev.theater.name : '' %></small>
+                        </td>
+                        <td>
+                          <% if (dev.status === 'active') { %>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">Active</span>
+                          <% } else if (dev.status === 'revoked') { %>
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">Revoked</span>
+                          <% } else { %>
+                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-1">Expired</span>
+                          <% } %>
+                        </td>
+                        <td class="small text-secondary"><%= new Date(dev.authorizedAt).toLocaleString('en-IN') %></td>
+                        <td class="small text-secondary"><%= new Date(dev.lastActivityAt).toLocaleString('en-IN') %></td>
+                        <td class="small text-secondary"><%= new Date(dev.expiresAt).toLocaleString('en-IN') %></td>
+                        <td class="text-end pe-4">
+                          <div class="d-inline-flex align-items-center justify-content-end gap-2">
+                            <% if (dev.status === 'active') { %>
+                              <button type="button" class="btn btn-outline-warning btn-sm rounded-3 btn-revoke-device" data-id="<%= dev._id %>" data-name="<%= dev.deviceName %>">
+                                <i class="fa-solid fa-ban me-1"></i> Revoke
+                              </button>
+                            <% } %>
+                            <button type="button" class="btn btn-danger btn-sm rounded-3 text-white btn-delete-device" data-id="<%= dev._id %>" data-name="<%= dev.deviceName %>">
+                              <i class="fa-solid fa-trash-can me-1"></i> Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    <% }); %>
+                  <% } %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Authorize New Device Modal -->
+  <div class="modal fade" id="authorizeDeviceModal" tabindex="-1" aria-labelledby="authorizeDeviceModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header bg-dark text-white border-0">
+          <h5 class="modal-title fw-bold" id="authorizeDeviceModalLabel">
+            <i class="fa-solid fa-qrcode text-warning me-2"></i> Authorize Scanner Device
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body p-4">
+          <div id="authStepForm">
+            <div class="mb-3">
+              <label for="deviceLabelInput" class="form-label fw-semibold small">Device Label (Optional)</label>
+              <input type="text" class="form-control" id="deviceLabelInput" placeholder="e.g., Gate 1 Entrance iPad" maxlength="60">
+              <div class="form-text">Staff can confirm or customize this name on their device.</div>
+            </div>
+            <div class="alert alert-warning small mb-0">
+              <i class="fa-solid fa-shield-halved me-1"></i>
+              The generated QR code is <strong>single-use</strong> and expires in <strong>10 minutes</strong>.
+            </div>
+          </div>
+
+          <div id="authStepQr" class="d-none text-center">
+            <p class="small text-muted mb-2">Have your gate staff scan this QR code on their mobile device:</p>
+            <div class="p-3 bg-light rounded-3 d-inline-block border mb-3">
+              <img id="authQrImage" src="" alt="Scanner Authorization QR" style="width: 220px; height: 220px;">
+            </div>
+            <div class="small text-muted mb-2">
+              Expires at: <strong id="authExpiresText" class="text-dark"></strong>
+            </div>
+            <div class="input-group input-group-sm mb-2">
+              <input type="text" class="form-control font-monospace" id="authLinkInput" readonly>
+              <button class="btn btn-outline-dark" type="button" id="btnCopyAuthLink">
+                <i class="fa-regular fa-copy"></i> Copy
+              </button>
+            </div>
+          </div>
+
+          <div class="alert alert-danger d-none mt-3 mb-0 small" id="authModalError"></div>
+        </div>
+
+        <div class="modal-footer border-0 pt-0 px-4 pb-4">
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-dark btn-sm px-3 fw-semibold" id="btnGenerateAuthQr">
+            <i class="fa-solid fa-bolt text-warning me-1"></i> Generate Authorization QR
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Scanner Device Confirmation Modal -->
+  <div class="modal fade" id="deleteDeviceModal" tabindex="-1" aria-labelledby="deleteDeviceModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header bg-dark text-white border-0">
+          <h5 class="modal-title fw-bold" id="deleteDeviceModalLabel">
+            <i class="fa-solid fa-trash-can text-danger me-2"></i> Delete Scanner Device?
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <p class="mb-2 text-dark">
+            Are you sure you want to permanently delete this device authorization record?
+          </p>
+          <p class="small text-muted mb-0">
+            Device: <strong id="deleteDeviceNameText" class="text-dark"></strong>. Any active scanner session on this device will be invalidated immediately.
+          </p>
+          <div class="alert alert-danger d-none mt-3 mb-0 small" id="deleteModalError"></div>
+        </div>
+        <div class="modal-footer border-0 pt-0 px-4 pb-4">
+          <button type="button" class="btn btn-outline-secondary btn-sm rounded-3" data-bs-dismiss="modal" id="btnCancelDeleteDevice">Cancel</button>
+          <button type="button" class="btn btn-danger btn-sm px-3 fw-semibold rounded-3 text-white" id="btnConfirmDeleteDevice">
+            <i class="fa-solid fa-trash-can me-1"></i> Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function () {
+      const theaterId = "<%= selectedTheater ? selectedTheater._id : '' %>";
+      const btnGenerate = document.getElementById("btnGenerateAuthQr");
+      const deviceLabelInput = document.getElementById("deviceLabelInput");
+      const authStepForm = document.getElementById("authStepForm");
+      const authStepQr = document.getElementById("authStepQr");
+      const authQrImage = document.getElementById("authQrImage");
+      const authExpiresText = document.getElementById("authExpiresText");
+      const authLinkInput = document.getElementById("authLinkInput");
+      const authModalError = document.getElementById("authModalError");
+      const btnCopyAuthLink = document.getElementById("btnCopyAuthLink");
+      const modalEl = document.getElementById("authorizeDeviceModal");
+
+      if (modalEl) {
+        modalEl.addEventListener("hidden.bs.modal", () => {
+          authStepForm.classList.remove("d-none");
+          authStepQr.classList.add("d-none");
+          btnGenerate.classList.remove("d-none");
+          authModalError.classList.add("d-none");
+          if (deviceLabelInput) deviceLabelInput.value = "";
+        });
+      }
+
+      if (btnGenerate) {
+        btnGenerate.addEventListener("click", async () => {
+          if (!theaterId) return;
+          authModalError.classList.add("d-none");
+          btnGenerate.disabled = true;
+          btnGenerate.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Generating...';
+
+          try {
+            const res = await fetch("/manager/scanner/authorize", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Accept: "application/json" },
+              body: JSON.stringify({
+                theaterId,
+                deviceLabel: deviceLabelInput ? deviceLabelInput.value.trim() : ""
+              })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+              throw new Error(data.message || "Failed to generate QR");
+            }
+
+            authQrImage.src = data.data.qrDataUrl;
+            authExpiresText.textContent = new Date(data.data.expiresAt).toLocaleTimeString("en-IN");
+            authLinkInput.value = data.data.authorizationUrl;
+            authStepForm.classList.add("d-none");
+            authStepQr.classList.remove("d-none");
+            btnGenerate.classList.add("d-none");
+          } catch (err) {
+            authModalError.textContent = err.message;
+            authModalError.classList.remove("d-none");
+          } finally {
+            btnGenerate.disabled = false;
+            btnGenerate.innerHTML = '<i class="fa-solid fa-bolt text-warning me-1"></i> Generate Authorization QR';
+          }
+        });
+      }
+
+      if (btnCopyAuthLink && authLinkInput) {
+        btnCopyAuthLink.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(authLinkInput.value);
+            btnCopyAuthLink.innerHTML = '<i class="fa-solid fa-check text-success"></i> Copied';
+            setTimeout(() => {
+              btnCopyAuthLink.innerHTML = '<i class="fa-regular fa-copy"></i> Copy';
+            }, 2000);
+          } catch {}
+        });
+      }
+
+      const scannerAlertBox = document.getElementById("scannerAlertBox");
+      const deleteModalEl = document.getElementById("deleteDeviceModal");
+      const deleteDeviceNameText = document.getElementById("deleteDeviceNameText");
+      const deleteModalError = document.getElementById("deleteModalError");
+      const btnConfirmDeleteDevice = document.getElementById("btnConfirmDeleteDevice");
+      const devicesTableBody = document.getElementById("devicesTableBody");
+
+      let pendingDeleteDeviceId = null;
+      const deleteModal =
+        deleteModalEl && window.bootstrap && window.bootstrap.Modal
+          ? new bootstrap.Modal(deleteModalEl)
+          : null;
+
+      function showAlert(message, type = "success") {
+        if (!scannerAlertBox) return;
+        scannerAlertBox.className = `alert alert-${type} mb-4`;
+        scannerAlertBox.textContent = message;
+        scannerAlertBox.classList.remove("d-none");
+      }
+
+      function updateStats(stats) {
+        if (!stats) return;
+        const totalEl = document.getElementById("statTotal");
+        const activeEl = document.getElementById("statActive");
+        const expiredEl = document.getElementById("statExpired");
+        const revokedEl = document.getElementById("statRevoked");
+        if (totalEl) totalEl.textContent = stats.total;
+        if (activeEl) activeEl.textContent = stats.active;
+        if (expiredEl) expiredEl.textContent = stats.expired;
+        if (revokedEl) revokedEl.textContent = stats.revoked;
+      }
+
+      document.addEventListener("click", async (e) => {
+        const revokeBtn = e.target.closest(".btn-revoke-device");
+        if (revokeBtn) {
+          const id = revokeBtn.dataset.id;
+          const name = revokeBtn.dataset.name;
+          const confirmed = await window.gfConfirm({
+            title: "Revoke Scanner Access",
+            message: `Revoke scanner access for "${name}" immediately?`,
+            confirmText: "Revoke Access",
+            confirmClass: "btn-danger",
+          });
+          if (!confirmed) return;
+
+          revokeBtn.disabled = true;
+          try {
+            const res = await fetch(`/manager/scanner/devices/${encodeURIComponent(id)}/revoke`, {
+              method: "PATCH",
+              headers: { Accept: "application/json" }
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) throw new Error(data.message || "Revoke failed");
+            window.location.reload();
+          } catch (err) {
+            showAlert(err.message || "Failed to revoke device", "danger");
+            revokeBtn.disabled = false;
+          }
+          return;
+        }
+
+        const deleteBtn = e.target.closest(".btn-delete-device");
+        if (deleteBtn) {
+          pendingDeleteDeviceId = deleteBtn.dataset.id;
+          if (deleteDeviceNameText) {
+            deleteDeviceNameText.textContent = deleteBtn.dataset.name || "Selected Device";
+          }
+          if (deleteModalError) deleteModalError.classList.add("d-none");
+          if (deleteModal) deleteModal.show();
+        }
+      });
+
+      if (btnConfirmDeleteDevice) {
+        btnConfirmDeleteDevice.addEventListener("click", async () => {
+          if (!pendingDeleteDeviceId) return;
+
+          if (deleteModalError) deleteModalError.classList.add("d-none");
+          btnConfirmDeleteDevice.disabled = true;
+          btnConfirmDeleteDevice.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Deleting...';
+
+          try {
+            const res = await fetch(`/manager/scanner/devices/${encodeURIComponent(pendingDeleteDeviceId)}`, {
+              method: "DELETE",
+              headers: { Accept: "application/json" }
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+              throw new Error(data.message || "Failed to delete scanner device");
+            }
+
+            const row = devicesTableBody
+              ? devicesTableBody.querySelector(`tr[data-session-id="${pendingDeleteDeviceId}"]`)
+              : null;
+            if (row) row.remove();
+
+            if (devicesTableBody && devicesTableBody.querySelectorAll("tr[data-session-id]").length === 0) {
+              devicesTableBody.innerHTML = `
+                <tr>
+                  <td colspan="6" class="text-center py-5 text-muted">
+                    <i class="fa-solid fa-qrcode fa-2x mb-2 d-block opacity-50"></i>
+                    No scanner devices authorized yet. Click <strong>Authorize New Device</strong> to generate a setup QR code.
+                  </td>
+                </tr>
+              `;
+            }
+
+            updateStats(data.stats);
+            if (deleteModal) deleteModal.hide();
+            showAlert(data.message || "Scanner device deleted successfully.", "success");
+            pendingDeleteDeviceId = null;
+          } catch (err) {
+            if (deleteModalError) {
+              deleteModalError.textContent = err.message || "Failed to delete device.";
+              deleteModalError.classList.remove("d-none");
+            } else {
+              showAlert(err.message || "Failed to delete device.", "danger");
+            }
+          } finally {
+            btnConfirmDeleteDevice.disabled = false;
+            btnConfirmDeleteDevice.innerHTML = '<i class="fa-solid fa-trash-can me-1"></i> Delete';
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

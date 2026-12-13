@@ -343,6 +343,20 @@
       text-decoration: underline;
     }
 
+    .custom-input.is-invalid {
+      border-color: #dc3545;
+    }
+
+    .custom-input.is-valid {
+      border-color: #198754;
+    }
+
+    .custom-input.pe-5.is-invalid,
+    .custom-input.pe-5.is-valid {
+      padding-right: 4.25rem !important;
+      background-position: right 2.6rem center;
+    }
+
     /* ===== RESPONSIVE ===== */
     @media (max-width: 991.98px) {
       .brand-panel {
@@ -400,17 +414,29 @@
         <h2 class="form-heading">Create account</h2>
         <p class="form-subheading">Join hundreds of cinema chains optimizing their theater operations today.</p>
 
+        <% if (typeof error !== 'undefined' && error) { %>
+          <div class="alert alert-danger py-2 px-3 border-0 rounded-3 mb-3 d-flex align-items-start gap-2 shadow-sm" style="background-color: #fef2f2; border: 1px solid #fee2e2 !important; color: #991b1b; font-size: 0.85rem;" role="alert">
+            <i class="fa-solid fa-circle-exclamation mt-1 text-danger flex-shrink-0"></i>
+            <div class="flex-grow-1"><%= error %></div>
+          </div>
+        <% } %>
+
+        <% const errs = typeof fieldErrors !== 'undefined' && fieldErrors ? fieldErrors : {}; %>
+        <% const old = typeof oldInput !== 'undefined' && oldInput ? oldInput : {}; %>
+
         <form id="registerForm" action="/manager/register" method="POST" novalidate>
 
           <!-- ROW 1: Full Name & Theater Name -->
           <div class="row g-3 mb-3">
             <div class="col-md-6">
               <label for="name" class="custom-label">Full Name</label>
-              <input type="text" class="form-control custom-input" id="name" name="name" placeholder="John Doe" required>
+              <input type="text" class="form-control custom-input <%= errs.name ? 'is-invalid' : '' %>" id="name" name="name" placeholder="John Doe" value="<%= old.name || '' %>" required>
+              <div class="invalid-feedback <%= errs.name ? 'd-block' : '' %>" id="nameError"><%= errs.name || 'Enter a valid full name with at least 3 characters.' %></div>
             </div>
             <div class="col-md-6">
               <label for="theaterName" class="custom-label">Theater Name <span class="text-muted font-normal">(Optional)</span></label>
-              <input type="text" class="form-control custom-input" id="theaterName" name="theaterName" placeholder="Grand Galaxy Cinemas">
+              <input type="text" class="form-control custom-input <%= errs.theaterName ? 'is-invalid' : '' %>" id="theaterName" name="theaterName" placeholder="Grand Galaxy Cinemas" value="<%= old.theaterName || '' %>">
+              <div class="invalid-feedback <%= errs.theaterName ? 'd-block' : '' %>" id="theaterNameError"><%= errs.theaterName || 'Theater name must contain 2–100 characters.' %></div>
             </div>
           </div>
 
@@ -418,11 +444,13 @@
           <div class="row g-3 mb-3">
             <div class="col-md-6">
               <label for="email" class="custom-label">Email Address</label>
-              <input type="email" class="form-control custom-input" id="email" name="email" placeholder="john@theater.com" required>
+              <input type="email" class="form-control custom-input <%= errs.email ? 'is-invalid' : '' %>" id="email" name="email" placeholder="john@theater.com" value="<%= old.email || '' %>" required>
+              <div class="invalid-feedback <%= errs.email ? 'd-block' : '' %>" id="emailError"><%= errs.email || 'Enter a valid email address (e.g., name@example.com).' %></div>
             </div>
             <div class="col-md-6">
               <label for="phone" class="custom-label">Phone Number</label>
-              <input type="tel" class="form-control custom-input" id="phone" name="phone" placeholder="+91 6254125410" required>
+              <input type="tel" class="form-control custom-input <%= errs.phone ? 'is-invalid' : '' %>" id="phone" name="phone" placeholder="+91 6254125410" value="<%= old.phone || '' %>" required>
+              <div class="invalid-feedback <%= errs.phone ? 'd-block' : '' %>" id="phoneError"><%= errs.phone || 'Enter a valid 10-digit Indian mobile number.' %></div>
             </div>
           </div>
 
@@ -431,20 +459,22 @@
             <div class="col-md-6">
               <label for="password" class="custom-label">Password</label>
               <div class="position-relative">
-                <input type="password" class="form-control custom-input pe-5" id="password" name="password" placeholder="••••••••" required>
+                <input type="password" class="form-control custom-input pe-5 <%= errs.password ? 'is-invalid' : '' %>" id="password" name="password" placeholder="••••••••" required>
                 <button type="button" class="btn-toggle-eye position-absolute end-0 top-50 translate-middle-y" id="togglePasswordBtn" title="Toggle password visibility">
                   <i class="fa-regular fa-eye" id="passwordEyeIcon"></i>
                 </button>
               </div>
+              <div class="invalid-feedback <%= errs.password ? 'd-block' : '' %>" id="passwordError"><%= errs.password || 'Password must contain at least 8 characters, including uppercase, lowercase, a number and a special character.' %></div>
             </div>
             <div class="col-md-6">
               <label for="confirmPassword" class="custom-label">Confirm Password</label>
               <div class="position-relative">
-                <input type="password" class="form-control custom-input pe-5" id="confirmPassword" name="confirmPassword" placeholder="••••••••" required>
+                <input type="password" class="form-control custom-input pe-5 <%= errs.confirmPassword ? 'is-invalid' : '' %>" id="confirmPassword" name="confirmPassword" placeholder="••••••••" required>
                 <button type="button" class="btn-toggle-eye position-absolute end-0 top-50 translate-middle-y" id="toggleConfirmPasswordBtn" title="Toggle password visibility">
                   <i class="fa-regular fa-eye" id="confirmPasswordEyeIcon"></i>
                 </button>
               </div>
+              <div class="invalid-feedback <%= errs.confirmPassword ? 'd-block' : '' %>" id="confirmPasswordError"><%= errs.confirmPassword || 'Passwords do not match.' %></div>
             </div>
           </div>
 
@@ -454,6 +484,7 @@
             <label class="form-check-label ms-1" for="terms">
               I agree to the <a href="#" class="text-dark fw-semibold text-decoration-none">Terms and Conditions</a> and <a href="#" class="text-dark fw-semibold text-decoration-none">Privacy Policy</a>.
             </label>
+            <div class="invalid-feedback" id="termsError">You must agree to the Terms and Conditions and Privacy Policy.</div>
           </div>
 
           <!-- SUBMIT BUTTON -->

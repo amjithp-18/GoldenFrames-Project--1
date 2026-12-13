@@ -1,0 +1,1317 @@
+/* ===========================================================
+   GoldenFrames — Movie Theater Discovery Page (Redesigned)
+   Palette: Dark Blue #0a0f1e / Gold #f5c84c / White #ffffff / Slate #111827
+   =========================================================== */
+
+/* ---- CSS VARIABLES ---- */
+:root {
+    --nt-dark:      #0a0f1e;
+    --nt-darker:    #060c17;
+    --nt-card-bg:   #111827;
+    --nt-card-border: rgba(245, 200, 76, 0.12);
+    --nt-gold:      #f5c84c;
+    --nt-gold-dim:  rgba(245, 200, 76, 0.18);
+    --nt-gold-glow: rgba(245, 200, 76, 0.35);
+    --nt-white:     #ffffff;
+    --nt-text:      #e5e7eb;
+    --nt-muted:     #9ca3af;
+    --nt-border:    rgba(255, 255, 255, 0.08);
+    --nt-radius:    16px;
+    --nt-radius-sm: 10px;
+    --nt-shadow:    0 8px 32px rgba(0, 0, 0, 0.45);
+    --nt-shadow-hover: 0 16px 48px rgba(245, 200, 76, 0.15);
+    --nt-transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    font-family: 'Inter', 'Poppins', sans-serif;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: var(--nt-dark);
+    color: var(--nt-text);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* ---- MAIN CONTAINER ---- */
+.nt-main {
+    padding: 0 24px 80px;
+    min-height: 400px;
+}
+
+.nt-container {
+    max-width: 1180px;
+    margin: 0 auto;
+}
+
+/* ===========================================================
+   MOVIE HERO SECTION — Compact horizontal card
+   =========================================================== */
+.nt-movie-hero {
+    margin-top: 90px;
+    padding: 32px 24px 0;
+}
+
+.nt-movie-hero-card {
+    background: linear-gradient(135deg, rgba(18, 26, 47, 0.92) 0%, rgba(12, 18, 34, 0.98) 100%);
+    border: 1px solid rgba(245, 200, 76, 0.22);
+    border-left: 4px solid var(--nt-gold);
+    border-radius: var(--nt-radius);
+    padding: 28px 32px;
+    display: flex;
+    align-items: flex-start;
+    gap: 28px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), 0 0 24px rgba(245, 200, 76, 0.06);
+    position: relative;
+    overflow: hidden;
+    animation: nt-fade-up 0.6s ease both;
+}
+
+/* Subtle radial glow behind poster */
+.nt-movie-hero-card::after {
+    content: '';
+    position: absolute;
+    top: -40px;
+    left: -40px;
+    width: 220px;
+    height: 220px;
+    background: radial-gradient(circle, rgba(245, 200, 76, 0.06) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.nt-hero-poster-wrap {
+    flex-shrink: 0;
+    width: 130px;
+    height: 190px;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    position: relative;
+    z-index: 1;
+}
+
+.nt-hero-poster {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.nt-hero-info {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    z-index: 1;
+}
+
+.nt-hero-movie-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: var(--nt-white);
+    margin-bottom: 8px;
+    line-height: 1.2;
+}
+
+.nt-hero-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.88rem;
+    color: var(--nt-muted);
+    margin-bottom: 10px;
+}
+
+.nt-hero-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 700;
+    color: var(--nt-white);
+}
+
+.nt-hero-rating i {
+    color: var(--nt-gold);
+    font-size: 14px;
+}
+
+.nt-hero-dot {
+    color: var(--nt-gold);
+    opacity: 0.5;
+    font-size: 0.7rem;
+}
+
+.nt-hero-genres {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.nt-hero-genre-tag {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 100px;
+    background: var(--nt-gold-dim);
+    color: var(--nt-gold);
+    border: 1px solid rgba(245, 200, 76, 0.22);
+    white-space: nowrap;
+}
+
+.nt-hero-overview {
+    font-size: 0.87rem;
+    color: var(--nt-muted);
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 0;
+}
+
+.nt-hero-action {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+}
+
+.nt-hero-clear-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 20px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--nt-white);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    text-decoration: none;
+    transition: var(--nt-transition);
+    white-space: nowrap;
+}
+
+.nt-hero-clear-btn:hover {
+    background: rgba(248, 113, 113, 0.15);
+    border-color: rgba(248, 113, 113, 0.4);
+    color: #fca5a5;
+    transform: translateY(-1px);
+}
+
+/* Invalid movie fallback */
+.nt-movie-invalid {
+    text-align: center;
+    padding: 48px 24px;
+    animation: nt-fade-up 0.5s ease both;
+}
+
+.nt-movie-invalid i {
+    font-size: 48px;
+    color: var(--nt-gold);
+    opacity: 0.6;
+    margin-bottom: 16px;
+    display: block;
+}
+
+.nt-movie-invalid h2 {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.4rem;
+    color: var(--nt-white);
+    margin-bottom: 8px;
+}
+
+.nt-movie-invalid p {
+    color: var(--nt-muted);
+    margin-bottom: 20px;
+}
+
+.nt-movie-invalid a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--nt-gold);
+    font-weight: 600;
+    text-decoration: none;
+    transition: var(--nt-transition);
+}
+
+.nt-movie-invalid a:hover {
+    text-decoration: underline;
+}
+
+/* ===========================================================
+   HERO SECTION — Shown when NO movie is selected (general view)
+   =========================================================== */
+.nt-hero {
+    position: relative;
+    min-height: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+    padding: 120px 24px 60px;
+}
+
+.nt-hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 80% 60% at 50% -10%, rgba(245, 200, 76, 0.2) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 40% at 20% 110%, rgba(245, 200, 76, 0.08) 0%, transparent 60%),
+        linear-gradient(170deg, #060c17 0%, #0a0f1e 50%, #0d1a2e 100%);
+    z-index: 0;
+}
+
+.nt-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23f5c84c' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    z-index: 0;
+    opacity: 0.5;
+}
+
+.nt-hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+    animation: nt-fade-up 0.8s ease both;
+}
+
+.nt-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--nt-gold-dim);
+    border: 1px solid rgba(245, 200, 76, 0.3);
+    color: var(--nt-gold);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 7px 18px;
+    border-radius: 999px;
+    margin-bottom: 24px;
+}
+
+.nt-hero-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 800;
+    color: var(--nt-white);
+    line-height: 1.15;
+    margin-bottom: 18px;
+}
+
+.nt-gold {
+    color: var(--nt-gold);
+    text-shadow: 0 0 40px rgba(245, 200, 76, 0.4);
+}
+
+.nt-hero-subtitle {
+    font-size: 1.02rem;
+    color: var(--nt-muted);
+    line-height: 1.7;
+    margin-bottom: 32px;
+}
+
+/* ---- DETECT BUTTON ---- */
+.nt-detect-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--nt-gold);
+    color: #0a0f1e;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 14px 32px;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: var(--nt-transition);
+    box-shadow: 0 4px 24px rgba(245, 200, 76, 0.4);
+    position: relative;
+    overflow: hidden;
+}
+
+.nt-detect-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 60%);
+    opacity: 0;
+    transition: var(--nt-transition);
+}
+
+.nt-detect-btn:hover {
+    background: #ffd86e;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 36px rgba(245, 200, 76, 0.55);
+}
+
+.nt-detect-btn:hover::before { opacity: 1; }
+
+.nt-detect-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.nt-detect-icon {
+    display: flex;
+    align-items: center;
+    font-size: 18px;
+}
+
+.nt-detect-btn.loading .nt-detect-icon i {
+    animation: nt-spin 1s linear infinite;
+}
+
+.nt-location-hint {
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--nt-muted);
+    min-height: 20px;
+}
+
+.nt-location-hint.success { color: #34d399; }
+.nt-location-hint.error   { color: #f87171; }
+
+/* ===========================================================
+   DATE SELECTOR — Horizontal scrollable chips
+   =========================================================== */
+.nt-date-selector {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 28px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(245, 200, 76, 0.3) transparent;
+    animation: nt-fade-up 0.5s 0.1s ease both;
+}
+
+.nt-date-selector::-webkit-scrollbar {
+    height: 4px;
+}
+.nt-date-selector::-webkit-scrollbar-thumb {
+    background: rgba(245, 200, 76, 0.3);
+    border-radius: 4px;
+}
+
+.nt-date-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 72px;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--nt-border);
+    border-radius: var(--nt-radius-sm);
+    cursor: pointer;
+    transition: var(--nt-transition);
+    text-align: center;
+    flex-shrink: 0;
+    user-select: none;
+}
+
+.nt-date-chip:hover {
+    background: rgba(245, 200, 76, 0.08);
+    border-color: rgba(245, 200, 76, 0.3);
+}
+
+.nt-date-chip.active {
+    background: var(--nt-gold);
+    border-color: var(--nt-gold);
+    box-shadow: 0 4px 16px rgba(245, 200, 76, 0.35);
+}
+
+.nt-date-chip.active .nt-date-day,
+.nt-date-chip.active .nt-date-weekday {
+    color: #0a0f1e;
+}
+
+.nt-date-weekday {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--nt-muted);
+    margin-bottom: 2px;
+}
+
+.nt-date-day {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--nt-white);
+}
+
+.nt-date-month {
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: var(--nt-muted);
+    text-transform: uppercase;
+}
+
+.nt-date-chip.active .nt-date-month {
+    color: rgba(10, 15, 30, 0.65);
+}
+
+/* ===========================================================
+   SECTION HEADER — "Available Theaters in <city>"
+   =========================================================== */
+.nt-section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    animation: nt-fade-up 0.5s ease both;
+}
+
+.nt-section-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--nt-white);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.nt-section-icon {
+    color: var(--nt-gold);
+}
+
+.nt-section-subtitle {
+    color: var(--nt-muted);
+    font-size: 0.88rem;
+    margin-top: 4px;
+}
+
+/* ---- CONTROLS BAR ---- */
+.nt-controls-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.nt-search-wrap {
+    position: relative;
+}
+
+.nt-theater-search {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--nt-border);
+    color: var(--nt-text);
+    font-size: 13px;
+    padding: 9px 14px 9px 36px;
+    border-radius: 8px;
+    outline: none;
+    width: 200px;
+    transition: var(--nt-transition);
+}
+
+.nt-theater-search:focus {
+    border-color: rgba(245, 200, 76, 0.4);
+    width: 240px;
+}
+
+.nt-theater-search::placeholder {
+    color: var(--nt-muted);
+    opacity: 0.7;
+}
+
+.nt-search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--nt-muted);
+    font-size: 13px;
+    pointer-events: none;
+}
+
+/* ---- SORT ---- */
+.nt-sort-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.nt-sort-label {
+    font-size: 13px;
+    color: var(--nt-muted);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.nt-sort-select {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--nt-border);
+    color: var(--nt-text);
+    font-size: 13px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    outline: none;
+    cursor: pointer;
+    transition: var(--nt-transition);
+    appearance: none;
+    padding-right: 28px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%239ca3af' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+}
+
+.nt-sort-select:focus {
+    border-color: rgba(245, 200, 76, 0.4);
+}
+
+.nt-sort-select option {
+    background: #111827;
+}
+
+/* ===========================================================
+   SKELETON LOADERS
+   =========================================================== */
+.nt-skeleton-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-top: 8px;
+}
+
+.nt-skeleton-card {
+    background: var(--nt-card-bg);
+    border: 1px solid var(--nt-card-border);
+    border-radius: var(--nt-radius);
+    padding: 24px 28px;
+    display: flex;
+    gap: 24px;
+    animation: nt-pulse-bg 1.8s ease-in-out infinite;
+}
+
+.nt-skeleton-left {
+    flex: 1.2;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.nt-skeleton-middle {
+    flex: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-content: flex-start;
+}
+
+.nt-skeleton-right {
+    flex-shrink: 0;
+    width: 130px;
+    display: flex;
+    align-items: center;
+}
+
+.nt-skel-line {
+    height: 14px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 6px;
+    animation: nt-shimmer 1.8s ease-in-out infinite;
+}
+
+.nt-skel-line.w-60  { width: 60%; }
+.nt-skel-line.w-40  { width: 40%; }
+.nt-skel-line.w-80  { width: 80%; }
+.nt-skel-line.w-30  { width: 30%; }
+
+.nt-skel-pill {
+    width: 88px;
+    height: 42px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    animation: nt-shimmer 1.8s ease-in-out infinite;
+}
+
+.nt-skel-btn {
+    width: 100%;
+    height: 42px;
+    background: rgba(245, 200, 76, 0.08);
+    border-radius: 10px;
+    animation: nt-shimmer 1.8s ease-in-out infinite;
+}
+
+@keyframes nt-shimmer {
+    0%   { opacity: 0.4; }
+    50%  { opacity: 0.8; }
+    100% { opacity: 0.4; }
+}
+
+@keyframes nt-pulse-bg {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.85; }
+}
+
+/* ===========================================================
+   STATE BOXES — Loading, Error, Empty
+   =========================================================== */
+.nt-loader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 24px;
+    gap: 20px;
+}
+
+.nt-loader-ring {
+    position: relative;
+    width: 56px;
+    height: 56px;
+}
+
+.nt-loader-ring div {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border: 4px solid transparent;
+    border-top-color: var(--nt-gold);
+    border-radius: 50%;
+    animation: nt-spin 1s linear infinite;
+}
+
+.nt-loader-ring div:nth-child(2) {
+    width: 80%; height: 80%;
+    top: 10%; left: 10%;
+    border-top-color: rgba(245,200,76,0.4);
+    animation-delay: -0.3s;
+    animation-direction: reverse;
+}
+
+.nt-loader-ring div:nth-child(3) {
+    width: 60%; height: 60%;
+    top: 20%; left: 20%;
+    border-top-color: rgba(245,200,76,0.6);
+    animation-delay: -0.15s;
+}
+
+.nt-loader-ring div:nth-child(4) { display: none; }
+
+.nt-loader-text {
+    color: var(--nt-muted);
+    font-size: 14px;
+    letter-spacing: 0.3px;
+}
+
+.nt-state-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 60px 32px;
+    gap: 16px;
+    animation: nt-fade-up 0.5s ease both;
+}
+
+.nt-state-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    margin-bottom: 6px;
+}
+
+.nt-error-box .nt-state-icon {
+    background: rgba(248, 113, 113, 0.12);
+    color: #f87171;
+    border: 1px solid rgba(248, 113, 113, 0.2);
+}
+
+.nt-empty-box .nt-state-icon {
+    background: var(--nt-gold-dim);
+    color: var(--nt-gold);
+    border: 1px solid rgba(245, 200, 76, 0.2);
+}
+
+.nt-state-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--nt-white);
+}
+
+.nt-state-msg {
+    color: var(--nt-muted);
+    font-size: 0.93rem;
+    line-height: 1.65;
+    max-width: 440px;
+}
+
+.nt-retry-btn {
+    display: inline-flex;
+    align-items: center;
+    background: var(--nt-gold);
+    color: #0a0f1e;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 6px;
+    transition: var(--nt-transition);
+}
+
+.nt-retry-btn:hover {
+    background: #ffd86e;
+    transform: translateY(-1px);
+}
+
+.nt-empty-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+
+/* ===========================================================
+   THEATER CARDS — Horizontal layout with inline showtimes
+   =========================================================== */
+.nt-theater-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.nt-theater-card {
+    background: var(--nt-card-bg);
+    border: 1px solid var(--nt-card-border);
+    border-radius: var(--nt-radius);
+    padding: 24px 28px;
+    display: flex;
+    gap: 24px;
+    box-shadow: var(--nt-shadow);
+    transition: var(--nt-transition);
+    animation: nt-card-in 0.5s ease both;
+    position: relative;
+    overflow: hidden;
+}
+
+.nt-theater-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--nt-gold), transparent);
+    opacity: 0;
+    transition: var(--nt-transition);
+}
+
+.nt-theater-card:hover {
+    border-color: rgba(245, 200, 76, 0.3);
+    box-shadow: var(--nt-shadow-hover);
+    transform: translateY(-2px);
+}
+
+.nt-theater-card:hover::before {
+    opacity: 1;
+}
+
+/* Left section — Theater info */
+.nt-tc-info {
+    flex: 0 0 240px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.nt-tc-name {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--nt-white);
+    line-height: 1.3;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.nt-tc-name i {
+    color: var(--nt-gold);
+    font-size: 16px;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.nt-tc-address {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    color: var(--nt-muted);
+    font-size: 0.82rem;
+    line-height: 1.5;
+    padding-left: 24px;
+}
+
+.nt-tc-address i {
+    color: rgba(245, 200, 76, 0.6);
+    font-size: 12px;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.nt-tc-facilities {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding-left: 24px;
+    margin-top: 4px;
+}
+
+.nt-tc-facility {
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 100px;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--nt-muted);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    white-space: nowrap;
+}
+
+/* Middle section — Showtimes */
+.nt-tc-shows {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nt-tc-shows-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--nt-muted);
+    margin-bottom: 2px;
+}
+
+.nt-tc-show-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: flex-start;
+}
+
+.nt-tc-show-loading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 0;
+}
+
+.nt-tc-show-loading .spinner-sm {
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(245, 200, 76, 0.2);
+    border-top-color: var(--nt-gold);
+    border-radius: 50%;
+    animation: nt-spin 0.8s linear infinite;
+}
+
+.nt-tc-show-loading span {
+    font-size: 0.82rem;
+    color: var(--nt-muted);
+}
+
+.nt-showtime-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+    min-width: 90px;
+    background: rgba(18, 27, 49, 0.9);
+    border: 1px solid rgba(245, 200, 76, 0.2);
+    border-radius: var(--nt-radius-sm);
+    cursor: pointer;
+    transition: var(--nt-transition);
+    text-align: center;
+}
+
+.nt-showtime-btn:hover {
+    background: rgba(245, 200, 76, 0.1);
+    border-color: rgba(245, 200, 76, 0.5);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 14px rgba(245, 200, 76, 0.15);
+}
+
+.nt-showtime-btn.selected {
+    background: var(--nt-gold);
+    border-color: var(--nt-gold);
+    box-shadow: 0 4px 16px rgba(245, 200, 76, 0.4);
+}
+
+.nt-showtime-btn.selected .nt-st-time,
+.nt-showtime-btn.selected .nt-st-screen,
+.nt-showtime-btn.selected .nt-st-price {
+    color: #0a0f1e;
+}
+
+.nt-st-time {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--nt-white);
+    white-space: nowrap;
+}
+
+.nt-st-screen {
+    font-size: 0.67rem;
+    color: var(--nt-muted);
+    margin-top: 1px;
+    white-space: nowrap;
+}
+
+.nt-st-price {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--nt-gold);
+    margin-top: 2px;
+}
+
+.nt-tc-no-shows {
+    font-size: 0.84rem;
+    color: var(--nt-muted);
+    font-style: italic;
+    padding: 8px 0;
+}
+
+/* Right section — Book button */
+.nt-tc-action {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 130px;
+}
+
+.nt-select-seats-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--nt-gold);
+    color: #0a0f1e;
+    border: none;
+    border-radius: var(--nt-radius-sm);
+    padding: 12px 24px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--nt-transition);
+    white-space: nowrap;
+    box-shadow: 0 4px 16px rgba(245, 200, 76, 0.3);
+}
+
+.nt-select-seats-btn:hover {
+    background: #ffd86e;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(245, 200, 76, 0.45);
+}
+
+.nt-select-seats-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.nt-tc-action-hint {
+    font-size: 0.7rem;
+    color: var(--nt-muted);
+    text-align: center;
+}
+
+/* ===========================================================
+   SHOW DATE GROUP INSIDE THEATER CARD (when multi-date)
+   =========================================================== */
+.nt-tc-date-group {
+    margin-bottom: 6px;
+}
+
+.nt-tc-date-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--nt-gold);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.nt-tc-date-label i {
+    font-size: 12px;
+}
+
+/* ===========================================================
+   KEYFRAMES
+   =========================================================== */
+@keyframes nt-fade-up {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes nt-card-in {
+    from { opacity: 0; transform: translateY(16px) scale(0.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes nt-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Stagger theater card animations */
+.nt-theater-card:nth-child(1)  { animation-delay: 0.05s; }
+.nt-theater-card:nth-child(2)  { animation-delay: 0.10s; }
+.nt-theater-card:nth-child(3)  { animation-delay: 0.12s; }
+.nt-theater-card:nth-child(4)  { animation-delay: 0.14s; }
+.nt-theater-card:nth-child(5)  { animation-delay: 0.16s; }
+.nt-theater-card:nth-child(6)  { animation-delay: 0.18s; }
+.nt-theater-card:nth-child(7)  { animation-delay: 0.20s; }
+.nt-theater-card:nth-child(8)  { animation-delay: 0.22s; }
+.nt-theater-card:nth-child(n+9) { animation-delay: 0.24s; }
+
+/* ===========================================================
+   RESPONSIVE
+   =========================================================== */
+@media (max-width: 1024px) {
+    .nt-tc-info {
+        flex: 0 0 200px;
+    }
+
+    .nt-theater-card {
+        padding: 20px 22px;
+        gap: 18px;
+    }
+}
+
+@media (max-width: 860px) {
+    .nt-theater-card {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .nt-tc-info {
+        flex: none;
+    }
+
+    .nt-tc-address,
+    .nt-tc-facilities {
+        padding-left: 0;
+    }
+
+    .nt-tc-shows {
+        border-top: 1px solid var(--nt-border);
+        padding-top: 14px;
+    }
+
+    .nt-tc-action {
+        flex-direction: row;
+        justify-content: flex-start;
+        border-top: 1px solid var(--nt-border);
+        padding-top: 14px;
+    }
+
+    .nt-tc-action-hint {
+        text-align: left;
+    }
+}
+
+@media (max-width: 767px) {
+    .nt-movie-hero {
+        margin-top: 72px;
+        padding: 20px 16px 0;
+    }
+
+    .nt-movie-hero-card {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 22px 18px;
+        gap: 16px;
+    }
+
+    .nt-hero-poster-wrap {
+        width: 110px;
+        height: 165px;
+    }
+
+    .nt-hero-movie-title {
+        font-size: 1.35rem;
+    }
+
+    .nt-hero-meta {
+        justify-content: center;
+    }
+
+    .nt-hero-genres {
+        justify-content: center;
+    }
+
+    .nt-hero-action {
+        align-items: center;
+    }
+
+    .nt-hero {
+        min-height: 340px;
+        padding: 100px 20px 50px;
+    }
+
+    .nt-main {
+        padding: 0 16px 60px;
+    }
+
+    .nt-section-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .nt-section-title {
+        font-size: 1.2rem;
+    }
+
+    .nt-theater-card {
+        padding: 18px 16px;
+    }
+
+    .nt-tc-name {
+        font-size: 1rem;
+    }
+
+    .nt-select-seats-btn {
+        width: 100%;
+    }
+
+    .nt-theater-search {
+        width: 160px;
+    }
+    .nt-theater-search:focus {
+        width: 180px;
+    }
+
+    .nt-controls-bar {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+
+@media (max-width: 480px) {
+    .nt-detect-btn {
+        padding: 12px 24px;
+        font-size: 14px;
+    }
+
+    .nt-showtime-btn {
+        min-width: 78px;
+        padding: 7px 12px;
+    }
+
+    .nt-st-time {
+        font-size: 0.84rem;
+    }
+
+    .nt-date-chip {
+        min-width: 62px;
+        padding: 8px 10px;
+    }
+}
+
+/* ===========================================================
+   THEATER MODE — Hero Icon & Movie Card Info
+   =========================================================== */
+.nt-hero-theater-icon {
+    flex-shrink: 0;
+    width: 84px;
+    height: 84px;
+    border-radius: 16px;
+    background: var(--nt-gold-dim);
+    border: 1.5px solid rgba(245, 200, 76, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--nt-gold);
+    font-size: 2rem;
+    position: relative;
+    z-index: 1;
+}
+
+.nt-tc-movie-wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.nt-tc-movie-poster {
+    flex-shrink: 0;
+    width: 78px;
+    height: 112px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #060c17;
+}
+
+.nt-tc-movie-details {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.nt-tc-movie-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--nt-muted);
+}
+
+.nt-tc-movie-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--nt-gold);
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .nt-hero-theater-icon {
+        width: 64px;
+        height: 64px;
+        font-size: 1.5rem;
+    }
+}

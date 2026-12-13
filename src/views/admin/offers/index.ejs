@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <meta name="description" content="Manage GoldenFrames promotional offers and discounts.">
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <!-- FontAwesome & Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --gf-navy:        #10141f;
+      --gf-navy-2:      #171c2b;
+      --gf-navy-border: #262c3d;
+      --gf-gold:        #f2b544;
+      --gf-gold-dark:   #d99e2b;
+      --gf-gold-glow:   rgba(242, 181, 68, 0.18);
+      --gf-bg:          #f4f5f7;
+      --gf-card:        #ffffff;
+      --gf-border:      #e7e8ec;
+      --gf-text:        #1b1e27;
+      --gf-muted:       #8b8f9a;
+      --gf-green:       #2fa860;
+      --gf-green-bg:    #e9f7ee;
+      --gf-red:         #e0574c;
+      --gf-red-bg:      #fdeceb;
+      --gf-amber:       #e67e22;
+      --gf-amber-bg:    #fff3e0;
+      --gf-blue:        #3b82f6;
+      --gf-blue-bg:     #eff6ff;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    * { font-family: 'Inter', sans-serif; }
+    h1,h2,h3,h4,h5,h6 { font-family: 'Poppins', sans-serif; }
+    html, body { height: 100%; background-color: var(--gf-bg); color: var(--gf-text); margin: 0; }
+
+    .app-shell { display: flex; min-height: 100vh; }
+    .main-content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+    /* Topbar */
+    .topbar {
+      background-color: var(--gf-card);
+      border-bottom: 1px solid var(--gf-border);
+      padding: 0.9rem 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+    }
+    .topbar h4 { font-weight: 600; font-size: 1.15rem; margin: 0; }
+
+    /* Content Area */
+    .content-area {
+      padding: 1.75rem;
+      flex: 1;
+    }
+
+    /* Page Header */
+    .page-header-wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .page-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--gf-navy);
+      margin: 0;
+    }
+    .page-subtitle {
+      font-size: 0.85rem;
+      color: var(--gf-muted);
+      margin: 0.2rem 0 0;
+    }
+
+    /* Stat Cards */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat-card {
+      background: var(--gf-card);
+      border: 1px solid var(--gf-border);
+      border-radius: 14px;
+      padding: 1.1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+    }
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+    .stat-val {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--gf-navy);
+      line-height: 1.1;
+    }
+    .stat-lbl {
+      font-size: 0.75rem;
+      color: var(--gf-muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 0.2rem;
+    }
+
+    /* Filter Card */
+    .filter-card {
+      background: var(--gf-card);
+      border: 1px solid var(--gf-border);
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 260px;
+    }
+    .search-box i {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gf-muted);
+      font-size: 0.85rem;
+    }
+    .search-input {
+      width: 100%;
+      padding: 0.55rem 0.85rem 0.55rem 2.2rem;
+      border: 1px solid var(--gf-border);
+      border-radius: 9px;
+      font-size: 0.85rem;
+      background: var(--gf-bg);
+      color: var(--gf-text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-input:focus {
+      border-color: var(--gf-gold);
+      background: #fff;
+    }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+    .filter-pill {
+      font-size: 0.78rem;
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      text-decoration: none;
+      color: var(--gf-muted);
+      font-weight: 500;
+      border: 1px solid var(--gf-border);
+      background: #fff;
+      transition: all 0.15s;
+    }
+    .filter-pill:hover, .filter-pill.active {
+      background: var(--gf-navy);
+      color: #fff;
+      border-color: var(--gf-navy);
+    }
+
+    /* Table Card */
+    .table-card {
+      background: var(--gf-card);
+      border: 1px solid var(--gf-border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+    }
+    .gf-table {
+      width: 100%;
+      margin: 0;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    .gf-table th {
+      background: #fafbfc;
+      color: var(--gf-muted);
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.85rem 1.1rem;
+      border-bottom: 1px solid var(--gf-border);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .gf-table td {
+      padding: 1rem 1.1rem;
+      border-bottom: 1px solid var(--gf-border);
+      font-size: 0.84rem;
+      vertical-align: middle;
+    }
+    .gf-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    .gf-table tbody tr:hover td {
+      background-color: #fafbfc;
+    }
+
+    /* Offer Item in Table */
+    .offer-title-cell {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .offer-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: var(--gf-navy-2);
+      border: 1px solid var(--gf-border);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gf-gold);
+      font-size: 1.25rem;
+    }
+    .offer-name {
+      font-weight: 600;
+      color: var(--gf-navy);
+      font-size: 0.9rem;
+      margin-bottom: 0.15rem;
+    }
+    .offer-desc {
+      font-size: 0.74rem;
+      color: var(--gf-muted);
+      max-width: 240px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Badges */
+    .badge-pill-gf {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      line-height: 1.2;
+    }
+    .badge-active { background: var(--gf-green-bg); color: var(--gf-green); }
+    .badge-inactive { background: #e5e7eb; color: #4b5563; }
+    .badge-expired { background: var(--gf-red-bg); color: var(--gf-red); }
+    .badge-upcoming { background: var(--gf-blue-bg); color: var(--gf-blue); }
+
+    /* Action Buttons */
+    .action-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .tbl-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--gf-border);
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gf-text);
+      font-size: 0.78rem;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+    .tbl-btn:hover {
+      background: var(--gf-bg);
+      border-color: #cbd5e1;
+      color: var(--gf-navy);
+    }
+    .tbl-btn.tbl-btn-gold:hover {
+      background: var(--gf-gold);
+      color: var(--gf-navy);
+      border-color: var(--gf-gold);
+    }
+    .tbl-btn.tbl-btn-danger:hover {
+      background: var(--gf-red);
+      color: #fff;
+      border-color: var(--gf-red);
+    }
+
+    /* Buttons */
+    .btn-gf-primary {
+      background: linear-gradient(135deg, var(--gf-gold) 0%, var(--gf-gold-dark) 100%);
+      color: var(--gf-navy);
+      font-weight: 600;
+      font-size: 0.85rem;
+      border: none;
+      padding: 0.55rem 1.25rem;
+      border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(242, 181, 68, 0.25);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-gf-primary:hover {
+      color: var(--gf-navy);
+      transform: translateY(-1px);
+      box-shadow: 0 5px 15px rgba(242, 181, 68, 0.35);
+    }
+
+    /* Empty State */
+    .empty-state {
+      padding: 4rem 2rem;
+      text-align: center;
+    }
+    .empty-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: rgba(242, 181, 68, 0.12);
+      color: var(--gf-gold-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      margin-bottom: 1rem;
+    }
+    .empty-title {
+      font-weight: 700;
+      color: var(--gf-navy);
+      font-size: 1.15rem;
+      margin-bottom: 0.4rem;
+    }
+    .empty-desc {
+      color: var(--gf-muted);
+      font-size: 0.85rem;
+      max-width: 400px;
+      margin: 0 auto 1.5rem;
+    }
+
+    /* Pagination */
+    .pagination-wrap {
+      padding: 1rem 1.25rem;
+      border-top: 1px solid var(--gf-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .pagination-info {
+      font-size: 0.8rem;
+      color: var(--gf-muted);
+    }
+    .gf-page-btn {
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      border: 1px solid var(--gf-border);
+      background: #fff;
+      color: var(--gf-text);
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+    .gf-page-btn:hover {
+      background: var(--gf-bg);
+      color: var(--gf-navy);
+    }
+    .gf-page-btn.active {
+      background: var(--gf-navy);
+      color: #fff;
+      border-color: var(--gf-navy);
+    }
+    .gf-page-btn.disabled {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-shell">
+
+    <!-- Sidebar Partial -->
+    <%- include('../partials/sidebar', { currentPage: 'offers' }) %>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+      <!-- Topbar -->
+      <header class="topbar">
+        <h4>Promotional Offers</h4>
+        <div class="d-flex align-items-center gap-3">
+          <span class="text-muted small"><i class="bi bi-shield-check text-warning me-1"></i> Admin Console</span>
+        </div>
+      </header>
+
+      <!-- Content Area -->
+      <main class="content-area">
+
+        <!-- Flash / URL Alerts -->
+        <% if (successMessage) { %>
+        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 mb-3" role="alert">
+          <i class="bi bi-check-circle-fill fs-5"></i>
+          <div><%= successMessage %></div>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        <% } %>
+
+        <% if (errorMessage) { %>
+        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 mb-3" role="alert">
+          <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+          <div><%= errorMessage %></div>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        <% } %>
+
+        <!-- Page Header -->
+        <div class="page-header-wrap">
+          <div>
+            <h1 class="page-title">Offers Management</h1>
+            <p class="page-subtitle">Configure automated booking discounts, restrictions, and promotional campaigns.</p>
+          </div>
+          <a href="/admin/offers/create" class="btn-gf-primary">
+            <i class="fa-solid fa-plus"></i> Create New Offer
+          </a>
+        </div>
+
+        <!-- 5 Statistical Counters -->
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(16,20,31,0.06); color: var(--gf-navy);">
+              <i class="fa-solid fa-gift"></i>
+            </div>
+            <div>
+              <div class="stat-val"><%= stats.total %></div>
+              <div class="stat-lbl">Total Offers</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background: var(--gf-green-bg); color: var(--gf-green);">
+              <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div>
+              <div class="stat-val"><%= stats.active %></div>
+              <div class="stat-lbl">Active Offers</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #f1f5f9; color: #64748b;">
+              <i class="fa-solid fa-circle-pause"></i>
+            </div>
+            <div>
+              <div class="stat-val"><%= stats.inactive %></div>
+              <div class="stat-lbl">Inactive</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background: var(--gf-red-bg); color: var(--gf-red);">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+            <div>
+              <div class="stat-val"><%= stats.expired %></div>
+              <div class="stat-lbl">Expired</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background: var(--gf-blue-bg); color: var(--gf-blue);">
+              <i class="fa-solid fa-calendar-plus"></i>
+            </div>
+            <div>
+              <div class="stat-val"><%= stats.upcoming %></div>
+              <div class="stat-lbl">Upcoming</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter & Search Bar -->
+        <div class="filter-card">
+          <form method="GET" action="/admin/offers" class="d-flex align-items-center gap-2 flex-grow-1">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text"
+                     name="search"
+                     class="search-input"
+                     placeholder="Search offers by title or description..."
+                     value="<%= filter.search || '' %>">
+            </div>
+            <% if (filter.status && filter.status !== 'all') { %>
+            <input type="hidden" name="status" value="<%= filter.status %>">
+            <% } %>
+            <button type="submit" class="btn btn-sm btn-dark px-3 py-2" style="border-radius: 9px; font-weight: 500;">
+              Search
+            </button>
+            <% if (filter.search) { %>
+            <a href="/admin/offers<%= filter.status !== 'all' ? '?status=' + filter.status : '' %>" class="btn btn-sm btn-outline-secondary px-3 py-2" style="border-radius: 9px;">
+              Clear
+            </a>
+            <% } %>
+          </form>
+
+          <div class="filter-pills">
+            <span class="text-muted small fw-medium me-1">Status:</span>
+            <a href="/admin/offers?status=all<%= filter.search ? '&search=' + encodeURIComponent(filter.search) : '' %>"
+               class="filter-pill <%= filter.status === 'all' || !filter.status ? 'active' : '' %>">All</a>
+            <a href="/admin/offers?status=active<%= filter.search ? '&search=' + encodeURIComponent(filter.search) : '' %>"
+               class="filter-pill <%= filter.status === 'active' ? 'active' : '' %>">Active</a>
+            <a href="/admin/offers?status=inactive<%= filter.search ? '&search=' + encodeURIComponent(filter.search) : '' %>"
+               class="filter-pill <%= filter.status === 'inactive' ? 'active' : '' %>">Inactive</a>
+            <a href="/admin/offers?status=expired<%= filter.search ? '&search=' + encodeURIComponent(filter.search) : '' %>"
+               class="filter-pill <%= filter.status === 'expired' ? 'active' : '' %>">Expired</a>
+            <a href="/admin/offers?status=upcoming<%= filter.search ? '&search=' + encodeURIComponent(filter.search) : '' %>"
+               class="filter-pill <%= filter.status === 'upcoming' ? 'active' : '' %>">Upcoming</a>
+          </div>
+        </div>
+
+        <!-- Table Card -->
+        <div class="table-card">
+          <% if (offers && offers.length > 0) { %>
+          <div class="table-responsive">
+            <table class="gf-table">
+              <thead>
+                <tr>
+                  <th>Offer Details</th>
+                  <th>Discount Rule</th>
+                  <th>Min Booking</th>
+                  <th>Restrictions</th>
+                  <th>Validity Window</th>
+                  <th>Status</th>
+                  <th>Validity</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% offers.forEach(function(offer) { %>
+                <tr>
+                  <!-- Offer Title & Desc -->
+                  <td>
+                    <div class="offer-title-cell">
+                      <% if (offer.image) { %>
+                      <img src="<%= offer.image %>" alt="<%= offer.title %>" class="offer-thumb" onerror="this.onerror=null; this.outerHTML='<div class=\'offer-thumb\'><i class=\'fa-solid fa-gift\'></i></div>';">
+                      <% } else { %>
+                      <div class="offer-thumb">
+                        <i class="fa-solid fa-gift"></i>
+                      </div>
+                      <% } %>
+                      <div>
+                        <div class="offer-name"><%= offer.title %></div>
+                        <div class="offer-desc" title="<%= offer.description %>"><%= offer.description %></div>
+                      </div>
+                    </div>
+                  </td>
+
+                  <!-- Discount -->
+                  <td>
+                    <% if (offer.discountType === 'percentage') { %>
+                    <span class="fw-bold text-dark"><%= offer.discountValue %>% OFF</span>
+                    <% if (offer.maxDiscount) { %>
+                    <div class="small text-muted">Capped at ₹<%= offer.maxDiscount %></div>
+                    <% } else { %>
+                    <div class="small text-muted">No Cap</div>
+                    <% } %>
+                    <% } else { %>
+                    <span class="fw-bold text-dark">₹<%= offer.discountValue %> FLAT</span>
+                    <div class="small text-muted">Fixed Discount</div>
+                    <% } %>
+                  </td>
+
+                  <!-- Min Booking -->
+                  <td>
+                    <% if (offer.minBookingAmount && offer.minBookingAmount > 0) { %>
+                    <span class="fw-medium text-dark">₹<%= offer.minBookingAmount %></span>
+                    <% } else { %>
+                    <span class="text-muted small">No minimum</span>
+                    <% } %>
+                  </td>
+
+                  <!-- Restrictions -->
+                  <td>
+                    <div class="small">
+                      <% if (offer.applicableMovies && offer.applicableMovies.length > 0) { %>
+                      <div class="text-primary mb-1">
+                        <i class="fa-solid fa-film me-1"></i><%= offer.applicableMovies.length %> <%= offer.applicableMovies.length === 1 ? 'Movie' : 'Movies' %>
+                      </div>
+                      <% } else { %>
+                      <div class="text-muted mb-1"><i class="fa-solid fa-globe me-1"></i>All Movies</div>
+                      <% } %>
+
+                      <% if (offer.applicableTheaters && offer.applicableTheaters.length > 0) { %>
+                      <div class="text-success">
+                        <i class="fa-solid fa-building me-1"></i><%= offer.applicableTheaters.length %> <%= offer.applicableTheaters.length === 1 ? 'Theater' : 'Theaters' %>
+                      </div>
+                      <% } else { %>
+                      <div class="text-muted"><i class="fa-solid fa-globe me-1"></i>All Theaters</div>
+                      <% } %>
+                    </div>
+                  </td>
+
+                  <!-- Validity Window -->
+                  <td>
+                    <div class="small text-nowrap">
+                      <div><strong class="text-muted">From:</strong> <%= new Date(offer.startDate).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) %></div>
+                      <div><strong class="text-muted">Till:</strong> <%= new Date(offer.expiryDate).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) %></div>
+                    </div>
+                  </td>
+
+                  <!-- Admin Status Toggle -->
+                  <td>
+                    <form method="POST" action="/admin/offers/<%= offer._id %>/status" class="d-inline">
+                      <button type="submit"
+                              class="badge border-0 <%= offer.status === 'active' ? 'bg-success' : 'bg-secondary' %> px-2 py-1 text-white text-decoration-none"
+                              style="cursor: pointer; border-radius: 999px; font-size: 0.72rem;"
+                              title="Click to toggle status">
+                        <i class="fa-solid <%= offer.status === 'active' ? 'fa-toggle-on' : 'fa-toggle-off' %> me-1"></i>
+                        <%= offer.status === 'active' ? 'Active' : 'Inactive' %>
+                      </button>
+                    </form>
+                  </td>
+
+                  <!-- Lifecycle Validity Badge -->
+                  <td>
+                    <span class="badge-pill-gf <%= offer.validityStatus === 'Active' ? 'badge-active' : (offer.validityStatus === 'Expired' ? 'badge-expired' : (offer.validityStatus === 'Upcoming' ? 'badge-upcoming' : 'badge-inactive')) %>">
+                      <i class="fa-solid fa-circle" style="font-size: 0.45rem;"></i>
+                      <%= offer.validityStatus %>
+                    </span>
+                  </td>
+
+                  <!-- Action Buttons -->
+                  <td class="text-end">
+                    <div class="action-btn-group justify-content-end">
+                      <a href="/admin/offers/<%= offer._id %>" class="tbl-btn" title="View Offer Details">
+                        <i class="fa-solid fa-eye"></i>
+                      </a>
+                      <a href="/admin/offers/<%= offer._id %>/edit" class="tbl-btn tbl-btn-gold" title="Edit Offer">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                      </a>
+                      <form method="POST" action="/admin/offers/<%= offer._id %>/delete" class="d-inline js-delete-offer-form">
+                        <button type="submit" class="tbl-btn tbl-btn-danger" title="Delete Offer">
+                          <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination Bar -->
+          <% if (pagination.pages > 1) { %>
+          <div class="pagination-wrap">
+            <div class="pagination-info">
+              Showing page <strong><%= pagination.page %></strong> of <strong><%= pagination.pages %></strong> (<%= pagination.total %> total offers)
+            </div>
+            <div class="d-flex align-items-center gap-1">
+              <% if (pagination.page > 1) { %>
+              <a href="/admin/offers?page=<%= pagination.page - 1 %><%= filter.status ? '&status=' + filter.status : '' %><%= filter.search ? '&search=' + encodeURIComponent(filter.search) : '' %>" class="gf-page-btn">
+                <i class="fa-solid fa-chevron-left"></i>
+              </a>
+              <% } else { %>
+              <span class="gf-page-btn disabled"><i class="fa-solid fa-chevron-left"></i></span>
+              <% } %>
+
+              <% for (let i = 1; i <= pagination.pages; i++) { %>
+                <% if (i === 1 || i === pagination.pages || (i >= pagination.page - 2 && i <= pagination.page + 2)) { %>
+                <a href="/admin/offers?page=<%= i %><%= filter.status ? '&status=' + filter.status : '' %><%= filter.search ? '&search=' + encodeURIComponent(filter.search) : '' %>"
+                   class="gf-page-btn <%= pagination.page === i ? 'active' : '' %>"><%= i %></a>
+                <% } else if (i === pagination.page - 3 || i === pagination.page + 3) { %>
+                <span class="gf-page-btn disabled">...</span>
+                <% } %>
+              <% } %>
+
+              <% if (pagination.page < pagination.pages) { %>
+              <a href="/admin/offers?page=<%= pagination.page + 1 %><%= filter.status ? '&status=' + filter.status : '' %><%= filter.search ? '&search=' + encodeURIComponent(filter.search) : '' %>" class="gf-page-btn">
+                <i class="fa-solid fa-chevron-right"></i>
+              </a>
+              <% } else { %>
+              <span class="gf-page-btn disabled"><i class="fa-solid fa-chevron-right"></i></span>
+              <% } %>
+            </div>
+          </div>
+          <% } %>
+
+          <% } else { %>
+          <!-- Empty State -->
+          <div class="empty-state">
+            <div class="empty-icon">
+              <i class="fa-solid fa-gift"></i>
+            </div>
+            <h3 class="empty-title">No Promotional Offers Found</h3>
+            <p class="empty-desc">
+              <%= filter.search || (filter.status && filter.status !== 'all')
+                  ? 'No offers match your current filter or search criteria. Try clearing filters.'
+                  : 'Start incentivizing bookings by creating promotional discounts for movies and theaters.' %>
+            </p>
+            <div class="d-flex justify-content-center gap-2">
+              <% if (filter.search || (filter.status && filter.status !== 'all')) { %>
+              <a href="/admin/offers" class="btn btn-outline-secondary px-3 py-2" style="border-radius: 9px;">Clear Filters</a>
+              <% } %>
+              <a href="/admin/offers/create" class="btn-gf-primary">
+                <i class="fa-solid fa-plus"></i> Create First Offer
+              </a>
+            </div>
+          </div>
+          <% } %>
+
+        </div>
+
+      </main>
+
+    </div>
+
+  </div>
+
+  <!-- Bootstrap 5 JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+  <script>
+    document.querySelectorAll('.js-delete-offer-form').forEach((form) => {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const confirmed = await window.gfConfirm({
+          title: 'Delete Offer',
+          message: 'Are you sure you want to delete this promotional offer?',
+          confirmText: 'Delete',
+          confirmClass: 'btn-danger',
+        });
+        if (confirmed) form.submit();
+      });
+    });
+  </script>
+</body>
+</html>

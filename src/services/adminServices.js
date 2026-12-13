@@ -3,6 +3,7 @@ const Admin = require("../models/admin");
 const emailServices = require("./emailServices");
 const User = require("../models/user");
 const Manager = require("../models/manager");
+const MESSAGES = require("../constants/messages");
 
 const login = async (LoginData)=>{
     const admin = await Admin.findOne({
@@ -13,7 +14,7 @@ const login = async (LoginData)=>{
     if (!admin) {
         return {
             success: false,
-            message: "Invalid email or password"
+            message: MESSAGES.AUTH.INVALID_CREDENTIALS
         };
     }
 
@@ -28,7 +29,7 @@ const login = async (LoginData)=>{
     if(!passwordMatch){
         return{
             success: false,
-            message : "Invalid email or password"
+            message : MESSAGES.AUTH.INVALID_CREDENTIALS
         }
     };
 
@@ -45,7 +46,7 @@ const forgotPassword = async (email, session) => {
     if (!admin) {
         return {
             success: false,
-            message: "Admin not found"
+            message: MESSAGES.AUTH.ADMIN_NOT_FOUND
         };
     }
 
@@ -78,7 +79,7 @@ const verifyOtp = async (otp, session) => {
     if (Number(otp) !== session.adminOtp) {
         return {
             success: false,
-            message: "Invalid OTP"
+            message: MESSAGES.AUTH.INVALID_OTP
         };
     }
 
@@ -93,7 +94,7 @@ const resetPassword = async (data, session) => {
     if (!session.adminEmail) {
         return {
             success: false,
-            message: "Session expired. Please start the password reset process again."
+            message: MESSAGES.AUTH.SESSION_EXPIRED
         };
     }
 
@@ -102,21 +103,21 @@ const resetPassword = async (data, session) => {
     if (!password || !confirmPassword) {
         return {
             success: false,
-            message: "Please fill in all password fields."
+            message: MESSAGES.AUTH.PASSWORDS_REQUIRED
         };
     }
 
     if (password !== confirmPassword) {
         return {
             success: false,
-            message: "Passwords do not match."
+            message: MESSAGES.AUTH.PASSWORD_MISMATCH
         };
     }
 
     if (password.length < 8) {
         return {
             success: false,
-            message: "Password must be at least 8 characters long."
+            message: MESSAGES.AUTH.PASSWORD_MIN_LENGTH
         };
     }
 
@@ -130,7 +131,7 @@ const resetPassword = async (data, session) => {
     if (!admin) {
         return {
             success: false,
-            message: "Admin account not found."
+            message: MESSAGES.AUTH.ADMIN_NOT_FOUND
         };
     }
 
@@ -234,7 +235,7 @@ const getUsers = async (queryParams = {}) => {
 
         return {
             success: false,
-            message: "Unable to fetch users."
+            message: MESSAGES.AUTH.FETCH_USERS_FAILED
         };
 
     }
@@ -242,27 +243,39 @@ const getUsers = async (queryParams = {}) => {
 };
 
 const toggleBlockUser = async (userId) => {
+    try {
+        const user = await User.findById(userId);
 
-    const user = await User.findById(userId);
+        if (!user) {
+            return {
+                success: false,
+                message: MESSAGES.AUTH.USER_NOT_FOUND
+            };
+        }
 
-    if (!user) {
+        user.isBlocked = !user.isBlocked;
+
+        await user.save();
+
+        const name = (user.name && user.name.trim()) ? user.name.trim() : "";
+        const subject = name || "User";
+        const message = user.isBlocked
+            ? `${subject} has been blocked successfully.`
+            : `${subject} has been unblocked successfully.`;
+
+        return {
+            success: true,
+            message,
+            name: name || null,
+            isBlocked: user.isBlocked
+        };
+    } catch (error) {
+        console.error("toggleBlockUser error:", error);
         return {
             success: false,
-            message: "User not found"
+            message: MESSAGES.AUTH.UPDATE_BLOCK_STATUS_FAILED
         };
     }
-
-    user.isBlocked = !user.isBlocked;
-
-    await user.save();
-
-    return {
-        success: true,
-        message: user.isBlocked
-            ? "User blocked successfully."
-            : "User unblocked successfully.",
-        isBlocked: user.isBlocked
-    };
 };
 
 const getManagers = async (queryParams = {}) => {
@@ -352,7 +365,71 @@ const getManagers = async (queryParams = {}) => {
         console.log(error);
         return {
             success: false,
-            message: "Unable to fetch managers."
+            message: MESSAGES.AUTH.FETCH_MANAGERS_FAILED
+        };
+    }
+};
+
+const blockManager = async (managerId) => {
+    try {
+        const manager = await Manager.findById(managerId);
+
+        if (!manager) {
+            return {
+                success: false,
+                message: MESSAGES.AUTH.MANAGER_NOT_FOUND
+            };
+        }
+
+        manager.isBlocked = true;
+        await manager.save();
+
+        const name = (manager.name && manager.name.trim()) ? manager.name.trim() : "";
+        const subject = name || "Theater Manager";
+
+        return {
+            success: true,
+            message: `${subject} has been blocked successfully.`,
+            name: name || null,
+            isBlocked: true
+        };
+    } catch (error) {
+        console.error("Block Manager Error:", error);
+        return {
+            success: false,
+            message: MESSAGES.AUTH.BLOCK_MANAGER_FAILED
+        };
+    }
+};
+
+const unblockManager = async (managerId) => {
+    try {
+        const manager = await Manager.findById(managerId);
+
+        if (!manager) {
+            return {
+                success: false,
+                message: MESSAGES.AUTH.MANAGER_NOT_FOUND
+            };
+        }
+
+        manager.isBlocked = false;
+        await manager.save();
+
+        const name = (manager.name && manager.name.trim()) ? manager.name.trim() : "";
+        const subject = name || "Theater Manager";
+
+        return {
+            success: true,
+            message: `${subject} has been unblocked successfully.`,
+            name: name || null,
+            isBlocked: false
+        };
+    } catch (error) {
+        console.error("Unblock Manager Error:", error);
+        return {
+            success: false,
+            message: MESSAGES.AUTH.UNBLOCK_MANAGER_FAILED
         };
     }
 };
@@ -364,28 +441,33 @@ const toggleBlockManager = async (managerId) => {
         if (!manager) {
             return {
                 success: false,
-                message: "Manager not found"
+                message: MESSAGES.AUTH.MANAGER_NOT_FOUND
             };
         }
 
         manager.isBlocked = !manager.isBlocked;
         await manager.save();
 
+        const name = (manager.name && manager.name.trim()) ? manager.name.trim() : "";
+        const subject = name || "Theater Manager";
+
         return {
             success: true,
             message: manager.isBlocked
-                ? "Manager blocked successfully."
-                : "Manager unblocked successfully.",
+                ? `${subject} has been blocked successfully.`
+                : `${subject} has been unblocked successfully.`,
+            name: name || null,
             isBlocked: manager.isBlocked
         };
     } catch (error) {
-        console.log(error);
+        console.error("toggleBlockManager error:", error);
         return {
             success: false,
-            message: "Error toggling block state."
+            message: MESSAGES.AUTH.TOGGLE_BLOCK_FAILED
         };
     }
 };
+
 
 
 
@@ -397,5 +479,7 @@ module.exports = {
     getUsers,
     toggleBlockUser,
     getManagers,
+    blockManager,
+    unblockManager,
     toggleBlockManager
 };

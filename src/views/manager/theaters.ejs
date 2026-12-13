@@ -37,9 +37,11 @@
             <h2 class="page-title">Your Theaters</h2>
             <p class="page-subtitle">View and manage all theaters registered on GoldenFrames.</p>
           </div>
-          <button class="btn-primary-custom" data-bs-toggle="modal" data-bs-target="#addTheaterModal">
-            <i class="fa-solid fa-plus"></i> Add New Theater
-          </button>
+          <div class="d-flex gap-2">
+            <button class="btn-primary-custom" data-bs-toggle="modal" data-bs-target="#addTheaterModal">
+              <i class="fa-solid fa-plus"></i> Add New Theater
+            </button>
+          </div>
         </div>
 
         <!-- Stats Row -->
@@ -73,27 +75,36 @@
           </div>
         </div>
 
-        <!-- Filters -->
+        <!-- Search & Filter Bar -->
         <div class="filter-bar">
-          <div class="search-box">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" class="search-input" placeholder="Search by theater name...">
+          <div class="search-box" id="theaterSearchBox">
+            <i class="fa-solid fa-magnifying-glass" id="searchIcon"></i>
+            <input
+              type="text"
+              class="search-input"
+              id="theaterSearchInput"
+              placeholder="Search by theater name, city, address..."
+              value="<%= searchQuery %>"
+              autocomplete="off"
+            >
+            <button
+              type="button"
+              id="clearSearchBtn"
+              class="search-clear-btn"
+              title="Clear search"
+              style="display: <%= searchQuery ? 'flex' : 'none' %>;"
+            >
+              <i class="fa-solid fa-xmark"></i>
+            </button>
           </div>
-          <select class="filter-select">
-            <option>All Cities</option>
-            <option>New York City</option>
-            <option>Los Angeles</option>
-            <option>Chicago</option>
-          </select>
-          <select class="filter-select">
-            <option>Status: All</option>
-            <option>Active</option>
-            <option>Maintenance</option>
-          </select>
-          <select class="filter-select">
-            <option>Sort: Most Screens</option>
-            <option>Sort: Latest</option>
-          </select>
+          <% if (searchQuery) { %>
+            <div class="search-results-badge" id="searchResultsBadge">
+              <i class="fa-solid fa-filter me-1"></i>
+              <%= theaters.length %> result<%= theaters.length !== 1 ? 's' : '' %> for &ldquo;<strong><%= searchQuery %></strong>&rdquo;
+            </div>
+          <% } else { %>
+            <div class="search-results-badge" id="searchResultsBadge" style="display:none;"></div>
+          <% } %>
         </div>
 
         <!-- Theater List -->
@@ -118,10 +129,34 @@
                         </div>
                       <% } %>
                     </div>
-                    <span class="status-badge status-<%= theater.status %>">
-                      <%= theater.status === 'approved' ? 'ACTIVE' : theater.status.toUpperCase() %>
-                    </span>
-                  </div>
+                     <span class="status-badge status-<%= theater.status %>">
+                       <% if (theater.status === 'approved') { %>Active
+                       <% } else if (theater.status === 'rejected') { %>Rejected
+                       <% } else { %>Pending Approval
+                       <% } %>
+                     </span>
+                   </div>
+                   <!-- Rejection reason callout -->
+                   <% if (theater.status === 'rejected' && theater.rejectionReason) { %>
+                     <div style="
+                       margin-top: 0.75rem;
+                       display: flex;
+                       gap: 0.6rem;
+                       align-items: flex-start;
+                       background: #fef2f2;
+                       border: 1px solid #fca5a5;
+                       border-radius: 8px;
+                       padding: 0.65rem 0.9rem;
+                       font-size: 0.82rem;
+                       color: #991b1b;
+                     ">
+                       <i class="fa-solid fa-triangle-exclamation" style="margin-top:0.2rem; flex-shrink:0; color: #dc2626;"></i>
+                       <div>
+                         <strong style="color: #991b1b;">Reason for rejection:</strong><br>
+                         <span style="color: #450a0a;"><%= theater.rejectionReason %></span>
+                       </div>
+                     </div>
+                   <% } %>
                   <div class="theater-actions mt-3">
                     <div class="theater-metrics">
                       <div class="metric">
@@ -138,9 +173,23 @@
                       </div>
                     </div>
                     <div class="action-buttons">
-                      <button class="btn-outline">View Details</button>
-                      <button class="btn-icon" title="Edit Theater"><i class="fa-solid fa-pen"></i></button>
-                      <button class="btn-text">Manage Screens</button>
+                      <% if (theater.status === 'rejected') { %>
+                        <a href="/manager/theaters/<%= theater._id %>/edit" class="btn btn-warning d-inline-flex align-items-center gap-1 text-dark fw-semibold" style="font-size: 0.85rem; border-radius: 6px; padding: 0.5rem 0.9rem; background-color: #f59e0b; border-color: #d97706;" title="Edit & Resubmit Theater">
+                          <i class="fa-solid fa-rotate-right"></i> Edit & Resubmit
+                        </a>
+                      <% } else { %>
+                        <a href="/manager/theaters/<%= theater._id %>/edit" class="btn-outline" title="Edit Theater">
+                          <i class="fa-solid fa-pen-to-square me-1"></i> Edit
+                        </a>
+                      <% } %>
+                      <button type="button" class="btn-outline btn-delete-theater text-danger border-danger" data-id="<%= theater._id %>" data-name="<%= theater.name %>" title="Delete Theater">
+                        <i class="fa-solid fa-trash me-1"></i> Delete
+                      </button>
+                      <% if (theater.status === 'approved') { %>
+                        <a href="/manager/theaters/<%= theater._id %>/screens" class="btn-primary-custom" title="Manage Screens for this Theater">
+                          <i class="fa-solid fa-desktop me-1"></i> Manage Screens
+                        </a>
+                      <% } %>
                     </div>
                   </div>
                 </div>
@@ -160,12 +209,24 @@
             </div>
           </div>
         <% } else { %>
-          <div class="empty-state-container text-center py-5 my-5">
+          <div class="empty-state-container text-center py-5 my-5" id="emptyState">
             <div class="empty-state-icon mb-3">
-              <i class="fa-solid fa-masks-theater fa-4x" style="color: #6c757d; opacity: 0.5;"></i>
+              <% if (searchQuery) { %>
+                <i class="fa-solid fa-magnifying-glass fa-4x" style="color: #6c757d; opacity: 0.45;"></i>
+              <% } else { %>
+                <i class="fa-solid fa-masks-theater fa-4x" style="color: #6c757d; opacity: 0.5;"></i>
+              <% } %>
             </div>
-            <h4 class="empty-state-title" style="font-weight: 600; color: #495057;">No theaters added yet</h4>
-            <p class="empty-state-text text-muted">Get started by adding your first theater using the button above.</p>
+            <% if (searchQuery) { %>
+              <h4 class="empty-state-title" style="font-weight: 600; color: #495057;">No theaters found</h4>
+              <p class="empty-state-text text-muted">No theaters match &ldquo;<strong><%= searchQuery %></strong>&rdquo;. Try a different name or city.</p>
+              <a href="/manager/theaters" class="btn btn-outline mt-2" style="border-radius:8px;">
+                <i class="fa-solid fa-xmark me-1"></i> Clear Search
+              </a>
+            <% } else { %>
+              <h4 class="empty-state-title" style="font-weight: 600; color: #495057;">No theaters added yet</h4>
+              <p class="empty-state-text text-muted">Get started by adding your first theater using the button above.</p>
+            <% } %>
           </div>
         <% } %>
 
@@ -182,80 +243,106 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <form id="addTheaterForm" enctype="multipart/form-data">
+          <form id="addTheaterForm" enctype="multipart/form-data" novalidate>
             <div class="row g-3">
               <div class="col-md-12">
-                <label class="form-label">Theater Name</label>
-                <input type="text" name="name" class="form-control" placeholder="Enter full theater name" required>
+                <label class="form-label">Theater Name <span class="text-danger">*</span></label>
+                <input type="text" name="name" class="form-control" placeholder="Enter full theater name" minlength="3" maxlength="100" required>
                 <div class="invalid-feedback text-danger" id="error-name" style="display: none; font-size: 0.8rem; margin-top: 4px;"></div>
               </div>
-              
+
+              <!-- Location Search Section -->
+              <div class="col-12">
+                <label class="form-label">
+                  <i class="fa-solid fa-magnifying-glass-location text-warning me-1"></i> Search Location <span class="text-danger">*</span>
+                </label>
+                <div class="theater-loc-search-wrap position-relative">
+                  <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0">
+                      <i class="fa-solid fa-location-dot text-muted"></i>
+                    </span>
+                    <input 
+                      type="text" 
+                      class="form-control border-start-0 theater-loc-search-input" 
+                      placeholder="Type city, town or area (e.g. Kannur, Kochi, Mumbai)..." 
+                      autocomplete="off"
+                    >
+                    <span class="input-group-text bg-white theater-loc-spinner d-none">
+                      <div class="spinner-border spinner-border-sm text-warning" role="status"></div>
+                    </span>
+                    <button type="button" class="btn btn-outline-secondary theater-loc-clear-btn d-none" title="Clear">
+                      <i class="fa-solid fa-xmark"></i>
+                    </button>
+                  </div>
+                  <div class="theater-loc-dropdown d-none" role="listbox"></div>
+                </div>
+                <div class="invalid-feedback text-danger" id="error-location" style="display: none; font-size: 0.8rem; margin-top: 4px;"></div>
+                <div class="form-text small text-muted">Select from suggestions to automatically populate state, city, district & coordinates.</div>
+              </div>
+
+              <!-- Selected Location Confirmation Card -->
+              <div class="col-12 theater-selected-loc-card d-none">
+                <div class="p-3 rounded-3 d-flex align-items-center justify-content-between" style="background: #f0fdf4; border: 1px solid #86efac;">
+                  <div class="d-flex align-items-start gap-2">
+                    <i class="fa-solid fa-circle-check text-success fs-5 mt-1"></i>
+                    <div>
+                      <div class="fw-bold text-success-emphasis theater-selected-title">Location</div>
+                      <div class="text-muted small theater-selected-subtitle">District, State</div>
+                      <div class="text-secondary small mt-1 font-monospace theater-selected-coords">Lat: 0.00 | Lng: 0.00</div>
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-outline-success theater-loc-change-btn">Change</button>
+                </div>
+              </div>
+
+              <!-- State & City (Auto-filled) -->
               <div class="col-md-6">
-                <label class="form-label">State</label>
-                <select class="form-select" name="state" required>
-                  <option selected disabled value="">Select State</option>
-                  <option value="Andhra Pradesh">Andhra Pradesh</option>
-                  <option value="Arunachal Pradesh">Arunachal Pradesh</option>
-                  <option value="Assam">Assam</option>
-                  <option value="Bihar">Bihar</option>
-                  <option value="Chhattisgarh">Chhattisgarh</option>
-                  <option value="Goa">Goa</option>
-                  <option value="Gujarat">Gujarat</option>
-                  <option value="Haryana">Haryana</option>
-                  <option value="Himachal Pradesh">Himachal Pradesh</option>
-                  <option value="Jharkhand">Jharkhand</option>
-                  <option value="Karnataka">Karnataka</option>
-                  <option value="Kerala">Kerala</option>
-                  <option value="Madhya Pradesh">Madhya Pradesh</option>
-                  <option value="Maharashtra">Maharashtra</option>
-                  <option value="Manipur">Manipur</option>
-                  <option value="Meghalaya">Meghalaya</option>
-                  <option value="Mizoram">Mizoram</option>
-                  <option value="Nagaland">Nagaland</option>
-                  <option value="Odisha">Odisha</option>
-                  <option value="Punjab">Punjab</option>
-                  <option value="Rajasthan">Rajasthan</option>
-                  <option value="Sikkim">Sikkim</option>
-                  <option value="Tamil Nadu">Tamil Nadu</option>
-                  <option value="Telangana">Telangana</option>
-                  <option value="Tripura">Tripura</option>
-                  <option value="Uttar Pradesh">Uttar Pradesh</option>
-                  <option value="Uttarakhand">Uttarakhand</option>
-                  <option value="West Bengal">West Bengal</option>
-                  <option value="Delhi">Delhi</option>
-                </select>
+                <label class="form-label">State <span class="text-danger">*</span></label>
+                <input type="text" name="state" class="form-control bg-light" placeholder="Auto-populated" readonly required>
                 <div class="invalid-feedback text-danger" id="error-state" style="display: none; font-size: 0.8rem; margin-top: 4px;"></div>
               </div>
               <div class="col-md-6">
-                <label class="form-label">City</label>
-                <input type="text" name="city" class="form-control" placeholder="Enter city name" required>
+                <label class="form-label">City <span class="text-danger">*</span></label>
+                <input type="text" name="city" class="form-control bg-light" placeholder="Auto-populated" readonly required>
                 <div class="invalid-feedback text-danger" id="error-city" style="display: none; font-size: 0.8rem; margin-top: 4px;"></div>
               </div>
 
-              <div class="col-md-12">
-                <label class="form-label">Address</label>
-                <input type="text" name="address" class="form-control" placeholder="Street address, neighborhood" required>
-                <div class="invalid-feedback text-danger" id="error-address" style="display: none; font-size: 0.8rem; margin-top: 4px;"></div>
+              <!-- District & Pincode -->
+              <div class="col-md-6">
+                <label class="form-label">District</label>
+                <input type="text" name="district" class="form-control bg-light" placeholder="Auto-populated" readonly>
               </div>
-
-              <div class="col-md-4">
-                <label class="form-label">Contact Number</label>
-                <input type="text" name="phone" class="form-control" placeholder="10-digit mobile number" required>
-                <div class="invalid-feedback text-danger" id="error-phone" style="display: none; font-size: 0.8rem; margin-top: 4px;"></div>
-              </div>
-              <div class="col-md-4">
-                <label class="form-label">Email</label>
-                <input type="email" name="email" class="form-control" placeholder="contact@theater.com" required>
-                <div class="invalid-feedback text-danger" id="error-email" style="display: none; font-size: 0.8rem; margin-top: 4px;"></div>
-              </div>
-              <div class="col-md-4">
-                <label class="form-label">Pincode</label>
-                <input type="text" name="pincode" class="form-control" placeholder="6-digit pincode" required>
+              <div class="col-md-6">
+                <label class="form-label">Pincode <span class="text-danger">*</span></label>
+                <input type="text" name="pincode" class="form-control" placeholder="6-digit pincode" maxlength="6" pattern="\d{6}" inputmode="numeric" required>
                 <div class="invalid-feedback text-danger" id="error-pincode" style="display: none; font-size: 0.8rem; margin-top: 4px;"></div>
               </div>
 
+              <!-- Hidden Coordinates -->
+              <input type="hidden" name="latitude" id="modalLatitude">
+              <input type="hidden" name="longitude" id="modalLongitude">
+              <input type="hidden" name="country" value="India">
+
+              <!-- Street Address -->
+              <div class="col-md-12">
+                <label class="form-label">Specific Street Address <span class="text-danger">*</span></label>
+                <input type="text" name="address" class="form-control" placeholder="Street address, landmark, area (e.g. Near Railway Station, Thavakkara)" minlength="5" maxlength="250" required>
+                <div class="invalid-feedback text-danger" id="error-address" style="display: none; font-size: 0.8rem; margin-top: 4px;"></div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Contact Number <span class="text-danger">*</span></label>
+                <input type="text" name="phone" class="form-control" placeholder="10-digit mobile number" maxlength="10" pattern="\d{10}" inputmode="numeric" required>
+                <div class="invalid-feedback text-danger" id="error-phone" style="display: none; font-size: 0.8rem; margin-top: 4px;"></div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Official Email <span class="text-danger">*</span></label>
+                <input type="email" name="email" class="form-control" placeholder="contact@theater.com" required>
+                <div class="invalid-feedback text-danger" id="error-email" style="display: none; font-size: 0.8rem; margin-top: 4px;"></div>
+              </div>
+
               <div class="col-md-12 mt-4">
-                <label class="form-label">Facilities</label>
+                <label class="form-label">Facilities (Optional)</label>
                 <div class="facilities-container">
                   <label class="facility-chip">
                     <input type="checkbox" name="facilities" value="parking">
@@ -285,14 +372,14 @@
               </div>
 
               <div class="col-md-12 mt-4">
-                <label class="form-label">Media & Documents</label>
+                <label class="form-label">Media & Documents (Optional)</label>
                 <div class="row g-3">
                   <div class="col-md-6">
                     <div class="upload-area" id="bannerUploadArea" style="cursor: pointer;">
                       <i class="fa-regular fa-image upload-icon"></i>
                       <div class="upload-text" id="bannerUploadText">Upload Theater Banner</div>
-                      <div class="upload-subtext">Drag & drop or click to browse</div>
-                      <input type="file" name="banner" id="bannerInput" accept="image/*" class="d-none" required>
+                      <div class="upload-subtext">Optional. Drag & drop or click to browse</div>
+                      <input type="file" name="banner" id="bannerInput" accept="image/*" class="d-none">
                     </div>
                     <div class="invalid-feedback text-danger" id="error-banner" style="display: none; font-size: 0.8rem; margin-top: 4px;"></div>
                   </div>
@@ -300,8 +387,8 @@
                     <div class="upload-area" id="licenseUploadArea" style="cursor: pointer;">
                       <i class="fa-regular fa-file-pdf upload-icon"></i>
                       <div class="upload-text" id="licenseUploadText">Upload Theater License</div>
-                      <div class="upload-subtext">PDF only, max 5MB</div>
-                      <input type="file" name="license" id="licenseInput" accept="application/pdf" class="d-none" required>
+                      <div class="upload-subtext">Optional. PDF only, max 5MB</div>
+                      <input type="file" name="license" id="licenseInput" accept="application/pdf" class="d-none">
                     </div>
                     <div class="invalid-feedback text-danger" id="error-license" style="display: none; font-size: 0.8rem; margin-top: 4px;"></div>
                   </div>
@@ -319,6 +406,30 @@
     </div>
   </div>
 
+  <!-- Delete Theater Confirmation Modal -->
+  <div class="modal fade" id="deleteTheaterModal" tabindex="-1" aria-labelledby="deleteTheaterModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow" style="border-radius: 12px; overflow: hidden;">
+        <div class="modal-header border-bottom-0 pb-0 pt-4 px-4">
+          <h5 class="modal-title text-danger d-flex align-items-center gap-2 fw-semibold" id="deleteTheaterModalLabel">
+            <i class="fa-solid fa-triangle-exclamation"></i> Delete Theater
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body py-3 px-4">
+          <p class="mb-2 fs-6">Are you sure you want to delete <strong id="deleteTheaterNameText">this theater</strong>?</p>
+          <p class="text-muted small mb-0">This action will soft-delete the theater from your account. Theaters with active screens, shows, or bookings cannot be deleted.</p>
+        </div>
+        <div class="modal-footer border-top-0 pt-2 pb-4 px-4">
+          <button type="button" class="btn btn-outline px-3" data-bs-dismiss="modal" style="border-radius: 8px;">Cancel</button>
+          <button type="button" class="btn btn-danger px-3" id="confirmDeleteBtn" style="border-radius: 8px;">
+            <i class="fa-solid fa-trash me-1"></i> Confirm Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Premium Toast Container -->
   <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1080;">
     <div id="statusToast" class="toast align-items-center text-white border-0" role="alert" aria-live="assertive" aria-atomic="true">
@@ -331,6 +442,7 @@
 
   <!-- Scripts -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/manager/theater-location.js"></script>
 
   <script>
     // File inputs and custom upload area click handlers
@@ -381,6 +493,22 @@
       toast.show();
     }
 
+    // Check for success or error query parameters on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.has('success')) {
+        showToast(urlParams.get('success'), 'success');
+        urlParams.delete('success');
+        const newUrl = window.location.pathname + (urlParams.toString() ? '?' + urlParams.toString() : '');
+        window.history.replaceState({}, '', newUrl);
+      } else if (urlParams.has('error')) {
+        showToast(urlParams.get('error'), 'danger');
+        urlParams.delete('error');
+        const newUrl = window.location.pathname + (urlParams.toString() ? '?' + urlParams.toString() : '');
+        window.history.replaceState({}, '', newUrl);
+      }
+    });
+
     // Append new theater card to list
     function addTheaterToUI(theater) {
       // Find or create theater-list
@@ -425,7 +553,7 @@
               ${tagsHTML}
             </div>
             <span class="status-badge status-${theater.status}">
-              ${theater.status === 'approved' ? 'ACTIVE' : theater.status.toUpperCase()}
+              ${theater.status === 'approved' ? 'Active' : theater.status === 'rejected' ? 'Rejected' : 'Pending Approval'}
             </span>
           </div>
           <div class="theater-actions mt-3">
@@ -444,9 +572,15 @@
               </div>
             </div>
             <div class="action-buttons">
-              <button class="btn-outline">View Details</button>
-              <button class="btn-icon" title="Edit Theater"><i class="fa-solid fa-pen"></i></button>
-              <button class="btn-text">Manage Screens</button>
+              <a href="/manager/theaters/${theater._id}/edit" class="btn-outline" title="Edit Theater">
+                <i class="fa-solid fa-pen-to-square me-1"></i> Edit
+              </a>
+              <button type="button" class="btn-outline btn-delete-theater text-danger border-danger" data-id="${theater._id}" data-name="${theater.name}" title="Delete Theater">
+                <i class="fa-solid fa-trash me-1"></i> Delete
+              </button>
+              <a href="/manager/theaters/${theater._id}/screens" class="btn-primary-custom" title="Manage Screens for this Theater">
+                <i class="fa-solid fa-desktop me-1"></i> Manage Screens
+              </a>
             </div>
           </div>
         </div>
@@ -468,132 +602,329 @@
       }
     }
 
+    // Initialize Location Autocomplete handler for Modal
+    const modalLocHandler = window.GoldenFramesTheaterLocation 
+      ? window.GoldenFramesTheaterLocation.init('#addTheaterModal') 
+      : null;
+
     // Form validation and submission
     const form = document.getElementById('addTheaterForm');
     const submitBtn = document.getElementById('submitTheaterBtn');
 
+    // Form element references
+    const nameEl = form.querySelector('[name="name"]');
+    const emailEl = form.querySelector('[name="email"]');
+    const phoneEl = form.querySelector('[name="phone"]');
+    const pincodeEl = form.querySelector('[name="pincode"]');
+    const stateEl = form.querySelector('[name="state"]');
+    const cityEl = form.querySelector('[name="city"]');
+    const addressEl = form.querySelector('[name="address"]');
+    const latEl = form.querySelector('[name="latitude"]');
+    const lngEl = form.querySelector('[name="longitude"]');
+
+    // Validation helper functions
+    function showModalError(field, message) {
+      const input = form.querySelector(`[name="${field}"]`);
+      const err = document.getElementById(`error-${field}`);
+      if (input) {
+        input.classList.add('is-invalid');
+      }
+      if (err) {
+        err.innerText = message;
+        err.style.display = 'block';
+      }
+    }
+
+    function clearModalError(field) {
+      const input = form.querySelector(`[name="${field}"]`);
+      const err = document.getElementById(`error-${field}`);
+      if (input) {
+        input.classList.remove('is-invalid');
+      }
+      if (err) {
+        err.innerText = '';
+        err.style.display = 'none';
+      }
+    }
+
+    // Real-time digit restriction
+    phoneEl.addEventListener('input', (e) => {
+      e.target.value = e.target.value.replace(/\D/g, '');
+      if (e.target.value.length === 10) {
+        clearModalError('phone');
+      }
+    });
+
+    pincodeEl.addEventListener('input', (e) => {
+      e.target.value = e.target.value.replace(/\D/g, '');
+      if (e.target.value.length === 6) {
+        clearModalError('pincode');
+      }
+    });
+
+    // Shared field validators for Theater Name and Street Address
+    function validateTheaterName(rawValue) {
+      const value = String(rawValue || '').trim();
+      if (!value) {
+        return 'Theater name is required.';
+      }
+      if (value.length < 3) {
+        return 'Theater name must be at least 3 characters.';
+      }
+      if (value.length > 100) {
+        return 'Theater name must not exceed 100 characters.';
+      }
+      if (!/[A-Za-z]/.test(value)) {
+        return 'Theater name must contain letters and cannot be only numbers or special characters.';
+      }
+      if (!/^[A-Za-z0-9\s'’\-.,&():/+!]+$/.test(value)) {
+        return 'Theater name contains unsupported special characters.';
+      }
+      const alnumChars = value.toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (/(.)\1{3,}/i.test(value) || new Set(alnumChars).size < 2) {
+        return 'Please enter a valid theater name without repeated meaningless characters.';
+      }
+      return null;
+    }
+
+    function validateStreetAddress(rawValue) {
+      const value = String(rawValue || '').trim();
+      if (!value) {
+        return 'Street address is required.';
+      }
+      if (value.length < 5) {
+        return 'Street address must be at least 5 characters.';
+      }
+      if (value.length > 250) {
+        return 'Street address must not exceed 250 characters.';
+      }
+      if (!/[A-Za-z]/.test(value)) {
+        return 'Street address must contain a valid street, area, or landmark name.';
+      }
+      if (!/^[A-Za-z0-9\s,.\-/#&'():]+$/.test(value)) {
+        return 'Street address contains unsupported special characters.';
+      }
+      const alnumChars = value.toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (/(.)\1{4,}/i.test(value) || new Set(alnumChars).size < 2) {
+        return 'Please enter a meaningful street address without repeated meaningless characters.';
+      }
+      return null;
+    }
+
+    // Validate on blur and clear error when corrected
+    nameEl.addEventListener('blur', () => {
+      const err = validateTheaterName(nameEl.value);
+      if (err) {
+        showModalError('name', err);
+      } else {
+        clearModalError('name');
+      }
+    });
+
+    nameEl.addEventListener('input', () => {
+      if (!validateTheaterName(nameEl.value)) {
+        clearModalError('name');
+      }
+    });
+
+    addressEl.addEventListener('blur', () => {
+      const err = validateStreetAddress(addressEl.value);
+      if (err) {
+        showModalError('address', err);
+      } else {
+        clearModalError('address');
+      }
+    });
+
+    addressEl.addEventListener('input', () => {
+      if (!validateStreetAddress(addressEl.value)) {
+        clearModalError('address');
+      }
+    });
+
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    emailEl.addEventListener('input', () => {
+      if (emailRegex.test(emailEl.value.trim())) {
+        clearModalError('email');
+      }
+    });
+
+    bannerInput.addEventListener('change', () => {
+      if (bannerInput.files && bannerInput.files[0]) {
+        const file = bannerInput.files[0];
+        if (!file.type.startsWith('image/')) {
+          showModalError('banner', 'Banner must be an image file (JPG, PNG, WEBP).');
+          bannerInput.value = '';
+          bannerUploadText.innerText = 'Upload Theater Banner';
+        } else {
+          clearModalError('banner');
+          bannerUploadText.innerText = file.name;
+        }
+      }
+    });
+
+    licenseInput.addEventListener('change', () => {
+      if (licenseInput.files && licenseInput.files[0]) {
+        const file = licenseInput.files[0];
+        if (file.type !== 'application/pdf') {
+          showModalError('license', 'License must be a PDF document.');
+          licenseInput.value = '';
+          licenseUploadText.innerText = 'Upload Theater License';
+        } else {
+          clearModalError('license');
+          licenseUploadText.innerText = file.name;
+        }
+      }
+    });
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       
-      // Clear previous error messages
-      document.querySelectorAll('.invalid-feedback').forEach(el => {
+      // Clear previous error states
+      form.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+      form.querySelectorAll('.invalid-feedback').forEach(el => {
         el.innerText = '';
         el.style.display = 'none';
       });
 
       let isValid = true;
+      let firstInvalid = null;
 
-      // Extract form elements
-      const nameEl = form.querySelector('[name="name"]');
-      const emailEl = form.querySelector('[name="email"]');
-      const phoneEl = form.querySelector('[name="phone"]');
-      const pincodeEl = form.querySelector('[name="pincode"]');
-      const stateEl = form.querySelector('[name="state"]');
-      const cityEl = form.querySelector('[name="city"]');
-      const addressEl = form.querySelector('[name="address"]');
-
-      // 1. Theater Name validation (min 3 chars)
-      if (nameEl.value.trim().length < 3) {
-        const err = document.getElementById('error-name');
-        err.innerText = 'Theater Name must be at least 3 characters.';
-        err.style.display = 'block';
+      // 1. Theater Name validation
+      const nameError = validateTheaterName(nameEl.value);
+      if (nameError) {
+        showModalError('name', nameError);
         isValid = false;
-      }
-
-      // 2. Email format validation
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(emailEl.value.trim())) {
-        const err = document.getElementById('error-email');
-        err.innerText = 'Please enter a valid email address.';
-        err.style.display = 'block';
-        isValid = false;
-      }
-
-      // 3. Contact Number validation (10 digits)
-      const phoneRegex = /^\d{10}$/;
-      if (!phoneRegex.test(phoneEl.value.trim())) {
-        const err = document.getElementById('error-phone');
-        err.innerText = 'Contact Number must be exactly 10 digits.';
-        err.style.display = 'block';
-        isValid = false;
-      }
-
-      // 4. Pincode validation (6 digits numbers only)
-      const pincodeRegex = /^\d{6}$/;
-      if (!pincodeRegex.test(pincodeEl.value.trim())) {
-        const err = document.getElementById('error-pincode');
-        err.innerText = 'Pincode must be exactly 6 digits (numbers only).';
-        err.style.display = 'block';
-        isValid = false;
-      }
-
-      // 5. State selection validation
-      if (!stateEl.value) {
-        const err = document.getElementById('error-state');
-        err.innerText = 'Please select a state.';
-        err.style.display = 'block';
-        isValid = false;
-      }
-
-      // 6. City validation
-      if (!cityEl.value.trim()) {
-        const err = document.getElementById('error-city');
-        err.innerText = 'City is required.';
-        err.style.display = 'block';
-        isValid = false;
-      }
-
-      // 7. Address validation
-      if (!addressEl.value.trim()) {
-        const err = document.getElementById('error-address');
-        err.innerText = 'Address is required.';
-        err.style.display = 'block';
-        isValid = false;
-      }
-
-      // 8. Banner file validation (REQUIRED & must be image)
-      if (!bannerInput.files || bannerInput.files.length === 0) {
-        const err = document.getElementById('error-banner');
-        err.innerText = 'Theater Banner is required.';
-        err.style.display = 'block';
-        isValid = false;
+        if (!firstInvalid) firstInvalid = nameEl;
       } else {
+        clearModalError('name');
+      }
+
+      // 2. Location & Coordinates validation
+      if (modalLocHandler && !modalLocHandler.validate()) {
+        isValid = false;
+        const searchInput = form.querySelector('.theater-loc-search-input');
+        if (!firstInvalid && searchInput) firstInvalid = searchInput;
+      } else if (!latEl.value || !lngEl.value || isNaN(parseFloat(latEl.value)) || isNaN(parseFloat(lngEl.value))) {
+        showModalError('location', 'Please search and select a valid location from the suggestions.');
+        isValid = false;
+        const searchInput = form.querySelector('.theater-loc-search-input');
+        if (!firstInvalid && searchInput) firstInvalid = searchInput;
+      }
+
+      // 3. State validation (auto-filled from location)
+      const stateVal = stateEl.value ? stateEl.value.trim() : '';
+      if (!stateVal) {
+        showModalError('state', 'State is required. Please select a location above.');
+        isValid = false;
+        if (!firstInvalid) firstInvalid = form.querySelector('.theater-loc-search-input') || stateEl;
+      } else {
+        clearModalError('state');
+      }
+
+      // 4. City validation (auto-filled from location)
+      const cityVal = cityEl.value.trim();
+      if (!cityVal) {
+        showModalError('city', 'City is required. Please select a location above.');
+        isValid = false;
+        if (!firstInvalid) firstInvalid = form.querySelector('.theater-loc-search-input') || cityEl;
+      } else {
+        clearModalError('city');
+      }
+
+      // 5. Pincode validation (exactly 6 digits numbers only)
+      const pincodeVal = pincodeEl.value.trim();
+      const pincodeRegex = /^\d{6}$/;
+      if (!pincodeVal) {
+        showModalError('pincode', 'Pincode is required.');
+        isValid = false;
+        if (!firstInvalid) firstInvalid = pincodeEl;
+      } else if (!pincodeRegex.test(pincodeVal)) {
+        showModalError('pincode', 'Pincode must be exactly 6 digits (numbers only).');
+        isValid = false;
+        if (!firstInvalid) firstInvalid = pincodeEl;
+      } else {
+        clearModalError('pincode');
+      }
+
+      // 6. Address validation
+      const addressError = validateStreetAddress(addressEl.value);
+      if (addressError) {
+        showModalError('address', addressError);
+        isValid = false;
+        if (!firstInvalid) firstInvalid = addressEl;
+      } else {
+        clearModalError('address');
+      }
+
+      // 7. Email format validation
+      const emailVal = emailEl.value.trim();
+      if (!emailVal) {
+        showModalError('email', 'Email address is required.');
+        isValid = false;
+        if (!firstInvalid) firstInvalid = emailEl;
+      } else if (!emailRegex.test(emailVal)) {
+        showModalError('email', 'Please enter a valid email address.');
+        isValid = false;
+        if (!firstInvalid) firstInvalid = emailEl;
+      } else {
+        clearModalError('email');
+      }
+
+      // 8. Contact Number validation (exactly 10 digits)
+      const phoneVal = phoneEl.value.trim();
+      const phoneRegex = /^\d{10}$/;
+      if (!phoneVal) {
+        showModalError('phone', 'Contact number is required.');
+        isValid = false;
+        if (!firstInvalid) firstInvalid = phoneEl;
+      } else if (!phoneRegex.test(phoneVal)) {
+        showModalError('phone', 'Contact number must be exactly 10 digits (numbers only).');
+        isValid = false;
+        if (!firstInvalid) firstInvalid = phoneEl;
+      } else {
+        clearModalError('phone');
+      }
+
+      // 9. Optional Banner file validation
+      if (bannerInput.files && bannerInput.files.length > 0) {
         const bannerFile = bannerInput.files[0];
         if (!bannerFile.type.startsWith('image/')) {
-          const err = document.getElementById('error-banner');
-          err.innerText = 'Theater Banner must be an image file.';
-          err.style.display = 'block';
+          showModalError('banner', 'Theater Banner must be an image file.');
           isValid = false;
+          if (!firstInvalid) firstInvalid = bannerUploadArea;
         }
       }
 
-      // 9. License file validation (REQUIRED & must be PDF)
-      if (!licenseInput.files || licenseInput.files.length === 0) {
-        const err = document.getElementById('error-license');
-        err.innerText = 'Theater License is required.';
-        err.style.display = 'block';
-        isValid = false;
-      } else {
+      // 10. Optional License file validation
+      if (licenseInput.files && licenseInput.files.length > 0) {
         const licenseFile = licenseInput.files[0];
         if (licenseFile.type !== 'application/pdf') {
-          const err = document.getElementById('error-license');
-          err.innerText = 'Theater License must be a PDF file.';
-          err.style.display = 'block';
+          showModalError('license', 'Theater License must be a PDF file.');
           isValid = false;
+          if (!firstInvalid) firstInvalid = licenseUploadArea;
         }
       }
 
-      if (!isValid) return;
+      if (!isValid) {
+        if (firstInvalid) {
+          firstInvalid.focus();
+        }
+        return;
+      }
 
-      // Submit via AJAX
+      // Submit via AJAX with UX loading state
       submitBtn.disabled = true;
-      submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...`;
+      submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Adding...`;
 
       const formData = new FormData(form);
 
       try {
         const response = await fetch('/manager/theaters/add', {
           method: 'POST',
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+          },
           body: formData
         });
 
@@ -609,15 +940,27 @@
 
           // Reset form & upload areas
           form.reset();
+          if (modalLocHandler) modalLocHandler.reset();
           bannerUploadText.innerText = 'Upload Theater Banner';
           licenseUploadText.innerText = 'Upload Theater License';
+          form.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+          form.querySelectorAll('.invalid-feedback').forEach(el => {
+            el.innerText = '';
+            el.style.display = 'none';
+          });
 
           // Append to UI list dynamically
           addTheaterToUI(result.theater);
 
           // Success message
-          showToast('Theater submitted for approval', 'success');
+          showToast(result.message || 'Theater submitted for approval', 'success');
         } else {
+          // Display field-specific validation errors from backend if available
+          if (result.errors && typeof result.errors === 'object') {
+            for (const [field, msg] of Object.entries(result.errors)) {
+              showModalError(field, msg);
+            }
+          }
           showToast(result.message || 'Failed to add theater', 'danger');
         }
       } catch (err) {
@@ -625,9 +968,173 @@
         showToast('Network error or server failed', 'danger');
       } finally {
         submitBtn.disabled = false;
-        submitBtn.innerText = 'Save Theater';
+        submitBtn.innerHTML = 'Save Theater';
       }
     });
+
+    // ---------------------------------------------------------------------------
+    // Delete Theater Confirmation & Soft Delete Handling
+    // ---------------------------------------------------------------------------
+    let targetTheaterId = null;
+    let targetTheaterCard = null;
+    const deleteModalEl = document.getElementById('deleteTheaterModal');
+    const deleteModal = new bootstrap.Modal(deleteModalEl);
+    const deleteNameText = document.getElementById('deleteTheaterNameText');
+    const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+
+    // Event delegation on document for .btn-delete-theater (supports dynamic cards)
+    document.addEventListener('click', (e) => {
+      const deleteBtn = e.target.closest('.btn-delete-theater');
+      if (!deleteBtn) return;
+
+      targetTheaterId = deleteBtn.getAttribute('data-id');
+      const theaterName = deleteBtn.getAttribute('data-name') || 'this theater';
+      targetTheaterCard = deleteBtn.closest('.theater-card');
+
+      deleteNameText.innerText = `"${theaterName}"`;
+      deleteModal.show();
+    });
+
+    confirmDeleteBtn.addEventListener('click', async () => {
+      if (!targetTheaterId) return;
+
+      confirmDeleteBtn.disabled = true;
+      confirmDeleteBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Deleting...`;
+
+      try {
+        const response = await fetch(`/manager/theaters/${targetTheaterId}/delete`, {
+          method: 'POST',
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json'
+          }
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          deleteModal.hide();
+
+          // Smoothly remove card from UI
+          if (targetTheaterCard) {
+            targetTheaterCard.style.transition = 'all 0.3s ease-out';
+            targetTheaterCard.style.opacity = '0';
+            targetTheaterCard.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+              targetTheaterCard.remove();
+
+              // Update stats row counter
+              const statValues = document.querySelectorAll('.stat-card .stat-value');
+              if (statValues.length >= 1) {
+                const currentCount = parseInt(statValues[0].innerText) || 1;
+                const newCount = Math.max(0, currentCount - 1);
+                statValues[0].innerText = newCount;
+
+                // Update pagination info if exists
+                const paginationInfo = document.querySelector('.pagination-info');
+                if (paginationInfo) {
+                  const remainingCards = document.querySelectorAll('.theater-card').length;
+                  paginationInfo.innerText = `Showing 1-${remainingCards} of ${newCount} theaters`;
+                }
+
+                // If no theaters left, display the empty state container
+                const theaterList = document.querySelector('.theater-list');
+                if (theaterList && theaterList.children.length === 0) {
+                  theaterList.remove();
+                  const pagination = document.querySelector('.pagination-container');
+                  if (pagination) pagination.remove();
+
+                  const container = document.querySelector('.dashboard-container');
+                  const emptyDiv = document.createElement('div');
+                  emptyDiv.className = 'empty-state-container text-center py-5 my-5';
+                  emptyDiv.innerHTML = `
+                    <div class="empty-state-icon mb-3">
+                      <i class="fa-solid fa-masks-theater fa-3x text-muted opacity-50"></i>
+                    </div>
+                    <h4 class="fw-semibold">No Theaters Registered</h4>
+                    <p class="text-muted">You have not registered any theaters yet. Click above to get started.</p>
+                  `;
+                  container.appendChild(emptyDiv);
+                }
+              }
+            }, 300);
+          }
+
+          showToast(data.message || 'Theater deleted successfully', 'success');
+        } else {
+          deleteModal.hide();
+          showToast(data.message || 'Failed to delete theater', 'danger');
+        }
+      } catch (err) {
+        console.error('Error deleting theater:', err);
+        deleteModal.hide();
+        showToast('Network error or server failed', 'danger');
+      } finally {
+        confirmDeleteBtn.disabled = false;
+        confirmDeleteBtn.innerHTML = `<i class="fa-solid fa-trash me-1"></i> Confirm Delete`;
+        targetTheaterId = null;
+        targetTheaterCard = null;
+      }
+    });
+
+    // ─── Theater Search ─────────────────────────────────────────────────────────
+    (function initSearch() {
+      const searchInput  = document.getElementById('theaterSearchInput');
+      const clearBtn     = document.getElementById('clearSearchBtn');
+      const resultsBadge = document.getElementById('searchResultsBadge');
+      if (!searchInput) return;
+
+      let debounceTimer = null;
+
+      function doSearch(q) {
+        const url = new URL(window.location.href);
+        if (q) {
+          url.searchParams.set('q', q);
+        } else {
+          url.searchParams.delete('q');
+        }
+        // Remove success/error noise when searching
+        url.searchParams.delete('success');
+        url.searchParams.delete('error');
+        window.location.href = url.toString();
+      }
+
+      // Debounced input handler
+      searchInput.addEventListener('input', () => {
+        const val = searchInput.value.trim();
+
+        // Toggle clear button visibility
+        clearBtn.style.display = val ? 'flex' : 'none';
+
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => doSearch(val), 300);
+      });
+
+      // Clear button
+      clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        clearBtn.style.display = 'none';
+        doSearch('');
+      });
+
+      // Submit on Enter key
+      searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          clearTimeout(debounceTimer);
+          doSearch(searchInput.value.trim());
+        }
+      });
+
+      // Focus search input if there's an active query (UX: place cursor at end)
+      if (searchInput.value) {
+        const len = searchInput.value.length;
+        searchInput.focus();
+        searchInput.setSelectionRange(len, len);
+      }
+    })();
+    // ────────────────────────────────────────────────────────────────────────────
+
   </script>
 </body>
 

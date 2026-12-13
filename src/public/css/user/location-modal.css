@@ -1,0 +1,905 @@
+/* ============================================================
+   GoldenFrames Location Selection Modal Stylesheet
+   Theme: Dark Blue (#0B1A2F), Deep Black, White & Minimal Gold (#D4AF37)
+============================================================ */
+
+:root {
+    --gf-navy-deep: #050b14;
+    --gf-navy-bg: #0B1A2F;
+    --gf-navy-card: #0e1d33;
+    --gf-navy-light: #162a47;
+    --gf-gold: #D4AF37;
+    --gf-gold-bright: #F5C84C;
+    --gf-gold-glow: rgba(212, 175, 55, 0.4);
+    --gf-gold-subtle: rgba(212, 175, 55, 0.12);
+    --gf-text-light: #ffffff;
+    --gf-text-muted: #94a3b8;
+    --gf-border-subtle: rgba(255, 255, 255, 0.08);
+    --gf-border-gold: rgba(212, 175, 55, 0.35);
+    --gf-radius-16: 16px;
+    --gf-transition-smooth: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ===================== MODAL BACKDROP & GLASSMORPHISM ===================== */
+
+.gf-loc-modal-backdrop {
+    background: rgba(3, 7, 14, 0.85) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    z-index: 1060 !important;
+}
+
+.gf-loc-modal-dialog {
+    max-width: 780px;
+    width: 92%;
+    margin: 1.75rem auto;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease !important;
+}
+
+.modal.fade .gf-loc-modal-dialog {
+    transform: scale(0.92) translateY(-12px);
+    opacity: 0;
+}
+
+.modal.show .gf-loc-modal-dialog {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+}
+
+.gf-loc-modal-content {
+    background-color: var(--gf-navy-bg) !important;
+    background: linear-gradient(165deg, rgba(15, 34, 61, 0.95) 0%, rgba(11, 26, 47, 0.98) 60%, rgba(5, 11, 20, 0.99) 100%) !important;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--gf-border-gold) !important;
+    border-radius: var(--gf-radius-16) !important;
+    box-shadow: 0 25px 65px rgba(0, 0, 0, 0.85), 0 0 30px rgba(212, 175, 55, 0.12) !important;
+    color: var(--gf-text-light);
+    overflow: hidden;
+    font-family: 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* ===================== MODAL HEADER ===================== */
+
+.gf-loc-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 24px 28px 16px 28px;
+    border-bottom: 1px solid var(--gf-border-subtle);
+    position: relative;
+}
+
+.gf-loc-header-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.gf-loc-modal-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0;
+    letter-spacing: -0.3px;
+}
+
+.gf-loc-gold-text {
+    color: var(--gf-gold-bright);
+    background: linear-gradient(135deg, #FFE27A 0%, #D4AF37 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.gf-loc-modal-subtitle {
+    font-size: 13.5px;
+    color: var(--gf-text-muted);
+    margin: 3px 0 0 0;
+    line-height: 1.45;
+}
+
+.gf-loc-close-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--gf-border-subtle);
+    color: var(--gf-text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    cursor: pointer;
+    transition: var(--gf-transition-smooth);
+    outline: none;
+    flex-shrink: 0;
+}
+
+.gf-loc-close-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    transform: rotate(90deg);
+}
+
+/* ===================== MODAL BODY ===================== */
+
+.gf-loc-modal-body {
+    padding: 20px 28px;
+    max-height: 64vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* Custom Scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: rgba(11, 26, 47, 0.4);
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(212, 175, 55, 0.25);
+    border-radius: 10px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: var(--gf-gold);
+}
+
+/* ===================== SEARCH & DYNAMIC DROPDOWN ===================== */
+
+.gf-loc-search-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.gf-loc-search-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.gf-loc-search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: var(--gf-navy-card);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 0 16px;
+    transition: var(--gf-transition-smooth);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* Gold glow on focus */
+.gf-loc-search-box:focus-within {
+    border-color: var(--gf-gold);
+    box-shadow: 0 0 14px rgba(212, 175, 55, 0.35), inset 0 2px 4px rgba(0, 0, 0, 0.3);
+    background: var(--gf-navy-light);
+}
+
+.gf-loc-search-icon {
+    font-size: 16px;
+    color: var(--gf-text-muted);
+    margin-right: 12px;
+    transition: var(--gf-transition-smooth);
+}
+
+.gf-loc-search-box:focus-within .gf-loc-search-icon {
+    color: var(--gf-gold-bright);
+}
+
+.gf-loc-search-input {
+    width: 100%;
+    height: 48px;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #ffffff;
+    font-size: 14.5px;
+    font-weight: 500;
+}
+
+.gf-loc-search-input::placeholder {
+    color: #708297;
+    font-weight: 400;
+}
+
+.gf-loc-search-spinner {
+    color: var(--gf-gold-bright);
+    margin-right: 8px;
+}
+
+.gf-loc-clear-btn {
+    background: none;
+    border: none;
+    color: var(--gf-text-muted);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--gf-transition-smooth);
+}
+
+.gf-loc-clear-btn:hover {
+    color: #ffffff;
+}
+
+/* Dynamic Suggestions Dropdown List */
+.gf-loc-dropdown-list {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: #091526;
+    border: 1px solid var(--gf-gold);
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75), 0 0 15px rgba(212, 175, 55, 0.2);
+    z-index: 100;
+    max-height: 280px;
+    overflow-y: auto;
+    padding: 6px;
+    animation: gfDropdownSlide 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes gfDropdownSlide {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.gf-loc-dropdown-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px 14px;
+    color: var(--gf-text-muted);
+    font-size: 13.5px;
+    cursor: default;
+    user-select: none;
+}
+
+.gf-loc-dropdown-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-radius: 8px;
+    color: #ffffff;
+    cursor: pointer;
+    transition: var(--gf-transition-smooth);
+    border: 1px solid transparent;
+}
+
+.gf-loc-dropdown-item:hover,
+.gf-loc-dropdown-item.active {
+    background: var(--gf-gold-subtle);
+    border-color: rgba(212, 175, 55, 0.3);
+    transform: translateX(3px);
+}
+
+.gf-loc-dropdown-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.gf-loc-dropdown-city {
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.gf-loc-inline-state {
+    font-weight: 400;
+    color: #cbd5e1;
+    font-size: 13px;
+}
+
+.gf-loc-dropdown-item:hover .gf-loc-dropdown-city,
+.gf-loc-dropdown-item.active .gf-loc-dropdown-city {
+    color: var(--gf-gold-bright);
+}
+
+.gf-loc-dropdown-meta {
+    font-size: 12px;
+    color: var(--gf-text-muted);
+    padding-left: 19px;
+}
+
+.gf-loc-dropdown-action {
+    color: var(--gf-gold-bright);
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    transition: var(--gf-transition-smooth);
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.gf-loc-dropdown-item:hover .gf-loc-dropdown-action,
+.gf-loc-dropdown-item.active .gf-loc-dropdown-action {
+    opacity: 1;
+}
+
+/* ===================== DETECT MY LOCATION BUTTON ===================== */
+
+.gf-loc-detect-wrap {
+    display: flex;
+    align-items: center;
+}
+
+.gf-loc-detect-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(22, 42, 71, 0.65);
+    border: 1px dashed rgba(212, 175, 55, 0.45);
+    border-radius: 12px;
+    padding: 11px 18px;
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--gf-transition-smooth);
+    width: 100%;
+    justify-content: flex-start;
+}
+
+.gf-loc-detect-btn:hover {
+    background: rgba(212, 175, 55, 0.12);
+    border-color: var(--gf-gold-bright);
+    color: var(--gf-gold-bright);
+    box-shadow: 0 0 12px rgba(212, 175, 55, 0.2);
+    transform: translateY(-1px);
+}
+
+.gf-loc-detect-icon-box {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--gf-gold-subtle);
+    color: var(--gf-gold-bright);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.gf-loc-detect-btn:hover .gf-loc-detect-icon-box {
+    background: var(--gf-gold);
+    color: #0d1117;
+}
+
+.gf-loc-detect-tag {
+    margin-left: auto;
+    font-size: 11.5px;
+    color: var(--gf-gold-bright);
+    background: rgba(212, 175, 55, 0.1);
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Spinner / Detecting animation */
+.gf-loc-detecting .gf-loc-detect-icon {
+    animation: gfLocSpin 1s linear infinite;
+}
+
+@keyframes gfLocSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* ===================== DETECTED LOCATION BADGE (GREEN HIGHLIGHT) ===================== */
+
+.gf-detected-badge-container {
+    margin-top: 2px;
+}
+
+.gf-detected-badge {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0%, rgba(6, 78, 59, 0.3) 100%);
+    border: 1px solid rgba(16, 185, 129, 0.5);
+    border-radius: 10px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+    animation: gfFadeIn 0.3s ease;
+}
+
+@keyframes gfFadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.gf-detected-badge-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.gf-detected-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 8px #10b981;
+    display: inline-block;
+    animation: gfPulse 1.8s infinite;
+}
+
+@keyframes gfPulse {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+    70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+.gf-detected-label {
+    font-size: 12px;
+    color: #6ee7b7;
+    font-weight: 500;
+}
+
+.gf-detected-city-name {
+    font-size: 14px;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.gf-detected-meta {
+    font-size: 12px;
+    color: #a7f3d0;
+}
+
+.gf-detected-use-btn {
+    background: #10b981;
+    color: #042f2e;
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: var(--gf-transition-smooth);
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.gf-detected-use-btn:hover {
+    background: #34d399;
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+    transform: translateY(-1px);
+}
+
+/* ===================== ERROR MESSAGE (RED TEXT) ===================== */
+
+.gf-loc-error-text {
+    font-size: 12.5px;
+    color: #f87171;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    padding: 6px 12px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* ===================== DIVIDER ===================== */
+
+.gf-loc-divider {
+    height: 1px;
+    background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.09) 50%, rgba(255,255,255,0) 100%);
+    margin: 18px 0;
+}
+
+/* ===================== POPULAR CITIES ===================== */
+
+.gf-loc-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.gf-loc-section-title {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #ffffff;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.gf-loc-gold-icon {
+    color: var(--gf-gold-bright);
+}
+
+.gf-popular-cities-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+/* City Card */
+.gf-city-card {
+    background: var(--gf-navy-card);
+    border: 1px solid var(--gf-border-subtle);
+    border-radius: 12px;
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: var(--gf-transition-smooth);
+    position: relative;
+    outline: none;
+}
+
+.gf-city-card:hover {
+    border-color: var(--gf-gold);
+    transform: translateY(-2px) scale(1.02);
+    background: var(--gf-navy-light);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4), 0 0 10px rgba(212, 175, 55, 0.2);
+}
+
+.gf-city-icon-wrapper {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #c9d5e3;
+    transition: var(--gf-transition-smooth);
+    position: relative;
+}
+
+.gf-landmark-svg {
+    width: 28px;
+    height: 28px;
+    transition: var(--gf-transition-smooth);
+}
+
+.gf-city-card:hover .gf-city-icon-wrapper {
+    color: var(--gf-gold-bright);
+    background: var(--gf-gold-subtle);
+}
+
+.gf-city-name {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #e2e8f0;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+}
+
+.gf-city-card:hover .gf-city-name {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+/* Selected State */
+.gf-city-card.selected {
+    border-color: var(--gf-gold-bright) !important;
+    background: linear-gradient(145deg, rgba(212, 175, 55, 0.16) 0%, rgba(14, 29, 51, 0.95) 100%) !important;
+    box-shadow: 0 0 16px rgba(212, 175, 55, 0.35), inset 0 0 0 1px var(--gf-gold-bright) !important;
+}
+
+.gf-city-card.selected .gf-city-icon-wrapper {
+    background: var(--gf-gold) !important;
+    color: #07101e !important;
+}
+
+.gf-city-card.selected .gf-city-name {
+    color: var(--gf-gold-bright) !important;
+    font-weight: 700 !important;
+}
+
+.gf-active-check {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: var(--gf-gold-bright);
+    color: #07101e;
+    font-size: 11px;
+    font-weight: bold;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.gf-city-card.selected .gf-active-check {
+    display: flex;
+}
+
+/* ===================== OTHER CITIES ===================== */
+
+.gf-other-cities-container {
+    max-height: 110px;
+    overflow: hidden;
+    transition: max-height 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gf-other-cities-container.expanded {
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.gf-other-cities-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    padding: 2px;
+}
+
+.gf-other-city-item {
+    background: rgba(14, 29, 51, 0.6);
+    border: 1px solid var(--gf-border-subtle);
+    border-radius: 8px;
+    padding: 7px 10px;
+    color: var(--gf-text-muted);
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: var(--gf-transition-smooth);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+}
+
+.gf-other-city-item:hover {
+    background: var(--gf-navy-light);
+    color: #ffffff;
+    border-color: rgba(212, 175, 55, 0.4);
+    transform: translateX(2px);
+}
+
+.gf-other-city-item.selected {
+    background: var(--gf-gold-subtle) !important;
+    border-color: var(--gf-gold-bright) !important;
+    color: var(--gf-gold-bright) !important;
+    font-weight: 600;
+}
+
+.gf-other-city-item .item-tick {
+    font-size: 11px;
+    color: var(--gf-gold-bright);
+    display: none;
+}
+
+.gf-other-city-item.selected .item-tick {
+    display: inline-block;
+}
+
+.gf-other-cities-toggle-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: 10px;
+}
+
+.gf-toggle-cities-btn {
+    background: none;
+    border: none;
+    color: var(--gf-gold-bright);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    transition: var(--gf-transition-smooth);
+}
+
+.gf-toggle-cities-btn:hover {
+    background: var(--gf-gold-subtle);
+}
+
+.gf-toggle-cities-btn i {
+    transition: transform 0.25s ease;
+}
+
+.gf-toggle-cities-btn.active i {
+    transform: rotate(180deg);
+}
+
+/* ===================== NO RESULTS ===================== */
+
+.gf-loc-no-results {
+    text-align: center;
+    padding: 24px 15px;
+    color: var(--gf-text-muted);
+}
+
+.gf-no-results-icon {
+    font-size: 34px;
+    color: var(--gf-gold);
+    opacity: 0.6;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.gf-loc-no-results h4 {
+    font-size: 15px;
+    color: #ffffff;
+    margin-bottom: 4px;
+}
+
+.gf-loc-no-results p {
+    font-size: 12.5px;
+    max-width: 360px;
+    margin: 0 auto;
+}
+
+/* ===================== MODAL FOOTER ===================== */
+
+.gf-loc-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 28px 20px 28px;
+    border-top: 1px solid var(--gf-border-subtle);
+    background: rgba(5, 11, 20, 0.7);
+}
+
+.gf-loc-skip-btn {
+    background: none;
+    border: none;
+    color: var(--gf-text-muted);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--gf-transition-smooth);
+    padding: 8px 12px;
+    border-radius: 8px;
+    outline: none;
+}
+
+.gf-loc-skip-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+/* Gold Gradient Button with Hover Glow */
+.gf-loc-confirm-btn {
+    background: linear-gradient(135deg, #FFE27A 0%, #D4AF37 50%, #B89228 100%);
+    color: #07101e;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 24px;
+    font-size: 13.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: var(--gf-transition-smooth);
+    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+    outline: none;
+}
+
+.gf-loc-confirm-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #FFF0A8 0%, #E6C148 50%, #C49E31 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 22px rgba(212, 175, 55, 0.55);
+    color: #000000;
+}
+
+.gf-loc-confirm-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    filter: grayscale(0.5);
+    box-shadow: none;
+}
+
+/* ===================== NAVBAR LOCATION BUTTON ===================== */
+
+.gf-location-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    padding: 7px 15px;
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--gf-transition-smooth);
+    outline: none;
+    white-space: nowrap;
+}
+
+.gf-location-btn:hover {
+    background: rgba(212, 175, 55, 0.16);
+    border-color: var(--gf-gold);
+    color: var(--gf-gold-bright);
+    box-shadow: 0 0 12px rgba(212, 175, 55, 0.25);
+    transform: scale(1.02);
+}
+
+.gf-loc-icon {
+    color: var(--gf-gold-bright);
+    font-size: 14px;
+}
+
+.gf-loc-text {
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.gf-loc-arrow {
+    font-size: 11px;
+    color: var(--gf-text-muted);
+}
+
+/* ===================== RESPONSIVENESS ===================== */
+
+@media (max-width: 768px) {
+    .gf-loc-modal-dialog {
+        width: 95%;
+        margin: 0.75rem auto;
+    }
+    .gf-loc-modal-header {
+        padding: 18px 20px 14px 20px;
+    }
+    .gf-loc-modal-body {
+        padding: 16px 20px;
+        max-height: 70vh;
+    }
+    .gf-loc-modal-footer {
+        padding: 14px 20px 18px 20px;
+    }
+    .gf-popular-cities-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+    .gf-other-cities-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .gf-loc-modal-title {
+        font-size: 20px;
+    }
+}

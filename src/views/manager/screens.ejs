@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Screens — <%= theater.name %> — GoldenFrames Enterprise</title>
+
+  <!-- External Stylesheets -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Custom Manager CSS -->
+  <link rel="stylesheet" href="/css/manager/dashboard.css">
+  <link rel="stylesheet" href="/css/manager/theaters.css">
+
+  <style>
+    .screens-container {
+      max-width: 1200px;
+    }
+
+    .screen-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .screen-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: var(--radius-md, 12px);
+      padding: 1.5rem;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+      transition: all 0.25s ease-in-out;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .screen-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      border-color: #cbd5e1;
+    }
+
+    .screen-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1rem;
+    }
+
+    .screen-name {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--text-main, #0f172a);
+      margin: 0;
+    }
+
+    .screen-type-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .badge-2d {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+
+    .badge-3d {
+      background: #faf5ff;
+      color: #7e22ce;
+      border: 1px solid #e9d5ff;
+    }
+
+    .badge-imax {
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.15);
+    }
+
+    .screen-metrics-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .screen-metric {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .metric-title {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-muted, #64748b);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .metric-value-large {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main, #0f172a);
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .screen-card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--text-muted, #64748b);
+      padding-top: 0.75rem;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .capacity-calculator-box {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 0.85rem;
+      margin-top: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .breadcrumb-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--text-muted, #64748b);
+      margin-bottom: 1rem;
+    }
+
+    .breadcrumb-nav a {
+      color: var(--text-muted, #64748b);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .breadcrumb-nav a:hover {
+      color: var(--navy-bg, #10141f);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-wrapper">
+
+    <!-- Left Navigation Sidebar -->
+    <%- include("partials/sidebar", { currentPage: 'theaters' }) %>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+
+      <!-- Top Navbar -->
+      <%- include("partials/header") %>
+
+      <!-- Screens Body -->
+      <div class="dashboard-container p-4">
+        
+        <div class="screens-container mx-auto">
+
+          <!-- Breadcrumb Navigation -->
+          <div class="breadcrumb-nav">
+            <a href="/manager/theaters"><i class="fa-solid fa-masks-theater me-1"></i> Theaters</a>
+            <span>/</span>
+            <span class="fw-medium text-dark"><%= theater.name %></span>
+            <span>/</span>
+            <span class="text-dark fw-medium">Screens</span>
+          </div>
+
+          <!-- Page Header -->
+          <div class="page-header mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <h2 class="page-title mb-0"><%= theater.name %> — Screens</h2>
+                <span class="status-badge status-<%= theater.status %>">
+                  <%= theater.status === 'approved' ? 'Approved' : theater.status === 'rejected' ? 'Rejected' : 'Pending Approval' %>
+                </span>
+              </div>
+              <p class="page-subtitle mb-0">
+                <i class="fa-solid fa-location-dot me-1 text-muted"></i> <%= theater.city %>, <%= theater.state %>
+                <span class="mx-2">•</span>
+                <span>Manage auditoriums, screens, and seat capacities for this venue.</span>
+              </p>
+            </div>
+
+            <div class="d-flex gap-2">
+              <a href="/manager/theaters" class="btn btn-outline" style="border-radius: 8px;">
+                <i class="fa-solid fa-arrow-left me-1"></i> Back to Theaters
+              </a>
+
+              <% if (theater.status === 'approved') { %>
+                <button class="btn-primary-custom" data-bs-toggle="modal" data-bs-target="#addScreenModal" id="openAddScreenBtn">
+                  <i class="fa-solid fa-plus me-1"></i> Add Screen
+                </button>
+              <% } else { %>
+                <button class="btn btn-secondary disabled" title="Screens can only be added to approved theaters" style="border-radius: 8px;">
+                  <i class="fa-solid fa-lock me-1"></i> Add Screen (Locked)
+                </button>
+              <% } %>
+            </div>
+          </div>
+
+          <!-- Unapproved Theater Callout Alert -->
+          <% if (theater.status !== 'approved') { %>
+            <div class="alert alert-warning d-flex align-items-center mb-4 border-0 shadow-sm" style="background-color: #fffbeb; color: #92400e; border-left: 4px solid #f59e0b !important; border-radius: 8px;">
+              <i class="fa-solid fa-triangle-exclamation me-3 fs-4 text-warning"></i>
+              <div>
+                <strong>Screen Creation Locked:</strong> This theater is currently <strong><%= theater.status === 'pending' ? 'Pending Approval' : 'Rejected' %></strong>. Administrative approval is required before you can create screens and shows.
+              </div>
+            </div>
+          <% } %>
+
+          <!-- Stats Row -->
+          <div class="stats-row mb-4">
+            <div class="stat-card">
+              <div class="stat-icon">
+                <i class="fa-solid fa-desktop"></i>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Total Screens</span>
+                <span class="stat-value" id="totalScreensCount"><%= screens.length %></span>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon">
+                <i class="fa-solid fa-chair"></i>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Total Seating Capacity</span>
+                <% const totalCapacity = screens.reduce((sum, s) => sum + (Number(s.totalSeats) || 0), 0); %>
+                <span class="stat-value" id="totalSeatsCount"><%= totalCapacity %></span>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon">
+                <i class="fa-solid fa-film"></i>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Venue Status</span>
+                <span class="stat-value text-capitalize fs-5"><%= theater.status %></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Screens List -->
+          <% if (screens.length > 0) { %>
+            <div class="screen-grid" id="screensList">
+              <% screens.forEach(screen => { %>
+                <div class="screen-card" id="screen-card-<%= screen._id %>">
+                  <div class="screen-card-top">
+                    <div>
+                      <h4 class="screen-name"><%= screen.name %></h4>
+                      <small class="text-muted"><i class="fa-regular fa-clock me-1"></i> Created <%= new Date(screen.createdAt).toLocaleDateString() %></small>
+                    </div>
+                    <span class="screen-type-badge badge-<%= (screen.screenType || '2D').toLowerCase() %>">
+                      <%= screen.screenType %>
+                    </span>
+                  </div>
+
+                  <div class="screen-metrics-box">
+                    <div class="screen-metric">
+                      <span class="metric-title">Rows</span>
+                      <span class="metric-value-large"><%= screen.totalRows %></span>
+                    </div>
+                    <div class="screen-metric">
+                      <span class="metric-title">Seats/Row</span>
+                      <span class="metric-value-large"><%= screen.seatsPerRow %></span>
+                    </div>
+                    <div class="screen-metric">
+                      <span class="metric-title">Total Seats</span>
+                      <span class="metric-value-large text-primary"><%= screen.totalSeats %></span>
+                    </div>
+                  </div>
+
+                  <div class="screen-card-footer d-flex justify-content-between align-items-center">
+                    <span class="text-muted small"><i class="fa-solid fa-check-circle text-success me-1"></i> Active Auditorium</span>
+                    <a href="/manager/theaters/<%= theater._id %>/screens/<%= screen._id %>/layout" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1" style="border-radius: 6px; font-size: 0.8rem; font-weight: 600;">
+                      <i class="fa-solid fa-cubes-stacked"></i> Seat Layout
+                    </a>
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+          <% } else { %>
+            <div class="empty-state-container text-center py-5 my-4 bg-white rounded-3 shadow-sm border p-4" id="emptyStateContainer">
+              <div class="empty-state-icon mb-3">
+                <i class="fa-solid fa-desktop fa-3x text-muted opacity-50"></i>
+              </div>
+              <h4 class="fw-semibold">No Screens Added Yet</h4>
+              <p class="text-muted mb-3">Set up your auditoriums, IMAX halls, or 3D screens for <%= theater.name %>.</p>
+              <% if (theater.status === 'approved') { %>
+                <button class="btn-primary-custom" data-bs-toggle="modal" data-bs-target="#addScreenModal">
+                  <i class="fa-solid fa-plus me-1"></i> Add First Screen
+                </button>
+              <% } %>
+            </div>
+          <% } %>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Add Screen Modal -->
+  <div class="modal fade" id="addScreenModal" tabindex="-1" aria-labelledby="addScreenModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow" style="border-radius: 12px; overflow: hidden;">
+        <div class="modal-header border-bottom pb-3 pt-4 px-4">
+          <h5 class="modal-title fw-semibold d-flex align-items-center gap-2" id="addScreenModalLabel">
+            <i class="fa-solid fa-desktop text-primary"></i> Add New Screen
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body py-3 px-4">
+          <form id="addScreenForm" novalidate>
+            
+            <!-- Screen Name -->
+            <div class="mb-3">
+              <label for="screenNameInput" class="form-label fw-medium">
+                Screen Name <span class="text-danger">*</span>
+              </label>
+              <input 
+                type="text" 
+                class="form-control" 
+                id="screenNameInput" 
+                name="name" 
+                placeholder="e.g. Audi 1, Screen A, IMAX Lounge" 
+                required
+              >
+              <div class="invalid-feedback text-danger" id="error-name" style="display: none; font-size: 0.8rem; margin-top: 4px;"></div>
+              <small class="text-muted">Unique name for this auditorium.</small>
+            </div>
+
+            <!-- Screen Type -->
+            <div class="mb-3">
+              <label for="screenTypeInput" class="form-label fw-medium">
+                Screen Type <span class="text-danger">*</span>
+              </label>
+              <select class="form-select" id="screenTypeInput" name="screenType" required>
+                <option value="2D" selected>2D Standard Auditorium</option>
+                <option value="3D">3D Stereoscopic Screen</option>
+                <option value="IMAX">IMAX Large Format Screen</option>
+              </select>
+              <div class="invalid-feedback text-danger" id="error-screenType" style="display: none; font-size: 0.8rem; margin-top: 4px;"></div>
+            </div>
+
+            <!-- Row and Column inputs -->
+            <div class="row g-3 mb-3">
+              <div class="col-6">
+                <label for="totalRowsInput" class="form-label fw-medium">
+                  Total Rows <span class="text-danger">*</span>
+                </label>
+                <input 
+                  type="number" 
+                  class="form-control" 
+                  id="totalRowsInput" 
+                  name="totalRows" 
+                  min="1" 
+                  max="26" 
+                  placeholder="1 - 26" 
+                  required
+                >
+                <div class="invalid-feedback text-danger" id="error-totalRows" style="display: none; font-size: 0.8rem; margin-top: 4px;"></div>
+                <small class="text-muted">Range: 1 to 26 (A-Z)</small>
+              </div>
+
+              <div class="col-6">
+                <label for="seatsPerRowInput" class="form-label fw-medium">
+                  Seats Per Row <span class="text-danger">*</span>
+                </label>
+                <input 
+                  type="number" 
+                  class="form-control" 
+                  id="seatsPerRowInput" 
+                  name="seatsPerRow" 
+                  min="1" 
+                  max="50" 
+                  placeholder="1 - 50" 
+                  required
+                >
+                <div class="invalid-feedback text-danger" id="error-seatsPerRow" style="display: none; font-size: 0.8rem; margin-top: 4px;"></div>
+                <small class="text-muted">Range: 1 to 50</small>
+              </div>
+            </div>
+
+            <!-- Capacity Preview Calculator -->
+            <div class="capacity-calculator-box mb-2">
+              <div class="d-flex align-items-center gap-2">
+                <i class="fa-solid fa-calculator text-muted"></i>
+                <span class="text-muted small">Estimated Capacity:</span>
+              </div>
+              <div>
+                <span class="badge bg-primary fs-6 fw-bold" id="calculatedSeatsBadge">0 Seats</span>
+              </div>
+            </div>
+
+          </form>
+        </div>
+        <div class="modal-footer border-top pt-2 pb-4 px-4">
+          <button type="button" class="btn btn-outline px-3" data-bs-dismiss="modal" style="border-radius: 8px;">Cancel</button>
+          <button type="submit" form="addScreenForm" class="btn-primary-custom px-4" id="submitScreenBtn" style="border-radius: 8px;">
+            <i class="fa-solid fa-plus me-1"></i> Add Screen
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1080;">
+    <div id="statusToast" class="toast align-items-center text-white border-0" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body" id="toastMessage"></div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('addScreenForm');
+      const submitBtn = document.getElementById('submitScreenBtn');
+      const nameInput = document.getElementById('screenNameInput');
+      const typeInput = document.getElementById('screenTypeInput');
+      const rowsInput = document.getElementById('totalRowsInput');
+      const seatsInput = document.getElementById('seatsPerRowInput');
+      const capacityBadge = document.getElementById('calculatedSeatsBadge');
+      const modalEl = document.getElementById('addScreenModal');
+      const modal = new bootstrap.Modal(modalEl);
+
+      const theaterId = '<%= theater._id %>';
+
+      // Toast notification helper
+      function showToast(message, type = 'success') {
+        const toastEl = document.getElementById('statusToast');
+        const toastMsgEl = document.getElementById('toastMessage');
+        toastEl.classList.remove('bg-success', 'bg-danger', 'bg-warning');
+        if (type === 'success') {
+          toastEl.classList.add('bg-success');
+        } else if (type === 'warning') {
+          toastEl.classList.add('bg-warning', 'text-dark');
+        } else {
+          toastEl.classList.add('bg-danger');
+        }
+        toastMsgEl.innerText = message;
+        new bootstrap.Toast(toastEl).show();
+      }
+
+      // Live totalSeats calculation preview
+      function updateCapacityPreview() {
+        const r = parseInt(rowsInput.value, 10) || 0;
+        const s = parseInt(seatsInput.value, 10) || 0;
+        const total = (r >= 1 && r <= 26 && s >= 1 && s <= 50) ? (r * s) : 0;
+        capacityBadge.innerText = `${total} Seats`;
+      }
+
+      rowsInput.addEventListener('input', updateCapacityPreview);
+      seatsInput.addEventListener('input', updateCapacityPreview);
+
+      // Validation error helpers
+      function showFieldError(field, message) {
+        const input = form.querySelector(`[name="${field}"]`);
+        const err = document.getElementById(`error-${field}`);
+        if (input) input.classList.add('is-invalid');
+        if (err) {
+          err.innerText = message;
+          err.style.display = 'block';
+        }
+      }
+
+      function clearFieldError(field) {
+        const input = form.querySelector(`[name="${field}"]`);
+        const err = document.getElementById(`error-${field}`);
+        if (input) input.classList.remove('is-invalid');
+        if (err) {
+          err.innerText = '';
+          err.style.display = 'none';
+        }
+      }
+
+      // Real-time input error clearing
+      nameInput.addEventListener('input', () => {
+        if (nameInput.value.trim()) clearFieldError('name');
+      });
+
+      rowsInput.addEventListener('input', () => {
+        const val = parseInt(rowsInput.value, 10);
+        if (val >= 1 && val <= 26) clearFieldError('totalRows');
+      });
+
+      seatsInput.addEventListener('input', () => {
+        const val = parseInt(seatsInput.value, 10);
+        if (val >= 1 && val <= 50) clearFieldError('seatsPerRow');
+      });
+
+      // Form submission
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        // Clear all previous errors
+        form.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+        form.querySelectorAll('.invalid-feedback').forEach(el => {
+          el.innerText = '';
+          el.style.display = 'none';
+        });
+
+        let isValid = true;
+        let firstInvalid = null;
+
+        // 1. Validate Screen Name
+        const nameVal = nameInput.value.trim();
+        if (!nameVal) {
+          showFieldError('name', 'Screen name is required.');
+          isValid = false;
+          if (!firstInvalid) firstInvalid = nameInput;
+        }
+
+        // 2. Validate Total Rows (1–26)
+        const rowsVal = parseInt(rowsInput.value, 10);
+        if (isNaN(rowsVal) || rowsVal < 1 || rowsVal > 26) {
+          showFieldError('totalRows', 'Total rows must be between 1 and 26.');
+          isValid = false;
+          if (!firstInvalid) firstInvalid = rowsInput;
+        }
+
+        // 3. Validate Seats Per Row (1–50)
+        const seatsVal = parseInt(seatsInput.value, 10);
+        if (isNaN(seatsVal) || seatsVal < 1 || seatsVal > 50) {
+          showFieldError('seatsPerRow', 'Seats per row must be between 1 and 50.');
+          isValid = false;
+          if (!firstInvalid) firstInvalid = seatsInput;
+        }
+
+        if (!isValid) {
+          if (firstInvalid) firstInvalid.focus();
+          return;
+        }
+
+        // UX Loading State
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Adding...`;
+
+        try {
+          const response = await fetch(`/manager/theaters/${theaterId}/screens/add`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Requested-With': 'XMLHttpRequest',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+              name: nameVal,
+              screenType: typeInput.value,
+              totalRows: rowsVal,
+              seatsPerRow: seatsVal
+            })
+          });
+
+          const data = await response.json();
+
+          if (response.ok && data.success) {
+            modal.hide();
+            form.reset();
+            updateCapacityPreview();
+
+            // Refresh or append to UI
+            addScreenToUI(data.screen);
+
+            showToast(data.message || 'Screen added successfully', 'success');
+          } else {
+            if (data.errors) {
+              for (const [f, msg] of Object.entries(data.errors)) {
+                showFieldError(f, msg);
+              }
+            }
+            showToast(data.message || 'Failed to add screen', 'danger');
+          }
+        } catch (err) {
+          console.error('Error submitting screen form:', err);
+          showToast('Network error. Please try again.', 'danger');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = `<i class="fa-solid fa-plus me-1"></i> Add Screen`;
+        }
+      });
+
+      // Helper to dynamically render new screen card into UI
+      function addScreenToUI(screen) {
+        let grid = document.getElementById('screensList');
+        const emptyState = document.getElementById('emptyStateContainer');
+        if (emptyState) {
+          emptyState.remove();
+        }
+
+        if (!grid) {
+          grid = document.createElement('div');
+          grid.className = 'screen-grid';
+          grid.id = 'screensList';
+          document.querySelector('.screens-container').appendChild(grid);
+        }
+
+        const typeLower = (screen.screenType || '2D').toLowerCase();
+        const card = document.createElement('div');
+        card.className = 'screen-card';
+        card.id = `screen-card-${screen._id}`;
+        card.innerHTML = `
+          <div class="screen-card-top">
+            <div>
+              <h4 class="screen-name">${screen.name}</h4>
+              <small class="text-muted"><i class="fa-regular fa-clock me-1"></i> Just now</small>
+            </div>
+            <span class="screen-type-badge badge-${typeLower}">
+              ${screen.screenType}
+            </span>
+          </div>
+
+          <div class="screen-metrics-box">
+            <div class="screen-metric">
+              <span class="metric-title">Rows</span>
+              <span class="metric-value-large">${screen.totalRows}</span>
+            </div>
+            <div class="screen-metric">
+              <span class="metric-title">Seats/Row</span>
+              <span class="metric-value-large">${screen.seatsPerRow}</span>
+            </div>
+            <div class="screen-metric">
+              <span class="metric-title">Total Seats</span>
+              <span class="metric-value-large text-primary">${screen.totalSeats}</span>
+            </div>
+          </div>
+
+          <div class="screen-card-footer d-flex justify-content-between align-items-center">
+            <span class="text-muted small"><i class="fa-solid fa-check-circle text-success me-1"></i> Active Auditorium</span>
+            <a href="/manager/theaters/${theaterId}/screens/${screen._id}/layout" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1" style="border-radius: 6px; font-size: 0.8rem; font-weight: 600;">
+              <i class="fa-solid fa-cubes-stacked"></i> Seat Layout
+            </a>
+          </div>
+        `;
+
+        grid.prepend(card);
+
+        // Update stats counters
+        const totalScreensEl = document.getElementById('totalScreensCount');
+        if (totalScreensEl) {
+          totalScreensEl.innerText = parseInt(totalScreensEl.innerText || 0, 10) + 1;
+        }
+
+        const totalSeatsEl = document.getElementById('totalSeatsCount');
+        if (totalSeatsEl) {
+          totalSeatsEl.innerText = parseInt(totalSeatsEl.innerText || 0, 10) + (screen.totalSeats || 0);
+        }
+      }
+    });
+  </script>
+</body>
+
+</html>

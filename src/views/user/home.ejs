@@ -70,39 +70,93 @@
 </header> -->
 
 <!-- ===================== HERO ===================== -->
-<section class="gf-hero" id="hero" aria-label="Hero Banner">
-    <div class="gf-hero-bg"></div>
-    <div class="gf-hero-overlay"></div>
+<section class="gf-hero" id="hero" aria-label="Featured Movies Carousel" aria-roledescription="carousel" tabindex="0">
+    <%
+      const initialHeroMovies = (typeof heroMovies !== 'undefined' && Array.isArray(heroMovies)) ? heroMovies : [];
+      const firstHeroMovie = initialHeroMovies.length > 0 ? initialHeroMovies[0] : null;
+      const firstBackdrop = firstHeroMovie ? (firstHeroMovie.backdrop || firstHeroMovie.poster || '/images/hero-banner.png') : '';
+      const firstPoster = firstHeroMovie ? (firstHeroMovie.poster || '/images/hero-banner.png') : '/images/hero-banner.png';
+      const firstRating = firstHeroMovie && firstHeroMovie.rating ? Number(firstHeroMovie.rating).toFixed(1) : 'NR';
+      const firstGenres = firstHeroMovie && Array.isArray(firstHeroMovie.genres) && firstHeroMovie.genres.length > 0 ? firstHeroMovie.genres.slice(0, 3).join(', ') : 'Cinema Experience';
+      const firstSingleGenre = firstHeroMovie && Array.isArray(firstHeroMovie.genres) && firstHeroMovie.genres.length > 0 ? firstHeroMovie.genres[0] : 'Cinema';
+      const firstRuntimeMins = firstHeroMovie && firstHeroMovie.runtime > 0 ? firstHeroMovie.runtime : 0;
+      const firstRuntimeText = firstRuntimeMins > 0 ? (Math.floor(firstRuntimeMins / 60) > 0 ? `${Math.floor(firstRuntimeMins / 60)}h ${firstRuntimeMins % 60 > 0 ? (firstRuntimeMins % 60) + 'm' : ''}` : `${firstRuntimeMins}m`) : '';
+    %>
+    <!-- Dynamic backdrop layers for crossfade transition -->
+    <div class="gf-hero-bg-layer gf-hero-bg-1 active" id="hero-bg-1" aria-hidden="true" <%- firstBackdrop ? `style="background-image: url('${firstBackdrop}')"` : '' %>></div>
+    <div class="gf-hero-bg-layer gf-hero-bg-2" id="hero-bg-2" aria-hidden="true"></div>
+    <div class="gf-hero-overlay" aria-hidden="true"></div>
 
-    <div class="gf-hero-content">
-        <div class="gf-hero-badge">
-            <i class="bi bi-star-fill"></i> Featured Film
-        </div>
-        <h1 class="gf-hero-title">
-            Experience Cinema<br>
-            <em>Beyond</em> the Screen
-        </h1>
-        <p class="gf-hero-desc">Redefine your movie nights with 4K Dolby Atmos, velvet recliner seating,<br class="d-none d-md-block"> and the gold standard of cinematic luxury.</p>
-        <div class="gf-hero-actions">
-            <a href="#now-showing" class="btn-gold-hero" id="hero-book-btn">
-                <i class="bi bi-ticket-perforated-fill"></i> Book Tickets
-            </a>
-            <a href="#" class="btn-trailer-hero" id="hero-trailer-btn">
-                <i class="bi bi-play-circle-fill"></i> Watch Trailer
-            </a>
+    <!-- Empty State (revealed if 0 eligible movies exist) -->
+    <div class="gf-hero-empty <%= firstHeroMovie ? 'd-none' : '' %>" id="hero-empty-state" role="status">
+        <div class="gf-hero-empty-icon"><i class="bi bi-film"></i></div>
+        <h2 class="gf-hero-empty-title">No Featured Movies Right Now</h2>
+        <p class="gf-hero-empty-desc">Check back soon for our latest curated cinematic experiences.</p>
+    </div>
+
+    <!-- Active Hero Content (synchronized with active movie) -->
+    <div class="gf-hero-content" id="hero-content" style="<%= firstHeroMovie ? '' : 'display: none;' %>">
+        <div class="gf-hero-content-inner" id="hero-content-inner">
+            <div class="gf-hero-badge" id="hero-badge">
+                <i class="bi bi-star-fill text-warning"></i> <span id="hero-badge-text"><%= firstHeroMovie && firstHeroMovie.isTrending ? 'Trending Now' : 'Featured Film' %></span>
+            </div>
+            <h1 class="gf-hero-title" id="hero-movie-title" aria-live="polite">
+                <% if (firstHeroMovie) { %>
+                <span class="gf-hero-title-main"><%= firstHeroMovie.title %></span>
+                <% } else { %>
+                <span class="gf-hero-title-prefix">Experience Cinema</span><br>
+                <em class="gf-hero-title-main">Beyond the Screen</em>
+                <% } %>
+            </h1>
+            <div class="gf-hero-meta" id="hero-movie-meta">
+                <span class="gf-hero-rating" id="hero-movie-rating">
+                    <i class="bi bi-star-fill text-warning"></i> <span id="hero-rating-val"><%= firstHeroMovie ? firstRating : '—' %></span>
+                </span>
+                <span class="gf-hero-meta-dot" aria-hidden="true">&bull;</span>
+                <span class="gf-hero-genre" id="hero-movie-genre"><%= firstHeroMovie ? firstGenres : '—' %></span>
+                <span class="gf-hero-meta-dot gf-hero-runtime-dot <%= firstRuntimeText ? '' : 'd-none' %>" aria-hidden="true">&bull;</span>
+                <span class="gf-hero-runtime <%= firstRuntimeText ? '' : 'd-none' %>" id="hero-movie-runtime"><%= firstRuntimeText %></span>
+            </div>
+            <p class="gf-hero-desc" id="hero-movie-desc">
+                <%= firstHeroMovie && firstHeroMovie.overview ? firstHeroMovie.overview : 'Redefine your movie nights with 4K Dolby Atmos, velvet recliner seating, and the gold standard of cinematic luxury.' %>
+            </p>
+            <div class="gf-hero-actions">
+                <a href="<%= firstHeroMovie ? ('/movies/' + encodeURIComponent(firstHeroMovie._id)) : '#now-showing' %>" class="btn-gold-hero" id="hero-book-btn" aria-label="Book tickets">
+                    <i class="bi bi-ticket-perforated-fill"></i> <span>Book Tickets</span>
+                </a>
+                <a href="#" class="btn-trailer-hero" id="hero-trailer-btn" aria-label="Watch movie trailer">
+                    <i class="bi bi-play-circle-fill"></i> <span>Watch Trailer</span>
+                </a>
+            </div>
         </div>
     </div> 
 
-    <!-- Featured movie card overlay -->
-    <div class="gf-hero-card" id="hero-movie-card" aria-label="Featured movie card">
-        <img src="/images/movie-poster-1.png" alt="Featured film poster" class="gf-hero-card-img">
+    <!-- Featured movie poster card overlay (right side) -->
+    <div class="gf-hero-card" id="hero-movie-card" aria-label="Featured movie poster card" tabindex="0" style="<%= firstHeroMovie ? '' : 'display: none;' %>">
+        <img src="<%= firstPoster %>" alt="<%= firstHeroMovie ? (firstHeroMovie.title + ' poster') : 'Featured film poster' %>" class="gf-hero-card-img" id="hero-card-img">
         <div class="gf-hero-card-info">
-            <span class="gf-hero-card-title">Shadows of Eternity</span>
-            <span class="gf-hero-card-meta">
-                <i class="bi bi-star-fill text-warning"></i> 8.7 &bull; Action / Thriller
+            <span class="gf-hero-card-title" id="hero-card-title"><%= firstHeroMovie ? firstHeroMovie.title : '—' %></span>
+            <span class="gf-hero-card-meta" id="hero-card-meta">
+                <i class="bi bi-star-fill text-warning"></i> <span id="hero-card-rating"><%= firstHeroMovie ? firstRating : '—' %></span> &bull; <span id="hero-card-genre"><%= firstHeroMovie ? firstSingleGenre : '—' %></span>
             </span>
         </div>
     </div> 
+
+    <!-- Carousel Nav Controls (Prev / Next) -->
+    <div class="gf-hero-nav" id="hero-nav-controls" aria-label="Featured carousel controls">
+        <button type="button" class="gf-hero-nav-btn gf-hero-prev" id="hero-prev-btn" aria-label="Previous movie slide" title="Previous movie (Left arrow)">
+            <i class="bi bi-chevron-left" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="gf-hero-nav-btn gf-hero-next" id="hero-next-btn" aria-label="Next movie slide" title="Next movie (Right arrow)">
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </button>
+    </div>
+
+    <!-- Carousel Indicators (Dots) -->
+    <div class="gf-hero-indicators" id="hero-indicators" role="tablist" aria-label="Featured movie indicators"></div>
+
+    <!-- Accessible Live Region for Screen Readers -->
+    <div class="visually-hidden" id="hero-sr-announcer" aria-live="polite" aria-atomic="true"></div>
 
     <!-- Scroll cue -->
     <div class="gf-hero-scroll" aria-hidden="true">
@@ -110,211 +164,129 @@
     </div>
 </section>
 
-
-
-<!-- ===================== SEARCH / FILTER BAR ===================== -->
-<!-- <section class="gf-filter-bar" id="filter-bar" aria-label="Movie search filters">
-    <div class="gf-filter-inner">
-        <div class="gf-filter-group">
-            <label for="filter-movie" class="gf-filter-label"><i class="bi bi-film"></i> Movie</label>
-            <input type="text" id="filter-movie" class="gf-filter-input" placeholder="Search title…">
-        </div>
-        <div class="gf-filter-divider" aria-hidden="true"></div>
-        <div class="gf-filter-group">
-            <label for="filter-date" class="gf-filter-label"><i class="bi bi-calendar3"></i> Date</label>
-            <input type="date" id="filter-date" class="gf-filter-input">
-        </div>
-        <div class="gf-filter-divider" aria-hidden="true"></div>
-        <div class="gf-filter-group">
-            <label for="filter-time" class="gf-filter-label"><i class="bi bi-clock"></i> Time</label>
-            <select id="filter-time" class="gf-filter-input">
-                <option value="">All Times</option>
-                <option>Morning (9AM–12PM)</option>
-                <option>Afternoon (12PM–5PM)</option>
-                <option>Evening (5PM–9PM)</option>
-                <option>Night (9PM+)</option>
-            </select>
-        </div>
-        <div class="gf-filter-divider" aria-hidden="true"></div>
-        <div class="gf-filter-group">
-            <label for="filter-genre" class="gf-filter-label"><i class="bi bi-collection-play"></i> Genre</label>
-            <select id="filter-genre" class="gf-filter-input">
-                <option value="">All Genres</option>
-                <option>Action</option>
-                <option>Drama</option>
-                <option>Comedy</option>
-                <option>Sci-Fi</option>
-                <option>Thriller</option>
-                <option>Horror</option>
-                <option>Romance</option>
-            </select>
-        </div>
-        <button class="btn-filter-search" id="filter-search-btn" aria-label="Search movies">
-            <i class="bi bi-search"></i> Search
-        </button>
-    </div>
-</section> -->
-
-<!-- ===================== TRENDING NOW ===================== -->
-<section class="gf-section" id="trending" aria-labelledby="trending-heading">
+<% if (typeof offers !== 'undefined' && offers && offers.length > 0) { %>
+<!-- ===================== EXCLUSIVE OFFERS ===================== -->
+<section class="gf-section gf-offers-home-section" id="exclusive-offers" aria-labelledby="offers-heading">
     <div class="gf-section-header">
         <div>
-            <h2 class="gf-section-title" id="trending-heading">Trending Now</h2>
-            <p class="gf-section-subtitle">Most-booked films this week</p>
+            <div class="gf-home-pill-badge mb-1">
+                <i class="bi bi-gift-fill text-warning"></i> Limited Time Promotions
+            </div>
+            <h2 class="gf-section-title" id="offers-heading">Exclusive Offers</h2>
+            <p class="gf-section-subtitle">Promotional discounts automatically applied to your eligible bookings at checkout</p>
         </div>
-        <div class="gf-scroll-controls">
-            <button class="gf-scroll-btn" id="trending-prev" aria-label="Scroll left"><i class="bi bi-chevron-left"></i></button>
-            <button class="gf-scroll-btn" id="trending-next" aria-label="Scroll right"><i class="bi bi-chevron-right"></i></button>
+        <div class="d-flex align-items-center gap-3">
+            <% if (offers.length > 1) { %>
+            <div class="gf-scroll-controls d-none d-md-flex">
+                <button type="button" class="gf-scroll-btn" id="offers-scroll-prev" aria-label="Previous offer"><i class="bi bi-chevron-left"></i></button>
+                <button type="button" class="gf-scroll-btn" id="offers-scroll-next" aria-label="Next offer"><i class="bi bi-chevron-right"></i></button>
+            </div>
+            <% } %>
+            <a href="/offers" class="gf-view-all" id="home-view-all-offers">
+                View All Offers &rarr;
+            </a>
         </div>
     </div>
 
-    <div class="gf-cards-track" id="trending-track" role="list">
-        <!-- Card -->
-        <article class="gf-movie-card" id="movie-intermission" role="listitem">
-            <div class="gf-movie-poster-wrap">
-                <img src="https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=300&q=80" alt="Intermission poster" class="gf-movie-poster" loading="lazy">
-                <div class="gf-movie-overlay">
-                    <button class="gf-play-btn" aria-label="Play trailer for Intermission"><i class="bi bi-play-fill"></i></button>
+    <!-- Wide Promotional Offer Bar Container (100% Content Width) -->
+    <div class="gf-offers-scroll-wrap">
+        <div class="gf-offers-track" id="offersContainer" role="list" aria-label="Exclusive promotional offers">
+            <% offers.forEach(function(offer) { %>
+            <article class="gf-offer-bar" role="listitem">
+                <!-- Left 30%: Promotional banner / image -->
+                <div class="gf-offer-bar-banner">
+                    <% if (offer.image) { %>
+                    <img src="<%= offer.image %>"
+                         alt="<%= offer.title %>"
+                         class="gf-offer-bar-img"
+                         onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'gf-offer-bar-fallback\'><i class=\'bi bi-gift-fill\'></i><span>SPECIAL OFFER</span></div>';">
+                    <% } else { %>
+                    <div class="gf-offer-bar-fallback">
+                        <i class="bi bi-gift-fill"></i>
+                        <span>SPECIAL OFFER</span>
+                    </div>
+                    <% } %>
+                    <div class="gf-offer-bar-overlay"></div>
                 </div>
-                <span class="gf-badge-rating">8.1</span>
-                <span class="gf-badge-tag">PG-13</span>
-            </div>
-            <div class="gf-movie-info">
-                <h3 class="gf-movie-title">Intermission</h3>
-                <p class="gf-movie-meta">Drama &bull; 2h 18m</p>
-            </div>
-        </article>
 
-        <article class="gf-movie-card" id="movie-horizon" role="listitem">
-            <div class="gf-movie-poster-wrap">
-                <img src="https://images.unsplash.com/photo-1470813740244-df37b8c1edcb?w=300&q=80" alt="The Gilded Edge poster" class="gf-movie-poster" loading="lazy">
-                <div class="gf-movie-overlay">
-                    <button class="gf-play-btn" aria-label="Play trailer for The Gilded Edge"><i class="bi bi-play-fill"></i></button>
-                </div>
-                <span class="gf-badge-rating">9.2</span>
-                <span class="gf-badge-tag">R</span>
-            </div>
-            <div class="gf-movie-info">
-                <h3 class="gf-movie-title">The Gilded Edge</h3>
-                <p class="gf-movie-meta">Sci-Fi &bull; 2h 45m</p>
-            </div>
-        </article>
+                <!-- Right 70%: Compact horizontal details -->
+                <div class="gf-offer-bar-body">
+                    <!-- Top Row: Badge + Title + Expiry + CTA -->
+                    <div class="gf-offer-bar-top">
+                        <div class="gf-offer-bar-title-wrap">
+                            <span class="gf-offer-bar-badge">
+                                <i class="bi bi-patch-check-fill"></i> <%= offer.discountDisplay %>
+                            </span>
+                            <h3 class="gf-offer-bar-title" title="<%= offer.title %>"><%= offer.title %></h3>
+                        </div>
 
-        <article class="gf-movie-card" id="movie-citybella" role="listitem">
-            <div class="gf-movie-poster-wrap">
-                <img src="https://images.unsplash.com/photo-1435224668334-0f82ec57b605?w=300&q=80" alt="City in Bella poster" class="gf-movie-poster" loading="lazy">
-                <div class="gf-movie-overlay">
-                    <button class="gf-play-btn" aria-label="Play trailer for City in Bella"><i class="bi bi-play-fill"></i></button>
-                </div>
-                <span class="gf-badge-rating">7.4</span>
-                <span class="gf-badge-tag">PG</span>
-            </div>
-            <div class="gf-movie-info">
-                <h3 class="gf-movie-title">City in Bella</h3>
-                <p class="gf-movie-meta">Romance &bull; 1h 52m</p>
-            </div>
-        </article>
+                        <div class="gf-offer-bar-actions">
+                            <div class="gf-offer-bar-expiry" title="Offer validity">
+                                <i class="bi bi-clock-history"></i>
+                                <span>Expires <%= new Date(offer.expiryDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) %></span>
+                            </div>
+                            <a href="/movies" class="gf-offer-bar-btn" title="Book tickets to avail this offer">
+                                <span>Book Now</span> <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
 
-        <article class="gf-movie-card" id="movie-beyond" role="listitem">
-            <div class="gf-movie-poster-wrap">
-                <img src="https://images.unsplash.com/photo-1451188502541-13943edb6acf?w=300&q=80" alt="Apex Moment poster" class="gf-movie-poster" loading="lazy">
-                <div class="gf-movie-overlay">
-                    <button class="gf-play-btn" aria-label="Play trailer for Apex Moment"><i class="bi bi-play-fill"></i></button>
-                </div>
-                <span class="gf-badge-rating">8.9</span>
-                <span class="gf-badge-tag">PG-13</span>
-            </div>
-            <div class="gf-movie-info">
-                <h3 class="gf-movie-title">Apex Moment</h3>
-                <p class="gf-movie-meta">Action &bull; 2h 22m</p>
-            </div>
-        </article>
+                    <!-- Middle Row: Short Description -->
+                    <p class="gf-offer-bar-desc" title="<%= offer.description %>">
+                        <%= offer.description %>
+                    </p>
 
-        <article class="gf-movie-card" id="movie-eternal" role="listitem">
-            <div class="gf-movie-poster-wrap">
-                <img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=300&q=80" alt="Eternal Dusk poster" class="gf-movie-poster" loading="lazy">
-                <div class="gf-movie-overlay">
-                    <button class="gf-play-btn" aria-label="Play trailer for Eternal Dusk"><i class="bi bi-play-fill"></i></button>
-                </div>
-                <span class="gf-badge-rating">7.8</span>
-                <span class="gf-badge-tag">R</span>
-            </div>
-            <div class="gf-movie-info">
-                <h3 class="gf-movie-title">Eternal Dusk</h3>
-                <p class="gf-movie-meta">Thriller &bull; 2h 05m</p>
-            </div>
-        </article>
+                    <!-- Bottom Row: Minimum Spend & Auto-apply note -->
+                    <div class="gf-offer-bar-bottom">
+                        <div class="gf-offer-bar-meta">
+                            <% if (offer.minBookingAmount && offer.minBookingAmount > 0) { %>
+                            <span class="gf-offer-bar-min">
+                                <i class="bi bi-cash-stack"></i> Minimum booking: ₹<%= offer.minBookingAmount %>
+                            </span>
+                            <% } else { %>
+                            <span class="gf-offer-bar-min">
+                                <i class="bi bi-check-circle"></i> No minimum booking amount
+                            </span>
+                            <% } %>
 
-        <article class="gf-movie-card" id="movie-quantum" role="listitem">
-            <div class="gf-movie-poster-wrap">
-                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&q=80" alt="Quantum Falls poster" class="gf-movie-poster" loading="lazy">
-                <div class="gf-movie-overlay">
-                    <button class="gf-play-btn" aria-label="Play trailer for Quantum Falls"><i class="bi bi-play-fill"></i></button>
+                            <span class="gf-offer-bar-dot">&bull;</span>
+                            <span class="gf-offer-bar-auto"><i class="bi bi-lightning-charge-fill"></i> Auto-applied at checkout</span>
+                        </div>
+                    </div>
                 </div>
-                <span class="gf-badge-rating">8.3</span>
-                <span class="gf-badge-tag">PG-13</span>
-            </div>
-            <div class="gf-movie-info">
-                <h3 class="gf-movie-title">Quantum Falls</h3>
-                <p class="gf-movie-meta">Sci-Fi &bull; 2h 38m</p>
-            </div>
-        </article>
+            </article>
+            <% }); %>
+        </div>
     </div>
 </section>
+<% } %>
 
-<!-- ===================== NOW SHOWING ===================== -->
+<!-- ===================== NOW SHOWING (DYNAMIC MOVIES) ===================== -->
 <section class="gf-section" id="now-showing" aria-labelledby="now-showing-heading">
     <div class="gf-section-header">
         <div>
             <h2 class="gf-section-title" id="now-showing-heading">Now Showing</h2>
             <p class="gf-section-subtitle">In cinemas near you</p>
         </div>
-        <a href="#" class="gf-view-all" id="now-showing-view-all">View All <i class="bi bi-arrow-right"></i></a>
+        <div class="d-flex align-items-center gap-3">
+            <div class="gf-scroll-controls d-none d-md-flex">
+                <button class="gf-scroll-btn" id="movies-scroll-prev" aria-label="Scroll left"><i class="bi bi-chevron-left"></i></button>
+                <button class="gf-scroll-btn" id="movies-scroll-next" aria-label="Scroll right"><i class="bi bi-chevron-right"></i></button>
+            </div>
+            <a href="/movies" class="gf-view-all" id="now-showing-view-all">View All &rarr;</a>
+        </div>
     </div>
 
-    <div class="gf-showing-grid" id="now-showing-grid" role="list">
-        <!-- Wide Card 1 -->
-        <article class="gf-showing-card" id="show-card-1" role="listitem">
-            <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="Tangled Wolf poster" class="gf-showing-poster" loading="lazy">
-            <div class="gf-showing-overlay">
-                <span class="gf-showing-badge">
-                    <i class="bi bi-star-fill"></i> 7.6
-                </span>
-                <div class="gf-showing-info">
-                    <h3 class="gf-showing-title">Tangled Wolf</h3>
-                    <p class="gf-showing-meta">Action / Adventure &bull; 2h 14m</p>
-                    <a href="#" class="gf-showing-book-btn" id="book-tangled-wolf">Book Now</a>
-                </div>
-            </div>
-        </article>
-
-        <article class="gf-showing-card" id="show-card-2" role="listitem">
-            <img src="https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=600&q=80" alt="Amber Habit poster" class="gf-showing-poster" loading="lazy">
-            <div class="gf-showing-overlay">
-                <span class="gf-showing-badge">
-                    <i class="bi bi-star-fill"></i> 8.4
-                </span>
-                <div class="gf-showing-info">
-                    <h3 class="gf-showing-title">Amber Habit</h3>
-                    <p class="gf-showing-meta">Drama / Thriller &bull; 1h 58m</p>
-                    <a href="#" class="gf-showing-book-btn" id="book-amber-habit">Book Now</a>
-                </div>
-            </div>
-        </article>
-
-        <article class="gf-showing-card" id="show-card-3" role="listitem">
-            <img src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=600&q=80" alt="Neon Pilot poster" class="gf-showing-poster" loading="lazy">
-            <div class="gf-showing-overlay">
-                <span class="gf-showing-badge">
-                    <i class="bi bi-star-fill"></i> 9.1
-                </span>
-                <div class="gf-showing-info">
-                    <h3 class="gf-showing-title">NeonPilot</h3>
-                    <p class="gf-showing-meta">Sci-Fi / Action &bull; 2h 31m</p>
-                    <a href="#" class="gf-showing-book-btn" id="book-neonpilot">Book Now</a>
-                </div>
-            </div>
-        </article>
+    <!-- Responsive horizontal scroll layout (like Netflix) -->
+    <div class="gf-movies-scroll-wrap">
+        <div id="moviesContainer" class="gf-movies-track" role="list">
+            <!-- Loading Skeletons while fetching -->
+            <div class="gf-movie-card-skeleton"></div>
+            <div class="gf-movie-card-skeleton"></div>
+            <div class="gf-movie-card-skeleton"></div>
+            <div class="gf-movie-card-skeleton"></div>
+            <div class="gf-movie-card-skeleton"></div>
+        </div>
     </div>
 </section>
 
@@ -347,64 +319,6 @@
                 <p class="gf-feature-desc">Gourmet food and drinks delivered right to your seat.</p>
             </div>
         </div>
-    </div>
-</section>
-
-<!-- ===================== COMING SOON ===================== -->
-<section class="gf-section" id="coming-soon" aria-labelledby="coming-soon-heading">
-    <div class="gf-section-header">
-        <div>
-            <h2 class="gf-section-title" id="coming-soon-heading">Coming Soon</h2>
-            <p class="gf-section-subtitle">Mark your calendars</p>
-        </div>
-        <a href="#" class="gf-view-all" id="coming-soon-view-all">View Release Schedule <i class="bi bi-arrow-right"></i></a>
-    </div>
-
-    <div class="gf-cards-track" id="coming-soon-track" role="list">
-        <article class="gf-coming-card" id="coming-black-ground" role="listitem">
-            <div class="gf-coming-poster-wrap">
-                <img src="https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=300&q=80" alt="Black Ground poster" class="gf-coming-poster" loading="lazy">
-                <div class="gf-coming-date-tag">AUG 14</div>
-            </div>
-            <h3 class="gf-coming-title">Black Ground</h3>
-            <p class="gf-coming-genre">Documentary</p>
-        </article>
-
-        <article class="gf-coming-card" id="coming-clockwork" role="listitem">
-            <div class="gf-coming-poster-wrap">
-                <img src="https://images.unsplash.com/photo-1462332420958-a05d1e002413?w=300&q=80" alt="Clockwork poster" class="gf-coming-poster" loading="lazy">
-                <div class="gf-coming-date-tag">AUG 22</div>
-            </div>
-            <h3 class="gf-coming-title">Clockwork</h3>
-            <p class="gf-coming-genre">Sci-Fi Thriller</p>
-        </article>
-
-        <article class="gf-coming-card" id="coming-wild-era" role="listitem">
-            <div class="gf-coming-poster-wrap">
-                <img src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=300&q=80" alt="Wild Era poster" class="gf-coming-poster" loading="lazy">
-                <div class="gf-coming-date-tag">SEP 05</div>
-            </div>
-            <h3 class="gf-coming-title">Wild Era</h3>
-            <p class="gf-coming-genre">Adventure</p>
-        </article>
-
-        <article class="gf-coming-card" id="coming-stardust" role="listitem">
-            <div class="gf-coming-poster-wrap">
-                <img src="https://images.unsplash.com/photo-1446941611757-91d2c3bd3d45?w=300&q=80" alt="Stardust poster" class="gf-coming-poster" loading="lazy">
-                <div class="gf-coming-date-tag">SEP 18</div>
-            </div>
-            <h3 class="gf-coming-title">Stardust</h3>
-            <p class="gf-coming-genre">Romance / Drama</p>
-        </article>
-
-        <article class="gf-coming-card" id="coming-threshold" role="listitem">
-            <div class="gf-coming-poster-wrap">
-                <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=300&q=80" alt="Threshold poster" class="gf-coming-poster" loading="lazy">
-                <div class="gf-coming-date-tag">OCT 03</div>
-            </div>
-            <h3 class="gf-coming-title">Threshold</h3>
-            <p class="gf-coming-genre">Mystery / Horror</p>
-        </article>
     </div>
 </section>
 
@@ -510,7 +424,122 @@
 
 <!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  window.__INITIAL_HERO_MOVIES__ = <%- JSON.stringify(typeof heroMovies !== 'undefined' && Array.isArray(heroMovies) ? heroMovies : []) %>;
+</script>
 <!-- Home JS -->
 <script src="/js/home.js"></script>
+
+<!-- Dynamic Movies Fetch & Render Script -->
+<script>
+function formatRuntime(mins) {
+    if (!mins || mins <= 0) return '';
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return h > 0 ? `${h}h ${m > 0 ? m + 'm' : ''}` : `${m}m`;
+}
+
+function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function renderMovies(movies) {
+    const container = document.getElementById('moviesContainer');
+    if (!container) return;
+
+    if (!movies || movies.length === 0) {
+        container.innerHTML = `
+            <div class="gf-movies-empty">
+                <i class="bi bi-film gf-empty-icon"></i>
+                <p class="gf-empty-text">No movies available</p>
+            </div>
+        `;
+        return;
+    }
+
+    // Limit to first 10 movies for homepage
+    const displayMovies = movies.slice(0, 10);
+
+    container.innerHTML = displayMovies.map(movie => {
+        const poster = movie.poster || '/images/hero-banner.png';
+        const rating = movie.rating ? Number(movie.rating).toFixed(1) : 'NR';
+        const genreText = Array.isArray(movie.genres) && movie.genres.length > 0
+            ? movie.genres.slice(0, 2).join(', ')
+            : 'Cinema';
+        const runtimeText = formatRuntime(movie.runtime);
+        const metaText = runtimeText ? `${genreText} &bull; ${runtimeText}` : genreText;
+
+        return `
+            <article class="gf-dynamic-movie-card" data-id="${movie._id}" role="listitem" tabindex="0" aria-label="${escapeHtml(movie.title)}">
+                <img src="${escapeHtml(poster)}" alt="${escapeHtml(movie.title)}" class="gf-movie-card-bg" loading="lazy">
+                <div class="gf-movie-card-overlay"></div>
+                <div class="gf-movie-card-rating">
+                    <i class="bi bi-star-fill"></i>
+                    <span>${rating}</span>
+                </div>
+                <div class="gf-movie-card-info">
+                    <h3 class="gf-movie-card-title" title="${escapeHtml(movie.title)}">${escapeHtml(movie.title)}</h3>
+                    <p class="gf-movie-card-meta">${metaText}</p>
+                </div>
+            </article>
+        `;
+    }).join('');
+
+    // Interaction: On clicking a movie -> redirect to /movies/:id
+    container.querySelectorAll('.gf-dynamic-movie-card').forEach(card => {
+        card.addEventListener('click', () => {
+            const id = card.dataset.id;
+            if (id) window.location.href = `/movies/${encodeURIComponent(id)}`;
+        });
+        card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                const id = card.dataset.id;
+                if (id) window.location.href = `/movies/${encodeURIComponent(id)}`;
+            }
+        });
+    });
+}
+
+// Fetch movies from API
+fetch('/api/movies')
+    .then(res => res.json())
+    .then(data => renderMovies(data.movies))
+    .catch(err => {
+        console.error('Failed to load movies:', err);
+        const container = document.getElementById('moviesContainer');
+        if (container) {
+            container.innerHTML = `
+                <div class="gf-movies-empty">
+                    <i class="bi bi-film gf-empty-icon"></i>
+                    <p class="gf-empty-text">No movies available</p>
+                </div>
+            `;
+        }
+    });
+</script>
+
+<!-- ===================== TRAILER MODAL ===================== -->
+<div class="modal fade" id="trailerModal" tabindex="-1" aria-labelledby="trailerModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content gf-trailer-modal-content">
+      <div class="modal-header border-0 pb-1">
+        <h5 class="modal-title gf-trailer-modal-title" id="trailerModalTitle">Watch Trailer</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close trailer"></button>
+      </div>
+      <div class="modal-body p-2 p-md-3">
+        <div class="ratio ratio-16x9 gf-trailer-player-wrap">
+          <iframe id="trailerModalIframe" src="" title="Trailer Video Player" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 </body>
 </html>

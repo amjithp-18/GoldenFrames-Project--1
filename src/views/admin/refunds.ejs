@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title || 'Refund Management — GoldenFrames Admin' %></title>
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --gf-navy: #10141f;
+      --gf-gold: #f2b544;
+      --gf-gold-dark: #d99e2b;
+      --gf-bg: #f4f5f7;
+      --gf-card: #ffffff;
+      --gf-border: #e7e8ec;
+      --gf-text: #1b1e27;
+      --gf-muted: #8b8f9a;
+      --gf-green: #2fa860;
+      --gf-green-bg: #e9f7ee;
+      --gf-amber-bg: #fef3c7;
+      --gf-red: #e0574c;
+      --gf-red-bg: #fdeceb;
+      --gf-blue: #3b6fe0;
+      --gf-blue-bg: #e8f0fe;
+    }
+
+    * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+    h1, h2, h3, h4, h5, .brand { font-family: 'Poppins', sans-serif; }
+    html, body { height: 100%; background-color: var(--gf-bg); color: var(--gf-text); margin: 0; }
+
+    .app-shell { display: flex; min-height: 100vh; }
+    .main-content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+    .topbar {
+      background-color: var(--gf-card); border-bottom: 1px solid var(--gf-border);
+      padding: 0.95rem 1.75rem; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .topbar h4 { font-weight: 600; font-size: 1.15rem; margin: 0; color: var(--gf-text); }
+    .avatar-circle {
+      width: 34px; height: 34px; border-radius: 50%; background-color: var(--gf-navy); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 600;
+    }
+
+    .content-scroll { flex: 1; padding: 1.5rem 1.75rem 2rem; }
+    .page-header { margin-bottom: 1.25rem; }
+    .page-title { font-weight: 700; font-size: 1.35rem; margin: 0; color: var(--gf-text); }
+    .page-subtitle { color: var(--gf-muted); font-size: 0.83rem; margin-top: 0.2rem; margin-bottom: 0; }
+
+    .stat-card {
+      background-color: var(--gf-card); border: 1px solid var(--gf-border);
+      border-radius: 12px; padding: 1rem 1.1rem; height: 100%;
+    }
+    .stat-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.65rem; }
+    .stat-icon {
+      width: 34px; height: 34px; border-radius: 9px; background-color: var(--gf-bg);
+      display: flex; align-items: center; justify-content: center; color: var(--gf-text); font-size: 0.85rem;
+    }
+    .stat-icon.gold { background-color: #fdf3e2; color: var(--gf-gold-dark); }
+    .stat-icon.blue { background-color: var(--gf-blue-bg); color: var(--gf-blue); }
+    .stat-icon.green { background-color: var(--gf-green-bg); color: var(--gf-green); }
+    .stat-icon.amber { background-color: var(--gf-amber-bg); color: #b45309; }
+    .stat-icon.red { background-color: var(--gf-red-bg); color: var(--gf-red); }
+    .stat-label { color: var(--gf-muted); font-size: 0.74rem; font-weight: 500; margin-bottom: 0.15rem; }
+    .stat-value { font-weight: 700; font-size: 1.25rem; color: var(--gf-text); line-height: 1.25; }
+
+    .val-gold { color: var(--gf-gold-dark); }
+    .val-green { color: var(--gf-green); }
+    .val-blue { color: var(--gf-blue); }
+    .val-amber { color: #b45309; }
+    .val-red { color: var(--gf-red); }
+
+    .panel {
+      background-color: var(--gf-card); border: 1px solid var(--gf-border);
+      border-radius: 12px; padding: 1.25rem 1.35rem;
+    }
+    .filter-label { font-size: 0.73rem; font-weight: 600; color: var(--gf-muted); margin-bottom: 0.25rem; }
+    .form-control, .form-select {
+      background-color: #ffffff; border: 1px solid var(--gf-border); color: var(--gf-text);
+      border-radius: 8px; font-size: 0.81rem;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--gf-gold); box-shadow: 0 0 0 3px rgba(242, 181, 68, 0.15);
+    }
+
+    .btn-gf-navy {
+      background-color: var(--gf-navy); color: #ffffff; border: none; border-radius: 8px;
+      font-size: 0.8rem; font-weight: 600; padding: 0.45rem 0.95rem;
+      display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none;
+    }
+    .btn-gf-navy:hover { background-color: #1c2438; color: #ffffff; }
+    .btn-gf-gold {
+      background-color: var(--gf-gold); color: var(--gf-navy); border: none; border-radius: 8px;
+      font-size: 0.76rem; font-weight: 700; padding: 0.36rem 0.75rem;
+      display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    .btn-gf-gold:hover { background-color: var(--gf-gold-dark); color: var(--gf-navy); }
+    .btn-header-action {
+      background-color: #ffffff; border: 1px solid var(--gf-border); color: var(--gf-text);
+      font-size: 0.76rem; font-weight: 600; padding: 0.36rem 0.7rem; border-radius: 7px;
+      display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; text-decoration: none;
+    }
+    .btn-header-action:hover { background-color: var(--gf-bg); color: var(--gf-text); }
+
+    .gf-table { width: 100%; margin-bottom: 0; border-collapse: separate; border-spacing: 0; }
+    .gf-table thead th {
+      background-color: #ffffff; color: var(--gf-muted); font-size: 0.69rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.04em; padding: 0.72rem 0.7rem;
+      border-bottom: 1px solid var(--gf-border); white-space: nowrap;
+    }
+    .gf-table tbody td {
+      padding: 0.78rem 0.7rem; font-size: 0.79rem; vertical-align: middle;
+      border-bottom: 1px solid #f0f1f4; background-color: #ffffff; color: var(--gf-text);
+    }
+    .gf-table tbody tr:hover td { background-color: #fafbfc; }
+    .gf-table tbody tr:last-child td { border-bottom: none; }
+
+    .status-badge {
+      display: inline-flex; align-items: center; padding: 0.22rem 0.6rem;
+      border-radius: 999px; font-size: 0.7rem; font-weight: 600; text-transform: capitalize; white-space: nowrap;
+    }
+    .status-badge.green { background-color: var(--gf-green-bg); color: var(--gf-green); }
+    .status-badge.amber { background-color: var(--gf-amber-bg); color: #92400e; }
+    .status-badge.blue { background-color: var(--gf-blue-bg); color: var(--gf-blue); }
+    .status-badge.red { background-color: var(--gf-red-bg); color: var(--gf-red); }
+    .status-badge.neutral { background-color: #f0f1f4; color: var(--gf-muted); }
+
+    .text-muted-gf { color: var(--gf-muted); }
+
+    .modal-gf .modal-content { border-radius: 16px; border: none; overflow: hidden; }
+    .modal-gf .modal-header { background-color: var(--gf-navy); color: #ffffff; padding: 1rem 1.35rem; border-bottom: none; }
+    .modal-gf .modal-header .btn-close { filter: invert(1) brightness(2); }
+    .modal-gf .modal-footer { background-color: #fafbfc; border-top: 1px solid var(--gf-border); }
+
+    .detail-box {
+      background-color: var(--gf-bg); border: 1px solid var(--gf-border);
+      border-radius: 10px; padding: 0.85rem 1rem; height: 100%;
+    }
+    .detail-box-title {
+      font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--gf-muted); margin-bottom: 0.5rem;
+    }
+    .detail-row { display: flex; justify-content: space-between; gap: 0.75rem; font-size: 0.8rem; padding: 0.2rem 0; }
+    .detail-row .lbl { color: var(--gf-muted); }
+    .detail-row .val { font-weight: 600; text-align: right; color: var(--gf-text); }
+    .timeline-item {
+      position: relative; padding-left: 1.25rem; padding-bottom: 0.75rem; border-left: 2px solid var(--gf-border);
+    }
+    .timeline-item:last-child { border-left-color: transparent; padding-bottom: 0; }
+    .timeline-dot {
+      position: absolute; left: -6px; top: 3px; width: 10px; height: 10px;
+      border-radius: 50%; background: var(--gf-gold-dark);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <%- include("partials/sidebar", { currentPage: 'refunds' }) %>
+
+    <main class="main-content">
+      <header class="topbar">
+        <h4>Refund Management</h4>
+        <div class="avatar-circle" title="Admin">A</div>
+      </header>
+
+      <div class="content-scroll">
+        <div class="page-header">
+          <h1 class="page-title">Customer Refunds</h1>
+          <p class="page-subtitle">Review, approve, reject, and process booking cancellation refunds.</p>
+        </div>
+
+        <div id="refundAlertBox" class="alert d-none mb-4"></div>
+        <% if (typeof error !== 'undefined' && error) { %>
+          <div class="alert alert-danger mb-4"><%= error %></div>
+        <% } %>
+
+        <% const fmt = (paise) => '₹' + (Number(paise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); %>
+        <% const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric' }) : '—'; %>
+
+        <!-- 6 Summary Cards -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card">
+              <div class="stat-top"><div class="stat-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div></div>
+              <div class="stat-label">Total Refund Requests</div>
+              <div class="stat-value"><%= Number(summary.totalRequests || 0).toLocaleString('en-IN') %></div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card">
+              <div class="stat-top"><div class="stat-icon amber"><i class="fa-solid fa-hourglass-half"></i></div></div>
+              <div class="stat-label">Pending Refunds</div>
+              <div class="stat-value val-amber"><%= Number(summary.pendingCount || 0).toLocaleString('en-IN') %></div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card">
+              <div class="stat-top"><div class="stat-icon blue"><i class="fa-solid fa-thumbs-up"></i></div></div>
+              <div class="stat-label">Approved Refunds</div>
+              <div class="stat-value val-blue"><%= Number(summary.approvedCount || 0).toLocaleString('en-IN') %></div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card">
+              <div class="stat-top"><div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div></div>
+              <div class="stat-label">Completed Refunds</div>
+              <div class="stat-value val-green"><%= Number(summary.completedCount || 0).toLocaleString('en-IN') %></div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card">
+              <div class="stat-top"><div class="stat-icon red"><i class="fa-solid fa-ban"></i></div></div>
+              <div class="stat-label">Rejected Refunds</div>
+              <div class="stat-value val-red"><%= Number(summary.rejectedCount || 0).toLocaleString('en-IN') %></div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card">
+              <div class="stat-top"><div class="stat-icon gold"><i class="fa-solid fa-indian-rupee-sign"></i></div></div>
+              <div class="stat-label">Total Refunded Amount</div>
+              <div class="stat-value val-gold"><%= fmt(summary.totalRefundedPaise) %></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Show Cancellation Requests (Admin-Approved Auto-Refunds) -->
+        <% if (typeof showCancellationRequests !== 'undefined' && Array.isArray(showCancellationRequests) && showCancellationRequests.length > 0) { %>
+        <div class="table-card mb-4">
+          <div class="d-flex align-items-center justify-content-between px-3 py-3 border-bottom">
+            <h5 class="mb-0 fw-bold" style="font-size: 1rem;">
+              <i class="fa-solid fa-calendar-xmark text-warning me-2"></i>Show Cancellation Requests
+            </h5>
+            <span class="text-muted small">Approve once to cancel the show and automatically refund all eligible bookings</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead>
+                <tr>
+                  <th>Movie</th>
+                  <th>Theater &amp; Screen</th>
+                  <th>Showtime</th>
+                  <th>Manager</th>
+                  <th>Reason</th>
+                  <th>Affected / Refunds</th>
+                  <th>Status</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% showCancellationRequests.forEach(reqShow => {
+                  const cr = reqShow.cancellationRequest || {};
+                  const crStatus = cr.status || 'pending';
+                  const rStats = reqShow.refundStats || {};
+                %>
+                <tr>
+                  <td class="fw-semibold"><%= reqShow.movie?.title || 'Movie' %></td>
+                  <td>
+                    <div class="fw-semibold"><%= reqShow.theater?.name || 'Theater' %></div>
+                    <div class="text-muted" style="font-size: 0.72rem;"><%= reqShow.screen?.name || 'Screen' %></div>
+                  </td>
+                  <td style="font-size: 0.78rem;">
+                    <div><%= reqShow.showDate ? new Date(reqShow.showDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—' %></div>
+                    <div class="text-muted"><%= reqShow.startTime || '' %></div>
+                  </td>
+                  <td>
+                    <div class="fw-semibold"><%= reqShow.manager?.name || 'Manager' %></div>
+                    <div class="text-muted" style="font-size: 0.72rem;"><%= reqShow.manager?.email || '' %></div>
+                  </td>
+                  <td style="max-width: 220px;">
+                    <span class="small"><%= cr.reason || reqShow.cancellationReason || '—' %></span>
+                    <% if (crStatus === 'rejected' && cr.rejectionReason) { %>
+                      <div class="text-danger mt-1" style="font-size: 0.72rem;">Rejected: <%= cr.rejectionReason %></div>
+                    <% } %>
+                  </td>
+                  <td style="font-size: 0.75rem;">
+                    <div><strong><%= reqShow.affectedBookingsCount || 0 %></strong> booking(s)</div>
+                    <% if (crStatus === 'approved') { %>
+                      <div class="text-muted">
+                        <span class="text-success"><%= rStats.completed || 0 %> done</span> ·
+                        <span class="text-primary"><%= rStats.processing || 0 %> proc</span> ·
+                        <span class="text-danger"><%= rStats.failed || 0 %> failed</span>
+                      </div>
+                    <% } %>
+                  </td>
+                  <td>
+                    <% if (crStatus === 'pending') { %>
+                      <span class="badge-status st-amber">Pending Approval</span>
+                    <% } else if (crStatus === 'rejected') { %>
+                      <span class="badge-status st-red">Rejected</span>
+                    <% } else { %>
+                      <span class="badge-status <%= cr.batchStatus === 'completed' ? 'st-green' : cr.batchStatus === 'failed' ? 'st-red' : 'st-blue' %>">
+                        <%= (cr.batchStatus || 'approved').replace('_', ' ') %>
+                      </span>
+                    <% } %>
+                  </td>
+                  <td class="text-end">
+                    <div class="d-inline-flex gap-1">
+                      <% if (crStatus === 'pending') { %>
+                        <button type="button" class="btn-gf-gold btn-approve-show-cancel" data-show-id="<%= reqShow._id %>" data-movie="<%= reqShow.movie?.title || 'Show' %>" data-affected="<%= reqShow.affectedBookingsCount || 0 %>">Approve</button>
+                        <button type="button" class="btn-gf-outline text-danger btn-reject-show-cancel" data-show-id="<%= reqShow._id %>" data-movie="<%= reqShow.movie?.title || 'Show' %>">Reject</button>
+                      <% } else if (crStatus === 'approved' && (rStats.failed || 0) > 0) { %>
+                        <button type="button" class="btn-gf-gold btn-retry-show-refunds" data-show-id="<%= reqShow._id %>" data-failed="<%= rStats.failed || 0 %>">Retry Failed</button>
+                      <% } else { %>
+                        <span class="text-muted small">—</span>
+                      <% } %>
+                    </div>
+                  </td>
+                </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <% } %>
+
+        <!-- Filters -->
+        <form method="GET" action="/admin/refunds" class="panel mb-4">
+          <div class="row g-2 align-items-end">
+            <div class="col-md-4 col-xl-3">
+              <label class="form-label filter-label">Search</label>
+              <input type="text" name="search" class="form-control form-control-sm" placeholder="Refund ID, booking ref, customer, email..." value="<%= filters.search || '' %>">
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+              <label class="form-label filter-label">Refund Status</label>
+              <select name="status" class="form-select form-select-sm">
+                <option value="">All Statuses</option>
+                <% ['pending', 'approved', 'processing', 'completed', 'rejected', 'failed'].forEach(st => { %>
+                  <option value="<%= st %>" <%= filters.status === st ? 'selected' : '' %>><%= st.charAt(0).toUpperCase() + st.slice(1) %></option>
+                <% }); %>
+              </select>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+              <label class="form-label filter-label">Payment Method</label>
+              <select name="paymentMethod" class="form-select form-select-sm">
+                <option value="">All Methods</option>
+                <% ['wallet', 'card', 'upi', 'netbanking', 'cash', 'simulated'].forEach(pm => { %>
+                  <option value="<%= pm %>" <%= filters.paymentMethod === pm ? 'selected' : '' %>><%= pm.toUpperCase() %></option>
+                <% }); %>
+              </select>
+            </div>
+            <div class="col-md-4 col-xl-2">
+              <label class="form-label filter-label">Theater</label>
+              <select name="theaterId" class="form-select form-select-sm">
+                <option value="">All Theaters</option>
+                <% (options.theaters || []).forEach(t => { %>
+                  <option value="<%= t._id %>" <%= filters.theaterId === String(t._id) ? 'selected' : '' %>><%= t.name %></option>
+                <% }); %>
+              </select>
+            </div>
+            <div class="col-6 col-md-4 col-xl-1">
+              <label class="form-label filter-label">Sort By</label>
+              <select name="sortBy" class="form-select form-select-sm">
+                <option value="requestedAt" <%= filters.sortBy === 'requestedAt' ? 'selected' : '' %>>Request Date</option>
+                <option value="refundAmount" <%= filters.sortBy === 'refundAmount' ? 'selected' : '' %>>Refund Amount</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+              <label class="form-label filter-label">Order</label>
+              <select name="sortOrder" class="form-select form-select-sm">
+                <option value="desc" <%= filters.sortOrder !== 'asc' ? 'selected' : '' %>>Newest / High-Low</option>
+                <option value="asc" <%= filters.sortOrder === 'asc' ? 'selected' : '' %>>Oldest / Low-High</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-3 col-xl-2">
+              <label class="form-label filter-label">From Date</label>
+              <input type="date" name="dateFrom" class="form-control form-control-sm" value="<%= filters.dateFrom || '' %>">
+            </div>
+            <div class="col-6 col-md-3 col-xl-2">
+              <label class="form-label filter-label">To Date</label>
+              <input type="date" name="dateTo" class="form-control form-control-sm" value="<%= filters.dateTo || '' %>">
+            </div>
+            <div class="col-12 col-md-6 col-xl-8 d-flex gap-2 justify-content-md-end">
+              <button type="submit" class="btn-gf-navy"><i class="fa-solid fa-filter"></i> Apply</button>
+              <a href="/admin/refunds" class="btn-header-action">Reset</a>
+            </div>
+          </div>
+        </form>
+
+        <!-- Refund Management Table -->
+        <div class="panel">
+          <div class="table-responsive">
+            <table class="table gf-table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Refund ID</th>
+                  <th>Booking Reference</th>
+                  <th>Customer</th>
+                  <th>Customer Email</th>
+                  <th>Movie</th>
+                  <th>Theater</th>
+                  <th>Show Date</th>
+                  <th>Booking Date</th>
+                  <th>Refund Request Date</th>
+                  <th class="text-end">Original Amount</th>
+                  <th class="text-end">Refund Amount</th>
+                  <th>Payment Method</th>
+                  <th>Refund Method</th>
+                  <th>Refund Status</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (!refunds || refunds.length === 0) { %>
+                  <tr>
+                    <td colspan="15" class="text-center py-5 text-muted-gf">
+                      No refund requests found matching the selected filters.
+                    </td>
+                  </tr>
+                <% } else { %>
+                  <%
+                    const stBadge = (s) => s === 'completed' ? 'green'
+                      : s === 'approved' ? 'blue'
+                      : (s === 'pending' || s === 'processing') ? 'amber'
+                      : (s === 'rejected' || s === 'failed') ? 'red'
+                      : 'neutral';
+                  %>
+                  <% refunds.forEach(r => { %>
+                    <tr>
+                      <td class="font-monospace fw-bold" style="color: var(--gf-navy);"><%= r.refundReference %></td>
+                      <td class="font-monospace small fw-semibold"><%= r.bookingReference %></td>
+                      <td class="fw-medium"><%= r.customer ? r.customer.name : '—' %></td>
+                      <td class="small text-muted-gf"><%= r.customer ? r.customer.email : '—' %></td>
+                      <td><%= r.show && r.show.movie ? r.show.movie.title : '—' %></td>
+                      <td class="small"><%= r.theater ? r.theater.name : '—' %></td>
+                      <td class="small"><%= r.show ? fmtDate(r.show.showDate) : '—' %></td>
+                      <td class="small text-muted-gf"><%= r.booking ? fmtDate(r.booking.createdAt) : '—' %></td>
+                      <td class="small"><%= fmtDate(r.requestedAt) %></td>
+                      <td class="text-end"><%= fmt(r.originalAmountPaise) %></td>
+                      <td class="text-end fw-bold val-green"><%= fmt(r.refundAmountPaise) %></td>
+                      <td class="small text-uppercase"><%= r.originalPaymentMethod %></td>
+                      <td class="small text-capitalize"><%= r.refundMethod %></td>
+                      <td><span class="status-badge <%= stBadge(r.status) %>"><%= r.status %></span></td>
+                      <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                          <button type="button" class="btn-header-action btn-view-refund" data-id="<%= r._id %>" title="View Details">
+                            <i class="fa-regular fa-eye"></i> View
+                          </button>
+                          <% if (r.status === 'pending') { %>
+                            <button type="button" class="btn-gf-gold btn-approve-refund" data-id="<%= r._id %>" data-ref="<%= r.refundReference %>">Approve</button>
+                            <button type="button" class="btn-header-action text-danger btn-reject-refund" data-id="<%= r._id %>" data-ref="<%= r.refundReference %>">Reject</button>
+                          <% } else if (r.status === 'approved' || r.status === 'failed') { %>
+                            <button type="button" class="btn-gf-gold btn-process-refund" data-id="<%= r._id %>" data-ref="<%= r.refundReference %>"><%= r.status === 'failed' ? 'Retry' : 'Process' %></button>
+                            <button type="button" class="btn-header-action text-danger btn-reject-refund" data-id="<%= r._id %>" data-ref="<%= r.refundReference %>">Reject</button>
+                          <% } %>
+                        </div>
+                      </td>
+                    </tr>
+                  <% }); %>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+
+          <% if (pagination && pagination.totalPages > 1) { %>
+            <%
+              const pageQs = (p) => {
+                const params = new URLSearchParams({ page: String(p) });
+                if (filters.search) params.set('search', filters.search);
+                if (filters.status) params.set('status', filters.status);
+                if (filters.paymentMethod) params.set('paymentMethod', filters.paymentMethod);
+                if (filters.theaterId) params.set('theaterId', filters.theaterId);
+                if (filters.dateFrom) params.set('dateFrom', filters.dateFrom);
+                if (filters.dateTo) params.set('dateTo', filters.dateTo);
+                if (filters.sortBy) params.set('sortBy', filters.sortBy);
+                if (filters.sortOrder) params.set('sortOrder', filters.sortOrder);
+                return '/admin/refunds?' + params.toString();
+              };
+            %>
+            <div class="d-flex justify-content-between align-items-center pt-3 mt-3" style="border-top: 1px solid var(--gf-border);">
+              <span class="small text-muted-gf">Page <strong><%= pagination.currentPage %></strong> of <strong><%= pagination.totalPages %></strong></span>
+              <div class="d-flex gap-2">
+                <% if (pagination.hasPrevPage) { %>
+                  <a href="<%= pageQs(pagination.currentPage - 1) %>" class="btn-header-action">Previous</a>
+                <% } %>
+                <% if (pagination.hasNextPage) { %>
+                  <a href="<%= pageQs(pagination.currentPage + 1) %>" class="btn-header-action">Next</a>
+                <% } %>
+              </div>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Refund Details Modal -->
+  <div class="modal fade modal-gf" id="refundDetailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold mb-0">
+            <i class="fa-solid fa-file-invoice-dollar me-2" style="color: var(--gf-gold);"></i>
+            Refund Details <span id="dtlRefundRef" class="font-monospace ms-1" style="color: var(--gf-gold);"></span>
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4" id="dtlRefundBody"></div>
+        <div class="modal-footer">
+          <a href="#" id="btnViewOriginalBooking" class="btn-gf-navy">
+            <i class="fa-solid fa-ticket"></i> View Booking
+          </a>
+          <button type="button" class="btn-header-action" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reject Refund Modal -->
+  <div class="modal fade modal-gf" id="rejectRefundModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold mb-0">Reject Refund <span id="rejRefundRef" class="font-monospace" style="color: var(--gf-gold);"></span></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <label class="form-label fw-semibold small" for="rejReasonInput">Rejection Reason *</label>
+          <textarea id="rejReasonInput" class="form-control" rows="3" placeholder="Enter reason for rejecting this refund request..."></textarea>
+          <div id="rejError" class="text-danger small mt-2 d-none"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-header-action" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-danger btn-sm px-3" id="btnConfirmReject">Confirm Reject</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function () {
+      const fmtPaise = (p) => "₹" + (Number(p || 0) / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const fmtRupees = (r) => "₹" + Number(r || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const fmtDt = (d) => d ? new Date(d).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) : "—";
+
+      const alertBox = document.getElementById("refundAlertBox");
+      const dtlModal = new bootstrap.Modal(document.getElementById("refundDetailsModal"));
+      const rejModal = new bootstrap.Modal(document.getElementById("rejectRefundModal"));
+      let activeRejectId = null;
+      let activeShowRejectId = null;
+
+      function showAlert(msg, isErr) {
+        alertBox.className = "alert mb-4 " + (isErr ? "alert-danger" : "alert-success");
+        alertBox.textContent = msg;
+        alertBox.classList.remove("d-none");
+      }
+
+      document.addEventListener("click", async (e) => {
+        const appShowBtn = e.target.closest(".btn-approve-show-cancel");
+        if (appShowBtn) {
+          const confirmed = await window.gfConfirm({
+            title: "Approve Show Cancellation",
+            message: `Approve cancellation for "${appShowBtn.dataset.movie}" (${appShowBtn.dataset.affected} affected booking(s)) and automatically process refunds?`,
+            confirmText: "Approve & Auto-Refund",
+            confirmClass: "btn-success",
+          });
+          if (!confirmed) return;
+          appShowBtn.disabled = true;
+          appShowBtn.textContent = "Processing...";
+          const res = await fetch(`/admin/refunds/show-requests/${encodeURIComponent(appShowBtn.dataset.showId)}/approve`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+          });
+          const data = await res.json();
+          if (res.ok && data.success) window.location.reload();
+          else {
+            showAlert(data.message || "Show cancellation approval failed", true);
+            appShowBtn.disabled = false;
+            appShowBtn.textContent = "Approve";
+          }
+          return;
+        }
+
+        const rejShowBtn = e.target.closest(".btn-reject-show-cancel");
+        if (rejShowBtn) {
+          activeRejectId = null;
+          activeShowRejectId = rejShowBtn.dataset.showId;
+          document.getElementById("rejRefundRef").textContent = rejShowBtn.dataset.movie || "";
+          document.getElementById("rejReasonInput").value = "";
+          document.getElementById("rejError").classList.add("d-none");
+          rejModal.show();
+          return;
+        }
+
+        const retryShowBtn = e.target.closest(".btn-retry-show-refunds");
+        if (retryShowBtn) {
+          const confirmed = await window.gfConfirm({
+            title: "Retry Failed Refunds",
+            message: `Retry ${retryShowBtn.dataset.failed} failed refund(s) for this cancelled show?`,
+            confirmText: "Retry Failed",
+            confirmClass: "btn-warning text-dark",
+          });
+          if (!confirmed) return;
+          retryShowBtn.disabled = true;
+          retryShowBtn.textContent = "Retrying...";
+          const res = await fetch(`/admin/refunds/show-requests/${encodeURIComponent(retryShowBtn.dataset.showId)}/retry-failed`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+          });
+          const data = await res.json();
+          if (res.ok && data.success) window.location.reload();
+          else {
+            showAlert(data.message || "Retry failed", true);
+            retryShowBtn.disabled = false;
+            retryShowBtn.textContent = "Retry Failed";
+          }
+          return;
+        }
+
+        const viewBtn = e.target.closest(".btn-view-refund");
+        if (viewBtn) {
+          const res = await fetch(`/admin/refunds/${encodeURIComponent(viewBtn.dataset.id)}`);
+          const data = await res.json();
+          if (!res.ok || !data.success) return showAlert(data.message || "Failed to load refund", true);
+
+          const r = data.refund;
+          const b = r.booking || {};
+          const c = r.customer || {};
+          const sh = r.show || {};
+          const mv = sh.movie || {};
+          const th = r.theater || {};
+          const pd = b.paymentDetails || {};
+          const seats = (b.seats || []).map((s) => s.seatId).join(", ");
+
+          document.getElementById("dtlRefundRef").textContent = r.refundReference;
+          document.getElementById("btnViewOriginalBooking").href = `/admin/bookings?search=${encodeURIComponent(r.bookingReference)}`;
+
+          document.getElementById("dtlRefundBody").innerHTML = `
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <div class="detail-box">
+                  <div class="detail-box-title">A. Customer Information</div>
+                  <div class="detail-row"><span class="lbl">Name</span><span class="val">${c.name || "—"}</span></div>
+                  <div class="detail-row"><span class="lbl">Email</span><span class="val">${c.email || "—"}</span></div>
+                  <div class="detail-row"><span class="lbl">Phone</span><span class="val">${c.phone || "—"}</span></div>
+                  <div class="detail-row"><span class="lbl">Customer ID</span><span class="val font-monospace small">${c._id || "—"}</span></div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="detail-box">
+                  <div class="detail-box-title">B. Booking Information</div>
+                  <div class="detail-row"><span class="lbl">Booking Ref</span><span class="val font-monospace">${r.bookingReference}</span></div>
+                  <div class="detail-row"><span class="lbl">Movie</span><span class="val">${mv.title || "—"}</span></div>
+                  <div class="detail-row"><span class="lbl">Theater / Screen</span><span class="val">${th.name || "—"} (${b.screen ? b.screen.name : "—"})</span></div>
+                  <div class="detail-row"><span class="lbl">Show Date &amp; Time</span><span class="val">${sh.showDate ? new Date(sh.showDate).toLocaleDateString("en-IN") : "—"} ${sh.startTime || ""}</span></div>
+                  <div class="detail-row"><span class="lbl">Seats (${b.seatCount || 0})</span><span class="val">${seats || "—"}</span></div>
+                  <div class="detail-row"><span class="lbl">Booked At</span><span class="val">${fmtDt(b.createdAt)}</span></div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="detail-box">
+                  <div class="detail-box-title">C. Payment Information</div>
+                  <div class="detail-row"><span class="lbl">Ticket Subtotal</span><span class="val">${fmtRupees(b.subtotal)}</span></div>
+                  <div class="detail-row"><span class="lbl">Discount</span><span class="val val-green">-${fmtRupees(b.discount || 0)}</span></div>
+                  <div class="detail-row"><span class="lbl">Convenience Fee</span><span class="val">${fmtRupees(b.convenienceFee || 0)}</span></div>
+                  <div class="detail-row"><span class="lbl">Actual Paid</span><span class="val">${fmtPaise(r.originalAmountPaise)}</span></div>
+                  <div class="detail-row"><span class="lbl">Method</span><span class="val text-uppercase">${r.originalPaymentMethod}</span></div>
+                  <div class="detail-row"><span class="lbl">Razorpay Payment ID</span><span class="val font-monospace small">${r.razorpayPaymentId || "—"}</span></div>
+                  <div class="detail-row"><span class="lbl">Wallet Contribution</span><span class="val">${fmtPaise(r.walletContributionPaise)}</span></div>
+                  <div class="detail-row"><span class="lbl">Paid At</span><span class="val">${fmtDt(pd.paidAt)}</span></div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="detail-box">
+                  <div class="detail-box-title">D. Refund Information</div>
+                  <div class="detail-row"><span class="lbl">Refund Ref</span><span class="val font-monospace">${r.refundReference}</span></div>
+                  <div class="detail-row"><span class="lbl">Status</span><span class="val text-capitalize">${r.status}</span></div>
+                  <div class="detail-row"><span class="lbl">Refund Amount (${r.refundPercentage}%)</span><span class="val val-green">${fmtPaise(r.refundAmountPaise)}</span></div>
+                  <div class="detail-row"><span class="lbl">Refund Method</span><span class="val text-capitalize">${r.refundMethod}</span></div>
+                  <div class="detail-row"><span class="lbl">Cancellation Reason</span><span class="val">${r.cancellationReason || "—"}</span></div>
+                  <div class="detail-row"><span class="lbl">Refund Txn ID</span><span class="val font-monospace small">${r.refundTransactionId || "—"}</span></div>
+                  <div class="detail-row"><span class="lbl">Completed At</span><span class="val">${fmtDt(r.completedAt)}</span></div>
+                  ${r.rejectionReason ? `<div class="detail-row"><span class="lbl">Rejection Reason</span><span class="val val-red">${r.rejectionReason}</span></div>` : ""}
+                </div>
+              </div>
+            </div>
+            <div class="detail-box">
+              <div class="detail-box-title">E. Refund Timeline</div>
+              ${(r.timeline && r.timeline.length > 0)
+                ? r.timeline.map((ev) => `
+                  <div class="timeline-item">
+                    <span class="timeline-dot"></span>
+                    <div class="small fw-semibold">${ev.event}</div>
+                    <div class="small text-muted-gf">${fmtDt(ev.timestamp)}${ev.note ? " — " + ev.note : ""}</div>
+                  </div>
+                `).join("")
+                : '<div class="small text-muted-gf">No timeline events recorded.</div>'
+              }
+            </div>
+          `;
+          dtlModal.show();
+          return;
+        }
+
+        const appBtn = e.target.closest(".btn-approve-refund");
+        if (appBtn) {
+          const confirmed = await window.gfConfirm({
+            title: "Approve Refund",
+            message: `Approve refund ${appBtn.dataset.ref}?`,
+            confirmText: "Approve",
+            confirmClass: "btn-success",
+          });
+          if (!confirmed) return;
+          appBtn.disabled = true;
+          const res = await fetch(`/admin/refunds/${encodeURIComponent(appBtn.dataset.id)}/approve`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+          });
+          const data = await res.json();
+          if (res.ok && data.success) window.location.reload();
+          else {
+            showAlert(data.message || "Approval failed", true);
+            appBtn.disabled = false;
+          }
+          return;
+        }
+
+        const rejBtn = e.target.closest(".btn-reject-refund");
+        if (rejBtn) {
+          activeShowRejectId = null;
+          activeRejectId = rejBtn.dataset.id;
+          document.getElementById("rejRefundRef").textContent = rejBtn.dataset.ref || "";
+          document.getElementById("rejReasonInput").value = "";
+          document.getElementById("rejError").classList.add("d-none");
+          rejModal.show();
+          return;
+        }
+
+        const procBtn = e.target.closest(".btn-process-refund");
+        if (procBtn) {
+          const confirmed = await window.gfConfirm({
+            title: "Process Refund",
+            message: `Process refund ${procBtn.dataset.ref}?`,
+            confirmText: "Process Refund",
+            confirmClass: "btn-warning text-dark",
+          });
+          if (!confirmed) return;
+          procBtn.disabled = true;
+          procBtn.textContent = "Processing...";
+          const res = await fetch(`/admin/refunds/${encodeURIComponent(procBtn.dataset.id)}/process`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+          });
+          const data = await res.json();
+          if (res.ok && data.success) window.location.reload();
+          else {
+            showAlert(data.message || "Refund processing failed", true);
+            procBtn.disabled = false;
+            procBtn.textContent = "Process";
+          }
+        }
+      });
+
+      document.getElementById("btnConfirmReject").addEventListener("click", async () => {
+        const reason = (document.getElementById("rejReasonInput").value || "").trim();
+        const errEl = document.getElementById("rejError");
+        if (!reason) {
+          errEl.textContent = "Please enter a rejection reason.";
+          errEl.classList.remove("d-none");
+          return;
+        }
+        const url = activeShowRejectId
+          ? `/admin/refunds/show-requests/${encodeURIComponent(activeShowRejectId)}/reject`
+          : `/admin/refunds/${encodeURIComponent(activeRejectId)}/reject`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rejectionReason: reason }),
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          rejModal.hide();
+          window.location.reload();
+        } else {
+          errEl.textContent = data.message || "Rejection failed";
+          errEl.classList.remove("d-none");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

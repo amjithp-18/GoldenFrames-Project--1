@@ -554,13 +554,18 @@
 
       <div class="content-scroll">
 
+        <div id="dashErrorBanner" class="alert alert-danger d-none align-items-center justify-content-between mb-3" role="alert">
+          <span id="dashErrorText">Unable to load dashboard metrics.</span>
+          <button type="button" class="btn btn-sm btn-outline-danger" id="btnRetryDashboard">Retry</button>
+        </div>
+
         <!-- STAT CARDS -->
         <div class="row g-3 mb-3">
           <div class="col-6 col-xl-3">
             <div class="stat-card">
               <div class="stat-top">
                 <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
-                <span class="stat-badge up"><i class="fa-solid fa-arrow-up"></i></span>
+                <span class="stat-badge neutral" id="badgeUsers">Loading...</span>
               </div>
               <div class="stat-label">Total Users</div>
               <div class="stat-value" id="statUsers">—</div>
@@ -570,7 +575,7 @@
             <div class="stat-card">
               <div class="stat-top">
                 <div class="stat-icon"><i class="fa-solid fa-film"></i></div>
-                <span class="stat-badge up"><i class="fa-solid fa-arrow-up"></i></span>
+                <span class="stat-badge neutral" id="badgeMovies">Catalog</span>
               </div>
               <div class="stat-label">Total Movies</div>
               <div class="stat-value" id="statMovies">—</div>
@@ -580,7 +585,7 @@
             <div class="stat-card">
               <div class="stat-top">
                 <div class="stat-icon"><i class="fa-solid fa-user-gear"></i></div>
-                <span class="stat-badge neutral">Stable</span>
+                <span class="stat-badge neutral" id="badgeManagers">Registered</span>
               </div>
               <div class="stat-label">Theater Managers</div>
               <div class="stat-value" id="statManagers">—</div>
@@ -590,7 +595,7 @@
             <div class="stat-card">
               <div class="stat-top">
                 <div class="stat-icon"><i class="fa-solid fa-sack-dollar"></i></div>
-                <span class="stat-badge up"><i class="fa-solid fa-arrow-up"></i></span>
+                <span class="stat-badge up" id="badgeRevenue">Net Collections</span>
               </div>
               <div class="stat-label">Total Revenue</div>
               <div class="stat-value" id="statRevenue">—</div>
@@ -602,11 +607,27 @@
         <div class="row g-3 mb-3">
           <div class="col-lg-8">
             <div class="panel">
-              <div class="panel-header">
-                <h5 class="panel-title">Revenue &amp; Bookings Overview</h5>
-                <div class="chart-legend">
-                  <span><span class="dot" style="background-color:#f2b544;"></span>Revenue</span>
-                  <span><span class="dot" style="background-color:#c7cffb;"></span>Bookings</span>
+              <div class="panel-header flex-wrap gap-2">
+                <div>
+                  <h5 class="panel-title">Revenue &amp; Bookings Overview</h5>
+                  <small class="text-muted" id="revPeriodLabel">Last 30 Days</small>
+                </div>
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                  <select id="revRangeSelect" class="form-select form-select-sm" style="width:auto; font-size:0.75rem;">
+                    <option value="7d">Last 7 Days</option>
+                    <option value="30d" selected>Last 30 Days</option>
+                    <option value="12m">Last 12 Months</option>
+                    <option value="custom">Custom Range</option>
+                  </select>
+                  <div id="revCustomDates" class="d-none align-items-center gap-1">
+                    <input type="date" id="revStart" class="form-control form-control-sm" style="width:auto; font-size:0.73rem;">
+                    <input type="date" id="revEnd" class="form-control form-control-sm" style="width:auto; font-size:0.73rem;">
+                    <button type="button" id="btnRevApply" class="btn btn-sm btn-dark" style="font-size:0.72rem;">Apply</button>
+                  </div>
+                  <div class="chart-legend">
+                    <span><span class="dot" style="background-color:#f2b544;"></span>Revenue</span>
+                    <span><span class="dot" style="background-color:#c7cffb;"></span>Bookings</span>
+                  </div>
                 </div>
               </div>
               <canvas id="revenueChart" height="130"></canvas>
@@ -615,18 +636,18 @@
           <div class="col-lg-4">
             <div class="panel">
               <div class="panel-header">
-                <h5 class="panel-title">User Growth</h5>
+                <h5 class="panel-title">User Growth &amp; Activity</h5>
               </div>
               <canvas id="growthChart" height="170"></canvas>
               <div class="donut-center-label">
-                <div class="val">—</div>
+                <div class="val" id="growthTotalUsers">—</div>
                 <div class="lbl">Total Users</div>
               </div>
-              <div class="donut-legend">
-                <span><span class="dot" style="background-color:#10141f;"></span>Direct</span>
-                <span><span class="dot" style="background-color:#f2b544;"></span>Referral</span>
-                <span><span class="dot" style="background-color:#c7cffb;"></span>One-time</span>
-                <span><span class="dot" style="background-color:#4b5163;"></span>Returning</span>
+              <div class="donut-legend" id="growthLegend">
+                <span><span class="dot" style="background-color:#10141f;"></span>Direct: <strong id="ugDirect">—</strong></span>
+                <span><span class="dot" style="background-color:#e2e8f0;"></span>Referral: <strong id="ugReferral">Unavailable</strong></span>
+                <span><span class="dot" style="background-color:#c7cffb;"></span>One-time: <strong id="ugOneTime">—</strong></span>
+                <span><span class="dot" style="background-color:#f2b544;"></span>Returning: <strong id="ugReturning">—</strong></span>
               </div>
             </div>
           </div>
@@ -639,51 +660,9 @@
               <div class="panel-header">
                 <h5 class="panel-title">Recent Activity</h5>
               </div>
-
-              <div class="activity-item">
-                <div class="activity-icon green"><i class="fa-solid fa-user-plus"></i></div>
-                <div class="flex-grow-1">
-                  <div class="d-flex">
-                    <div class="activity-title">New User Registration Spike</div>
-                    <div class="activity-time">Recently</div>
-                  </div>
-                  <div class="activity-desc">A surge of new users registered from organic search.</div>
-                </div>
+              <div id="recentActivityList">
+                <div class="text-muted small py-4 text-center">Loading recent activity...</div>
               </div>
-
-              <div class="activity-item">
-                <div class="activity-icon blue"><i class="fa-solid fa-ticket"></i></div>
-                <div class="flex-grow-1">
-                  <div class="d-flex">
-                    <div class="activity-title">Large Booking Approved</div>
-                    <div class="activity-time">Recently</div>
-                  </div>
-                  <div class="activity-desc">Corporate booking at AMC Lincoln Square approved automatically.</div>
-                </div>
-              </div>
-
-              <div class="activity-item">
-                <div class="activity-icon amber"><i class="fa-solid fa-user-tie"></i></div>
-                <div class="flex-grow-1">
-                  <div class="d-flex">
-                    <div class="activity-title">New Theater Manager</div>
-                    <div class="activity-time">Earlier today</div>
-                  </div>
-                  <div class="activity-desc">Sarah Jenkins onboarded for Regal Battery Park.</div>
-                </div>
-              </div>
-
-              <div class="activity-item">
-                <div class="activity-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
-                <div class="flex-grow-1">
-                  <div class="d-flex">
-                    <div class="activity-title">System Alert: High Load</div>
-                    <div class="activity-time">Earlier today</div>
-                  </div>
-                  <div class="activity-desc">API response time degraded momentarily during peak ticket release.</div>
-                </div>
-              </div>
-
             </div>
           </div>
 
@@ -691,45 +670,11 @@
             <div class="panel">
               <div class="panel-header">
                 <h5 class="panel-title">Active Promotions</h5>
-                <a href="#" class="view-all-link">View All</a>
+                <a href="/admin/coupons" class="view-all-link">View All</a>
               </div>
-
-              <div class="promo-item">
-                <div>
-                  <span class="promo-code">WELCOME</span>
-                  <div class="promo-desc">Discount off first booking</div>
-                  <div class="promo-expiry">Expires soon</div>
-                </div>
-                <div class="promo-right">
-                  <div class="promo-redemptions-label">Redemptions</div>
-                  <div class="promo-redemptions-value">—</div>
-                </div>
+              <div id="activePromotionsList">
+                <div class="text-muted small py-4 text-center">Loading active promotions...</div>
               </div>
-
-              <div class="promo-item">
-                <div>
-                  <span class="promo-code">FESTIVE</span>
-                  <div class="promo-desc">Discount off VIP seats</div>
-                  <div class="promo-expiry">Expires soon</div>
-                </div>
-                <div class="promo-right">
-                  <div class="promo-redemptions-label">Redemptions</div>
-                  <div class="promo-redemptions-value">—</div>
-                </div>
-              </div>
-
-              <div class="promo-item dim">
-                <div>
-                  <span class="promo-code">WEEKEND</span>
-                  <div class="promo-desc">Discount off weekend matinees</div>
-                  <div class="promo-expiry ending">Ending today</div>
-                </div>
-                <div class="promo-right">
-                  <div class="promo-redemptions-label">Redemptions</div>
-                  <div class="promo-redemptions-value">—</div>
-                </div>
-              </div>
-
             </div>
           </div>
         </div>
@@ -749,105 +694,261 @@
     </div>
   </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script>
-    // ---- Dynamic date ----
-    document.getElementById('topbarDate').textContent = new Date().toLocaleDateString('en-US', {
-      year: 'numeric', month: 'short', day: 'numeric'
-    });
+    (function () {
+      const fmtInr = (paise) => '₹' + (Number(paise || 0) / 100).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+      document.getElementById('topbarDate').textContent = new Date().toLocaleDateString('en-IN', {
+        year: 'numeric', month: 'short', day: 'numeric'
+      });
 
-    // ---- Stat card values ----
-    // Wire these up to your API response, e.g.:
-    // document.getElementById('statUsers').textContent = data.totalUsers.toLocaleString();
-    // document.getElementById('statMovies').textContent = data.totalMovies.toLocaleString();
-    // document.getElementById('statManagers').textContent = data.theaterManagers.toLocaleString();
-    // document.getElementById('statRevenue').textContent = '$' + data.totalRevenue;
+      // Revenue & Bookings dual-axis chart
+      const revCanvas = document.getElementById('revenueChart');
+      let revenueChart = null;
+      if (revCanvas && typeof Chart === 'function') {
+        const ctx1 = revCanvas.getContext('2d');
+        revCanvas.parentElement.style.position = 'relative';
+        revCanvas.parentElement.style.height = '260px';
 
-    // ---- Revenue & Bookings bar chart ----
-    const ctx1 = document.getElementById('revenueChart').getContext('2d');
-    new Chart(ctx1, {
-      type: 'bar',
-      data: {
-        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-        datasets: [
-          {
-            // Replace with your real revenue-per-month values
-            label: 'Revenue',
-            data: [0, 0, 0, 0, 0, 0],
-            backgroundColor: '#f2b544',
-            borderRadius: 4,
-            barThickness: 14
+        revenueChart = new Chart(ctx1, {
+          type: 'bar',
+          data: {
+            labels: [],
+            datasets: [
+              {
+                label: 'Revenue (₹)',
+                data: [],
+                backgroundColor: '#f2b544',
+                borderRadius: 4,
+                barThickness: 14,
+                yAxisID: 'y',
+              },
+              {
+                label: 'Bookings',
+                data: [],
+                backgroundColor: '#c7cffb',
+                borderRadius: 4,
+                barThickness: 14,
+                yAxisID: 'y1',
+              }
+            ]
           },
-          {
-            // Replace with your real bookings-per-month values
-            label: 'Bookings',
-            data: [0, 0, 0, 0, 0, 0],
-            backgroundColor: '#c7cffb',
-            borderRadius: 4,
-            barThickness: 14
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, position: 'left', ticks: { font: { size: 10 }, color: '#8b8f9a' }, grid: { color: '#eef0f3' } },
+              y1: { beginAtZero: true, position: 'right', ticks: { font: { size: 10 }, color: '#8b8f9a', precision: 0 }, grid: { display: false } },
+              x: { ticks: { font: { size: 10 }, color: '#8b8f9a' }, grid: { display: false } }
+            }
           }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: {
-          y: {
-            beginAtZero: true,
-            ticks: { font: { size: 10 }, color: '#8b8f9a' },
-            grid: { color: '#eef0f3' }
+        });
+      }
+
+      // User Growth & Activity donut chart
+      const growthCanvas = document.getElementById('growthChart');
+      let growthChart = null;
+      if (growthCanvas && typeof Chart === 'function') {
+        const ctx2 = growthCanvas.getContext('2d');
+        growthCanvas.parentElement.querySelector('canvas').style.maxHeight = '190px';
+        growthChart = new Chart(ctx2, {
+          type: 'doughnut',
+          data: {
+            labels: ['Direct Registrations', 'One-Time Customers', 'Returning Customers'],
+            datasets: [{
+              data: [0, 0, 0],
+              backgroundColor: ['#10141f', '#c7cffb', '#f2b544'],
+              borderWidth: 3,
+              borderColor: '#ffffff'
+            }]
           },
-          x: {
-            ticks: { font: { size: 10 }, color: '#8b8f9a' },
-            grid: { display: false }
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '72%',
+            plugins: { legend: { display: false }, tooltip: { enabled: true } }
           }
+        });
+      }
+
+      function updateRevenueChart(series, periodLabel) {
+        const list = series || [];
+        const lblEl = document.getElementById('revPeriodLabel');
+        if (lblEl && periodLabel) lblEl.textContent = periodLabel;
+        if (!revenueChart) return;
+        revenueChart.data.labels = list.length ? list.map(s => s.label) : ['No Data'];
+        revenueChart.data.datasets[0].data = list.length ? list.map(s => s.revenueRupees) : [0];
+        revenueChart.data.datasets[1].data = list.length ? list.map(s => s.bookingsCount) : [0];
+        revenueChart.update();
+      }
+
+      let isLoadingDashboard = false;
+      const errBanner = document.getElementById('dashErrorBanner');
+      const errText = document.getElementById('dashErrorText');
+
+      async function loadFullDashboard() {
+        if (isLoadingDashboard) return;
+        isLoadingDashboard = true;
+        if (errBanner) errBanner.classList.add('d-none');
+
+        try {
+          const res = await fetch('/admin/dashboard/data?range=30d', {
+            credentials: 'same-origin',
+            headers: { Accept: 'application/json' }
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            throw new Error(data.message || 'Failed to load dashboard data');
+          }
+
+          const c = data.cards || {};
+          document.getElementById('statUsers').textContent = Number(c.totalUsers || 0).toLocaleString('en-IN');
+          document.getElementById('statMovies').textContent = Number(c.totalMovies || 0).toLocaleString('en-IN');
+          document.getElementById('statManagers').textContent = Number(c.totalManagers || 0).toLocaleString('en-IN');
+          document.getElementById('statRevenue').textContent = fmtInr(c.totalRevenuePaise);
+
+          const bUsers = document.getElementById('badgeUsers');
+          if (c.userGrowthPct !== null && c.userGrowthPct !== undefined) {
+            bUsers.textContent = (c.userGrowthPct >= 0 ? '+' : '') + c.userGrowthPct + '% (30d)';
+            bUsers.className = 'stat-badge ' + (c.userGrowthPct >= 0 ? 'up' : 'neutral');
+          } else {
+            bUsers.textContent = `+${c.usersCurr30 || 0} (30d)`;
+          }
+          document.getElementById('badgeMovies').textContent = `${c.activeMovies || 0} active`;
+          document.getElementById('badgeManagers').textContent =
+            c.pendingManagers > 0
+              ? `${c.approvedManagers || 0} approved · ${c.pendingManagers} pending`
+              : `${c.approvedManagers || 0} approved`;
+
+          updateRevenueChart(data.revenueOverview?.series || [], data.revenueOverview?.periodLabel || 'Last 30 Days');
+
+          const ug = data.userGrowth || {};
+          document.getElementById('growthTotalUsers').textContent = Number(ug.totalUsers || 0).toLocaleString('en-IN');
+          document.getElementById('ugDirect').textContent = Number(ug.directRegistrations || 0).toLocaleString('en-IN');
+          document.getElementById('ugReferral').textContent =
+            ug.referralRegistrations === null || ug.referralRegistrations === undefined
+              ? 'Unavailable'
+              : Number(ug.referralRegistrations).toLocaleString('en-IN');
+          document.getElementById('ugOneTime').textContent = Number(ug.oneTimeCustomers || 0).toLocaleString('en-IN');
+          document.getElementById('ugReturning').textContent = Number(ug.returningCustomers || 0).toLocaleString('en-IN');
+
+          const totalSeg = (ug.directRegistrations || 0) + (ug.oneTimeCustomers || 0) + (ug.returningCustomers || 0);
+          if (growthChart) {
+            growthChart.data.datasets[0].data = totalSeg > 0
+              ? [ug.directRegistrations || 0, ug.oneTimeCustomers || 0, ug.returningCustomers || 0]
+              : [1, 0, 0];
+            growthChart.update();
+          }
+
+          const actEl = document.getElementById('recentActivityList');
+          const acts = data.recentActivity || [];
+          actEl.innerHTML = acts.length === 0
+            ? '<div class="text-muted small py-4 text-center">No recent activity recorded.</div>'
+            : acts.map(a => `
+              <div class="activity-item">
+                <div class="activity-icon ${a.color || 'blue'}"><i class="fa-solid ${a.icon || 'fa-circle-info'}"></i></div>
+                <div class="flex-grow-1">
+                  <div class="d-flex">
+                    <div class="activity-title">${a.title}</div>
+                    <div class="activity-time">${new Date(a.timestamp).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}</div>
+                  </div>
+                  <div class="activity-desc">${a.description}</div>
+                </div>
+              </div>
+            `).join('');
+
+          const promoEl = document.getElementById('activePromotionsList');
+          const promos = data.activePromotions || [];
+          promoEl.innerHTML = promos.length === 0
+            ? '<div class="text-muted small py-4 text-center">No active promotions right now.</div>'
+            : promos.map(p => `
+              <div class="promo-item">
+                <div>
+                  <span class="promo-code">${p.code}</span>
+                  <div class="promo-desc">${p.name} — ${p.description}</div>
+                  <div class="promo-expiry">Valid till ${new Date(p.expiryDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</div>
+                </div>
+                <div class="promo-right">
+                  <div class="promo-redemptions-label">${p.type === 'coupon' ? 'Redemptions' : 'Status'}</div>
+                  <div class="promo-redemptions-value">${p.redemptionCount !== null ? p.redemptionCount : p.status}</div>
+                </div>
+              </div>
+            `).join('');
+        } catch (err) {
+          console.error('Admin dashboard fetch failed:', err);
+          if (errText) errText.textContent = err.message || 'Unable to load dashboard data.';
+          if (errBanner) {
+            errBanner.classList.remove('d-none');
+            errBanner.classList.add('d-flex');
+          }
+          document.getElementById('recentActivityList').innerHTML =
+            '<div class="text-danger small py-4 text-center">Failed to load recent activity.</div>';
+          document.getElementById('activePromotionsList').innerHTML =
+            '<div class="text-danger small py-4 text-center">Failed to load active promotions.</div>';
+        } finally {
+          isLoadingDashboard = false;
         }
       }
-    });
-    // give canvas explicit height via container
-    document.getElementById('revenueChart').parentElement.style.position = 'relative';
-    document.getElementById('revenueChart').parentElement.style.height = '260px';
 
-    // ---- User Growth donut chart ----
-    const ctx2 = document.getElementById('growthChart').getContext('2d');
-    new Chart(ctx2, {
-      type: 'doughnut',
-      data: {
-        labels: ['Direct', 'Referral', 'One-time', 'Returning'],
-        datasets: [{
-          // Replace with your real segment values
-          data: [1, 1, 1, 1],
-          backgroundColor: ['#10141f', '#f2b544', '#c7cffb', '#4b5163'],
-          borderWidth: 3,
-          borderColor: '#ffffff'
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: '72%',
-        plugins: { legend: { display: false }, tooltip: { enabled: true } }
+      const btnRetry = document.getElementById('btnRetryDashboard');
+      if (btnRetry) btnRetry.addEventListener('click', loadFullDashboard);
+
+      const revSelect = document.getElementById('revRangeSelect');
+      const revCustom = document.getElementById('revCustomDates');
+      const btnRevApply = document.getElementById('btnRevApply');
+
+      async function fetchRevenueRange(range, startDate, endDate) {
+        const params = new URLSearchParams({ range });
+        if (startDate) params.set('startDate', startDate);
+        if (endDate) params.set('endDate', endDate);
+        const res = await fetch('/admin/dashboard/revenue?' + params.toString(), {
+          credentials: 'same-origin',
+          headers: { Accept: 'application/json' }
+        });
+        const data = await res.json();
+        if (res.ok && data.success) updateRevenueChart(data.series || [], data.periodLabel);
       }
-    });
-    document.getElementById('growthChart').parentElement.querySelector('canvas').style.maxHeight = '190px';
 
-    // ---- Logout ----
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-      if (confirm('Are you sure you want to log out?')) {
-        // Replace with real logout / session-clear logic
-        window.location.href = 'admin-login.html';
+      if (revSelect) {
+        revSelect.addEventListener('change', () => {
+          const val = revSelect.value;
+          revCustom.classList.toggle('d-none', val !== 'custom');
+          revCustom.classList.toggle('d-flex', val === 'custom');
+          if (val !== 'custom') fetchRevenueRange(val);
+        });
       }
-    });
+      if (btnRevApply) {
+        btnRevApply.addEventListener('click', () => {
+          const s = document.getElementById('revStart').value;
+          const e = document.getElementById('revEnd').value;
+          if (!s || !e || e < s) {
+            const existing = document.getElementById('gfAdminRangeAlert');
+            if (existing) existing.remove();
+            const el = document.createElement('div');
+            el.id = 'gfAdminRangeAlert';
+            el.className = 'alert alert-danger d-flex align-items-center gap-2 shadow-lg border-0';
+            el.setAttribute('role', 'alert');
+            el.style.cssText = 'position:fixed;top:20px;right:20px;z-index:1060;max-width:380px;border-radius:12px;';
+            el.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i><span>Please select a valid custom date range.</span>';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 4000);
+            return;
+          }
+          fetchRevenueRange('custom', s, e);
+        });
+      }
 
-    // ---- Mobile sidebar toggle ----
-    const sidebar = document.getElementById('sidebar');
-    const mobileToggle = document.getElementById('mobileToggle');
-    if (window.innerWidth < 992) mobileToggle.classList.remove('d-none');
-    window.addEventListener('resize', () => {
-      mobileToggle.classList.toggle('d-none', window.innerWidth >= 992);
-    });
-    mobileToggle.addEventListener('click', () => sidebar.classList.toggle('open'));
+      const sidebar = document.getElementById('sidebar');
+      const mobileToggle = document.getElementById('mobileToggle');
+      if (mobileToggle && window.innerWidth < 992) mobileToggle.classList.remove('d-none');
+      window.addEventListener('resize', () => {
+        if (mobileToggle) mobileToggle.classList.toggle('d-none', window.innerWidth >= 992);
+      });
+      if (mobileToggle && sidebar) mobileToggle.addEventListener('click', () => sidebar.classList.toggle('open'));
+
+      loadFullDashboard();
+    })();
   </script>
 
 </body>

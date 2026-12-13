@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title || 'Sales Reports — GoldenFrames Admin' %></title>
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --gf-navy: #10141f;
+      --gf-gold: #f2b544;
+      --gf-gold-dark: #d99e2b;
+      --gf-bg: #f4f5f7;
+      --gf-card: #ffffff;
+      --gf-border: #e7e8ec;
+      --gf-text: #1b1e27;
+      --gf-muted: #8b8f9a;
+      --gf-green: #2fa860;
+      --gf-green-bg: #e9f7ee;
+      --gf-amber-bg: #fef3c7;
+      --gf-red: #e0574c;
+      --gf-red-bg: #fdeceb;
+      --gf-blue: #3b6fe0;
+      --gf-blue-bg: #e8f0fe;
+    }
+
+    * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+    h1, h2, h3, h4, h5, .brand { font-family: 'Poppins', sans-serif; }
+    html, body { height: 100%; background-color: var(--gf-bg); color: var(--gf-text); margin: 0; }
+
+    .app-shell { display: flex; min-height: 100vh; }
+    .main-content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+    .topbar {
+      background-color: var(--gf-card); border-bottom: 1px solid var(--gf-border);
+      padding: 0.95rem 1.75rem; display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 0.75rem; position: sticky; top: 0; z-index: 50;
+    }
+    .topbar h4 { font-weight: 600; font-size: 1.15rem; margin: 0; color: var(--gf-text); }
+    .topbar-right { display: flex; align-items: center; flex-wrap: wrap; gap: 0.65rem; }
+    .avatar-circle {
+      width: 34px; height: 34px; border-radius: 50%; background-color: var(--gf-navy); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 600;
+    }
+
+    .content-scroll { flex: 1; padding: 1.5rem 1.75rem 2rem; }
+    .page-header {
+      display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap;
+      gap: 0.75rem; margin-bottom: 1.25rem;
+    }
+    .page-title { font-weight: 700; font-size: 1.35rem; margin: 0; color: var(--gf-text); }
+    .page-subtitle { color: var(--gf-muted); font-size: 0.83rem; margin-top: 0.2rem; margin-bottom: 0; }
+
+    .stat-card {
+      background-color: var(--gf-card); border: 1px solid var(--gf-border);
+      border-radius: 12px; padding: 1rem 1.1rem; height: 100%;
+    }
+    .stat-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.65rem; }
+    .stat-icon {
+      width: 34px; height: 34px; border-radius: 9px; background-color: var(--gf-bg);
+      display: flex; align-items: center; justify-content: center; color: var(--gf-text); font-size: 0.85rem;
+    }
+    .stat-icon.gold { background-color: #fdf3e2; color: var(--gf-gold-dark); }
+    .stat-icon.blue { background-color: var(--gf-blue-bg); color: var(--gf-blue); }
+    .stat-icon.green { background-color: var(--gf-green-bg); color: var(--gf-green); }
+    .stat-icon.red { background-color: var(--gf-red-bg); color: var(--gf-red); }
+    .stat-label { color: var(--gf-muted); font-size: 0.74rem; font-weight: 500; margin-bottom: 0.15rem; }
+    .stat-value { font-weight: 700; font-size: 1.25rem; color: var(--gf-text); line-height: 1.25; }
+    .stat-sub { font-size: 0.7rem; color: var(--gf-muted); margin-top: 0.2rem; }
+
+    .val-gold { color: var(--gf-gold-dark); }
+    .val-green { color: var(--gf-green); }
+    .val-blue { color: var(--gf-blue); }
+    .val-red { color: var(--gf-red); }
+
+    .panel {
+      background-color: var(--gf-card); border: 1px solid var(--gf-border);
+      border-radius: 12px; padding: 1.25rem 1.35rem;
+    }
+    .panel-title { font-weight: 600; font-size: 0.98rem; color: var(--gf-text); margin: 0; }
+    .filter-label { font-size: 0.73rem; font-weight: 600; color: var(--gf-muted); margin-bottom: 0.25rem; }
+    .form-control, .form-select {
+      background-color: #ffffff; border: 1px solid var(--gf-border); color: var(--gf-text);
+      border-radius: 8px; font-size: 0.81rem;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--gf-gold); box-shadow: 0 0 0 3px rgba(242, 181, 68, 0.15);
+    }
+
+    .period-tabs { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; background: var(--gf-bg); padding: 0.3rem; border-radius: 10px; }
+    .period-pill {
+      border: none; background: transparent; color: var(--gf-muted); font-size: 0.78rem; font-weight: 600;
+      padding: 0.42rem 0.85rem; border-radius: 7px; cursor: pointer; text-decoration: none;
+    }
+    .period-pill:hover { color: var(--gf-text); }
+    .period-pill.active { background-color: var(--gf-navy); color: #ffffff; }
+
+    .btn-gf-navy {
+      background-color: var(--gf-navy); color: #ffffff; border: none; border-radius: 8px;
+      font-size: 0.8rem; font-weight: 600; padding: 0.46rem 0.95rem;
+      display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none;
+    }
+    .btn-gf-navy:hover { background-color: #1c2438; color: #ffffff; }
+    .btn-gf-gold {
+      background-color: var(--gf-gold); color: var(--gf-navy); border: none; border-radius: 8px;
+      font-size: 0.78rem; font-weight: 700; padding: 0.44rem 0.9rem;
+      display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none;
+    }
+    .btn-gf-gold:hover { background-color: var(--gf-gold-dark); color: var(--gf-navy); }
+    .btn-header-action {
+      background-color: #ffffff; border: 1px solid var(--gf-border); color: var(--gf-text);
+      font-size: 0.78rem; font-weight: 600; padding: 0.42rem 0.85rem; border-radius: 8px;
+      display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; text-decoration: none;
+    }
+    .btn-header-action:hover { background-color: var(--gf-bg); color: var(--gf-text); }
+
+    .gf-table { width: 100%; margin-bottom: 0; border-collapse: separate; border-spacing: 0; }
+    .gf-table thead th {
+      background-color: #ffffff; color: var(--gf-muted); font-size: 0.69rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.04em; padding: 0.72rem 0.7rem;
+      border-bottom: 1px solid var(--gf-border); white-space: nowrap;
+    }
+    .gf-table tbody td {
+      padding: 0.78rem 0.7rem; font-size: 0.79rem; vertical-align: middle;
+      border-bottom: 1px solid #f0f1f4; background-color: #ffffff; color: var(--gf-text);
+    }
+    .gf-table tbody tr:hover td { background-color: #fafbfc; }
+    .gf-table tbody tr:last-child td { border-bottom: none; }
+
+    .status-badge {
+      display: inline-flex; align-items: center; padding: 0.2rem 0.55rem;
+      border-radius: 999px; font-size: 0.69rem; font-weight: 600; text-transform: capitalize;
+    }
+    .status-badge.green { background-color: var(--gf-green-bg); color: var(--gf-green); }
+    .status-badge.amber { background-color: var(--gf-amber-bg); color: #92400e; }
+    .status-badge.neutral { background-color: #f0f1f4; color: var(--gf-muted); }
+
+    .text-muted-gf { color: var(--gf-muted); }
+    .disc-metric-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.45rem 0; border-bottom: 1px solid #f0f1f4; font-size: 0.82rem;
+    }
+    .disc-metric-row:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <%- include("../partials/sidebar", { currentPage: 'reports' }) %>
+
+    <main class="main-content">
+      <%
+        const fmt = (paise) => '₹' + (Number(paise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const buildQs = (overrides = {}) => {
+          const params = new URLSearchParams({
+            period: overrides.period !== undefined ? overrides.period : (filters.period || 'monthly'),
+            startDate: overrides.startDate !== undefined ? overrides.startDate : (filters.startDate || ''),
+            endDate: overrides.endDate !== undefined ? overrides.endDate : (filters.endDate || ''),
+            search: overrides.search !== undefined ? overrides.search : (filters.search || ''),
+            movieId: overrides.movieId !== undefined ? overrides.movieId : (filters.movieId || ''),
+            theaterId: overrides.theaterId !== undefined ? overrides.theaterId : (filters.theaterId || ''),
+            paymentMethod: overrides.paymentMethod !== undefined ? overrides.paymentMethod : (filters.paymentMethod || ''),
+            sortBy: overrides.sortBy !== undefined ? overrides.sortBy : (filters.sortBy || 'date'),
+            sortOrder: overrides.sortOrder !== undefined ? overrides.sortOrder : (filters.sortOrder || 'desc'),
+            page: String(overrides.page !== undefined ? overrides.page : (reportData.pagination.currentPage || 1)),
+          });
+          return params.toString();
+        };
+        const exportQs = buildQs({ page: 1 });
+      %>
+
+      <header class="topbar">
+        <h4>Sales Reports</h4>
+        <div class="topbar-right">
+          <a href="/admin/reports/sales/export/pdf?<%= exportQs %>" class="btn-gf-navy" id="btnExportPdf">
+            <i class="fa-solid fa-file-pdf"></i> Download PDF
+          </a>
+          <a href="/admin/reports/sales/export/excel?<%= exportQs %>" class="btn-gf-gold" id="btnExportExcel">
+            <i class="fa-solid fa-file-excel"></i> Download Excel
+          </a>
+          <div class="avatar-circle" title="Admin">A</div>
+        </div>
+      </header>
+
+      <div class="content-scroll">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Sales Performance &amp; Analytics</h1>
+            <p class="page-subtitle">
+              Reporting Period (IST): <strong><%= reportData.dateRange.periodLabel %></strong>
+            </p>
+          </div>
+        </div>
+
+        <div id="salesFilterError" class="alert alert-danger <%= error ? '' : 'd-none' %> mb-4"><%= error || '' %></div>
+
+        <!-- Date Range & Filters -->
+        <form method="GET" action="/admin/reports/sales" class="panel mb-4" id="salesFilterForm">
+          <input type="hidden" name="period" id="periodInput" value="<%= filters.period || 'monthly' %>">
+
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="period-tabs">
+              <button type="button" class="period-pill <%= filters.period === 'daily' ? 'active' : '' %>" data-period="daily">Today / Daily</button>
+              <button type="button" class="period-pill <%= filters.period === 'weekly' ? 'active' : '' %>" data-period="weekly">This Week</button>
+              <button type="button" class="period-pill <%= filters.period === 'monthly' ? 'active' : '' %>" data-period="monthly">This Month</button>
+              <button type="button" class="period-pill <%= filters.period === 'yearly' ? 'active' : '' %>" data-period="yearly">This Year</button>
+              <button type="button" class="period-pill <%= filters.period === 'custom' ? 'active' : '' %>" data-period="custom">Custom Range</button>
+            </div>
+          </div>
+
+          <div class="row g-2 align-items-end">
+            <div class="col-6 col-md-3 col-xl-2">
+              <label class="form-label filter-label">Start Date</label>
+              <input type="date" name="startDate" id="startDateInput" class="form-control form-control-sm" value="<%= filters.startDate || '' %>">
+            </div>
+            <div class="col-6 col-md-3 col-xl-2">
+              <label class="form-label filter-label">End Date</label>
+              <input type="date" name="endDate" id="endDateInput" class="form-control form-control-sm" value="<%= filters.endDate || '' %>">
+            </div>
+            <div class="col-md-6 col-xl-2">
+              <label class="form-label filter-label">Search</label>
+              <input type="text" name="search" class="form-control form-control-sm" placeholder="Booking ref, customer..." value="<%= filters.search || '' %>">
+            </div>
+            <div class="col-md-4 col-xl-2">
+              <label class="form-label filter-label">Movie</label>
+              <select name="movieId" class="form-select form-select-sm">
+                <option value="">All Movies</option>
+                <% (options.movies || []).forEach(m => { %>
+                  <option value="<%= m._id %>" <%= filters.movieId === String(m._id) ? 'selected' : '' %>><%= m.title %></option>
+                <% }); %>
+              </select>
+            </div>
+            <div class="col-md-4 col-xl-2">
+              <label class="form-label filter-label">Theater</label>
+              <select name="theaterId" class="form-select form-select-sm">
+                <option value="">All Theaters</option>
+                <% (options.theaters || []).forEach(t => { %>
+                  <option value="<%= t._id %>" <%= filters.theaterId === String(t._id) ? 'selected' : '' %>><%= t.name %></option>
+                <% }); %>
+              </select>
+            </div>
+            <div class="col-md-4 col-xl-2">
+              <label class="form-label filter-label">Payment Method</label>
+              <select name="paymentMethod" class="form-select form-select-sm">
+                <option value="">All Methods</option>
+                <% ['card', 'upi', 'netbanking', 'wallet', 'cash', 'simulated'].forEach(pm => { %>
+                  <option value="<%= pm %>" <%= filters.paymentMethod === pm ? 'selected' : '' %>><%= pm.toUpperCase() %></option>
+                <% }); %>
+              </select>
+            </div>
+            <div class="col-6 col-md-3 col-xl-2">
+              <label class="form-label filter-label">Sort By</label>
+              <select name="sortBy" class="form-select form-select-sm">
+                <option value="date" <%= filters.sortBy === 'date' ? 'selected' : '' %>>Date</option>
+                <option value="gross" <%= filters.sortBy === 'gross' ? 'selected' : '' %>>Gross Amount</option>
+                <option value="discount" <%= filters.sortBy === 'discount' ? 'selected' : '' %>>Discount</option>
+                <option value="netSales" <%= filters.sortBy === 'netSales' ? 'selected' : '' %>>Net Sales</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-3 col-xl-2">
+              <label class="form-label filter-label">Order</label>
+              <select name="sortOrder" class="form-select form-select-sm">
+                <option value="desc" <%= filters.sortOrder !== 'asc' ? 'selected' : '' %>>Newest / High-Low</option>
+                <option value="asc" <%= filters.sortOrder === 'asc' ? 'selected' : '' %>>Oldest / Low-High</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-6 col-xl-8 d-flex gap-2 justify-content-md-end">
+              <button type="submit" class="btn-gf-navy">
+                <i class="fa-solid fa-filter"></i> Apply Filter
+              </button>
+              <a href="/admin/reports/sales" class="btn-header-action">Reset</a>
+            </div>
+          </div>
+        </form>
+
+        <!-- 6 Summary Cards -->
+        <% const s = reportData.summary; %>
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card">
+              <div class="stat-top"><div class="stat-icon"><i class="fa-solid fa-receipt"></i></div></div>
+              <div class="stat-label">Total Sales</div>
+              <div class="stat-value"><%= Number(s.totalSalesCount || 0).toLocaleString('en-IN') %></div>
+              <div class="stat-sub">Confirmed paid bookings</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card">
+              <div class="stat-top"><div class="stat-icon blue"><i class="fa-solid fa-ticket"></i></div></div>
+              <div class="stat-label">Gross Order Amount</div>
+              <div class="stat-value"><%= fmt(s.grossOrderPaise) %></div>
+              <div class="stat-sub">Ticket subtotal</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card">
+              <div class="stat-top"><div class="stat-icon red"><i class="fa-solid fa-tags"></i></div></div>
+              <div class="stat-label">Total Discounts</div>
+              <div class="stat-value val-red"><%= fmt(s.totalDiscountsPaise) %></div>
+              <div class="stat-sub"><%= s.discountPercentOfGross %>% of gross</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card">
+              <div class="stat-top"><div class="stat-icon green"><i class="fa-solid fa-indian-rupee-sign"></i></div></div>
+              <div class="stat-label">Net Sales Amount</div>
+              <div class="stat-value val-green"><%= fmt(s.netSalesPaise) %></div>
+              <div class="stat-sub">Gross minus discounts</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card">
+              <div class="stat-top"><div class="stat-icon gold"><i class="fa-solid fa-wallet"></i></div></div>
+              <div class="stat-label">Customer Collections</div>
+              <div class="stat-value val-gold"><%= fmt(s.totalCustomerCollectionsPaise) %></div>
+              <div class="stat-sub">Refunds (sep.): <%= fmt(s.totalRefundsPaise) %></div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card">
+              <div class="stat-top"><div class="stat-icon"><i class="fa-solid fa-chart-line"></i></div></div>
+              <div class="stat-label">Average Order Value</div>
+              <div class="stat-value"><%= fmt(s.averageOrderValuePaise) %></div>
+              <div class="stat-sub">Net sales / orders</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sales Trend & Discount Analysis Charts -->
+        <div class="row g-4 mb-4">
+          <div class="col-lg-8">
+            <div class="panel h-100">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <h5 class="panel-title">Sales Trend</h5>
+                <div class="period-tabs">
+                  <button type="button" class="period-pill active" id="btnTrendNetSales">Net Sales (₹)</button>
+                  <button type="button" class="period-pill" id="btnTrendOrders">Order Count</button>
+                </div>
+              </div>
+              <div style="height: 260px;">
+                <canvas id="salesTrendChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="panel h-100 d-flex flex-column justify-content-between">
+              <div>
+                <h5 class="panel-title mb-3">Discount Analysis</h5>
+                <div style="height: 150px;" class="mb-3">
+                  <canvas id="discountDistChart"></canvas>
+                </div>
+              </div>
+              <div>
+                <div class="disc-metric-row">
+                  <span class="text-muted-gf">Coupon Discounts</span>
+                  <strong class="val-gold"><%= fmt(s.couponDiscountsPaise) %></strong>
+                </div>
+                <div class="disc-metric-row">
+                  <span class="text-muted-gf">Promotional Discounts</span>
+                  <strong><%= fmt(s.promotionalDiscountsPaise) %></strong>
+                </div>
+                <div class="disc-metric-row">
+                  <span class="text-muted-gf">Total Discounts</span>
+                  <strong class="val-red"><%= fmt(s.totalDiscountsPaise) %></strong>
+                </div>
+                <div class="disc-metric-row">
+                  <span class="text-muted-gf">% of Gross Order</span>
+                  <strong><%= s.discountPercentOfGross %>%</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detailed Sales Report Table -->
+        <div class="panel">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="panel-title">Detailed Sales Report</h5>
+            <span class="small text-muted-gf"><%= reportData.pagination.total %> matching booking(s)</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table gf-table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Booking Reference</th>
+                  <th>Customer</th>
+                  <th>Movie</th>
+                  <th>Theater</th>
+                  <th class="text-end">Seat Count</th>
+                  <th class="text-end">Gross Order</th>
+                  <th>Coupon Code</th>
+                  <th class="text-end">Discount</th>
+                  <th class="text-end">Net Sales</th>
+                  <th class="text-end">Conv. Fee</th>
+                  <th class="text-end">Customer Paid</th>
+                  <th>Payment Method</th>
+                  <th>Booking Status</th>
+                  <th>Payment Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (!reportData.records || reportData.records.length === 0) { %>
+                  <tr>
+                    <td colspan="15" class="text-center py-5 text-muted-gf">
+                      No completed sales found for the selected period and filters.
+                    </td>
+                  </tr>
+                <% } else { %>
+                  <% reportData.records.forEach(r => { %>
+                    <tr>
+                      <td class="small text-muted-gf whitespace-nowrap">
+                        <%= new Date(r.salesDate).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %>
+                      </td>
+                      <td class="font-monospace fw-bold" style="color: var(--gf-navy);"><%= r.bookingReference %></td>
+                      <td class="fw-medium"><%= r.customerName %></td>
+                      <td><%= r.movieTitle %></td>
+                      <td class="small"><%= r.theaterName %></td>
+                      <td class="text-end"><%= r.seatCount %></td>
+                      <td class="text-end"><%= fmt(r.grossPaise) %></td>
+                      <td>
+                        <% if (r.couponCode) { %>
+                          <span class="status-badge amber font-monospace"><%= r.couponCode %></span>
+                        <% } else { %>
+                          <span class="text-muted-gf">—</span>
+                        <% } %>
+                      </td>
+                      <td class="text-end val-red"><%= fmt(r.discountPaise) %></td>
+                      <td class="text-end val-green fw-bold"><%= fmt(r.netSalesPaise) %></td>
+                      <td class="text-end"><%= fmt(r.convFeePaise) %></td>
+                      <td class="text-end fw-semibold"><%= fmt(r.customerPaidPaise) %></td>
+                      <td class="small text-uppercase"><%= r.paymentMethod %></td>
+                      <td><span class="status-badge green"><%= r.bookingStatus %></span></td>
+                      <td><span class="status-badge green"><%= r.paymentStatus %></span></td>
+                    </tr>
+                  <% }); %>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+
+          <% if (reportData.pagination && reportData.pagination.totalPages > 1) { %>
+            <div class="d-flex justify-content-between align-items-center pt-3 mt-3" style="border-top: 1px solid var(--gf-border);">
+              <span class="small text-muted-gf">
+                Page <strong><%= reportData.pagination.currentPage %></strong> of <strong><%= reportData.pagination.totalPages %></strong>
+              </span>
+              <div class="d-flex gap-2">
+                <% if (reportData.pagination.hasPrevPage) { %>
+                  <a href="/admin/reports/sales?<%= buildQs({ page: reportData.pagination.currentPage - 1 }) %>" class="btn-header-action">Previous</a>
+                <% } %>
+                <% if (reportData.pagination.hasNextPage) { %>
+                  <a href="/admin/reports/sales?<%= buildQs({ page: reportData.pagination.currentPage + 1 }) %>" class="btn-header-action">Next</a>
+                <% } %>
+              </div>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script>
+    (function () {
+      const form = document.getElementById("salesFilterForm");
+      const periodInput = document.getElementById("periodInput");
+      const startInput = document.getElementById("startDateInput");
+      const endInput = document.getElementById("endDateInput");
+      const errBox = document.getElementById("salesFilterError");
+
+      // Period pill clicks
+      document.querySelectorAll(".period-pill[data-period]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = btn.dataset.period;
+          periodInput.value = p;
+          if (p !== "custom") {
+            form.submit();
+          } else {
+            document.querySelectorAll(".period-pill[data-period]").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+          }
+        });
+      });
+
+      // Switch to custom when user edits date inputs
+      [startInput, endInput].forEach((inp) => {
+        if (!inp) return;
+        inp.addEventListener("change", () => {
+          periodInput.value = "custom";
+          document.querySelectorAll(".period-pill[data-period]").forEach((b) => {
+            b.classList.toggle("active", b.dataset.period === "custom");
+          });
+        });
+      });
+
+      // Validate custom date range on submit
+      if (form) {
+        form.addEventListener("submit", (e) => {
+          if (periodInput.value === "custom") {
+            const sVal = startInput.value;
+            const eVal = endInput.value;
+            if (!sVal || !eVal) {
+              e.preventDefault();
+              errBox.textContent = "Please select both Start Date and End Date for a custom range.";
+              errBox.classList.remove("d-none");
+              return;
+            }
+            if (eVal < sVal) {
+              e.preventDefault();
+              errBox.textContent = "End Date cannot be earlier than Start Date.";
+              errBox.classList.remove("d-none");
+              return;
+            }
+          }
+          errBox.classList.add("d-none");
+        });
+      }
+
+      // Charts
+      const trendData = <%- JSON.stringify(reportData.trend || []) %>;
+      const couponDisc = Number("<%= (s.couponDiscountsPaise || 0) / 100 %>");
+      const promoDisc = Number("<%= (s.promotionalDiscountsPaise || 0) / 100 %>");
+
+      const trendCtx = document.getElementById("salesTrendChart");
+      let trendChart = null;
+      if (trendCtx && window.Chart) {
+        const labels = trendData.map((d) => d.label);
+        const netSeries = trendData.map((d) => d.netSalesRupees);
+        const countSeries = trendData.map((d) => d.orderCount);
+
+        trendChart = new Chart(trendCtx, {
+          type: "bar",
+          data: {
+            labels: labels.length ? labels : ["No Data"],
+            datasets: [
+              {
+                label: "Net Sales (₹)",
+                data: netSeries.length ? netSeries : [0],
+                backgroundColor: "#10141f",
+                borderRadius: 6,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } },
+          },
+        });
+
+        const btnNet = document.getElementById("btnTrendNetSales");
+        const btnOrders = document.getElementById("btnTrendOrders");
+        if (btnNet && btnOrders) {
+          btnNet.addEventListener("click", () => {
+            btnNet.classList.add("active");
+            btnOrders.classList.remove("active");
+            trendChart.data.datasets[0].label = "Net Sales (₹)";
+            trendChart.data.datasets[0].data = netSeries.length ? netSeries : [0];
+            trendChart.data.datasets[0].backgroundColor = "#10141f";
+            trendChart.update();
+          });
+          btnOrders.addEventListener("click", () => {
+            btnOrders.classList.add("active");
+            btnNet.classList.remove("active");
+            trendChart.data.datasets[0].label = "Order Count";
+            trendChart.data.datasets[0].data = countSeries.length ? countSeries : [0];
+            trendChart.data.datasets[0].backgroundColor = "#f2b544";
+            trendChart.update();
+          });
+        }
+      }
+
+      const discCtx = document.getElementById("discountDistChart");
+      if (discCtx && window.Chart) {
+        const hasDisc = couponDisc > 0 || promoDisc > 0;
+        new Chart(discCtx, {
+          type: "doughnut",
+          data: {
+            labels: hasDisc ? ["Coupon Discounts", "Promotional Discounts"] : ["No Discounts"],
+            datasets: [
+              {
+                data: hasDisc ? [couponDisc, promoDisc] : [1],
+                backgroundColor: hasDisc ? ["#f2b544", "#3b6fe0"] : ["#e7e8ec"],
+                borderWidth: 0,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "68%",
+            plugins: { legend: { display: false } },
+          },
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

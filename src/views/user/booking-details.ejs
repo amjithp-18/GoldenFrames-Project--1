@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= typeof title !== 'undefined' ? title : 'Booking Details | GoldenFrames' %></title>
+    <meta name="description" content="View digital ticket, screening venue, reserved seats, and payment breakdown for your GoldenFrames reservation.">
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Navbar CSS -->
+    <link rel="stylesheet" href="/css/user/navbar.css">
+    <!-- Checkout CSS (Reuses theme layout tokens) -->
+    <link rel="stylesheet" href="/css/user/checkout.css">
+    <!-- My Bookings CSS -->
+    <link rel="stylesheet" href="/css/user/my-bookings.css">
+    <!-- Digital E-Ticket CSS -->
+    <link rel="stylesheet" href="/css/user/digital-ticket.css">
+
+    <style>
+        /* =====================================================================
+           Text Color & Contrast System
+           Primary: #FFFFFF | Secondary: #CBD5E1 | Muted: #94A3B8 | Gold: #F5C542
+           ===================================================================== */
+        :root {
+            --bd-text-primary:   #FFFFFF;
+            --bd-text-secondary: #CBD5E1;
+            --bd-text-muted:     #94A3B8;
+            --bd-text-gold:      #F5C542;
+        }
+
+        /* Scoped overrides for dark navy background */
+        .ck-page-wrapper,
+        .bd-card,
+        .modal {
+            color: var(--bd-text-primary);
+        }
+
+        .ck-page-wrapper .text-muted,
+        .bd-card .text-muted,
+        .modal .text-muted {
+            color: var(--bd-text-muted) !important;
+        }
+
+        .ck-page-wrapper .text-secondary,
+        .bd-card .text-secondary,
+        .modal .text-secondary {
+            color: var(--bd-text-secondary) !important;
+        }
+
+        .ck-page-wrapper .text-light,
+        .bd-card .text-light,
+        .modal .text-light {
+            color: var(--bd-text-primary) !important;
+        }
+
+        .bd-text-primary   { color: var(--bd-text-primary) !important; }
+        .bd-text-secondary { color: var(--bd-text-secondary) !important; }
+        .bd-text-muted     { color: var(--bd-text-muted) !important; }
+        .bd-text-gold      { color: var(--bd-text-gold) !important; }
+
+        .bd-card {
+            background: #111827;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .bd-section-heading {
+            font-size: 0.88rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--bd-text-secondary);
+            letter-spacing: 0.5px;
+            margin-bottom: 1.15rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .bd-section-heading i {
+            font-size: 1.05rem;
+        }
+
+        .bd-field-label {
+            font-size: 0.78rem;
+            color: var(--bd-text-muted);
+            margin-bottom: 0.25rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .bd-field-value {
+            font-size: 0.98rem;
+            color: var(--bd-text-primary);
+            font-weight: 600;
+        }
+
+        .bd-field-sub {
+            font-size: 0.85rem;
+            color: var(--bd-text-secondary);
+            display: block;
+            margin-top: 0.15rem;
+        }
+
+        .bd-meta-pill {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: var(--bd-text-secondary);
+            font-size: 0.78rem;
+            font-weight: 500;
+            padding: 3px 9px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .bd-format-pill {
+            background: rgba(245, 197, 66, 0.15);
+            border: 1px solid rgba(245, 197, 66, 0.35);
+            color: var(--bd-text-gold);
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .bd-ref-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(245, 197, 66, 0.12);
+            border: 1.5px dashed var(--bd-text-gold);
+            padding: 0.5rem 1.25rem;
+            border-radius: 8px;
+            color: var(--bd-text-gold);
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+        }
+
+        .bd-ref-pill button {
+            background: none;
+            border: none;
+            color: var(--bd-text-gold);
+            cursor: pointer;
+            padding: 0;
+            font-size: 1rem;
+            transition: transform 0.15s ease;
+        }
+
+        .bd-ref-pill button:hover {
+            transform: scale(1.15);
+            color: var(--bd-text-primary);
+        }
+
+        .bd-barcode {
+            font-family: 'Courier New', monospace;
+            letter-spacing: 4px;
+            color: var(--bd-text-muted);
+            font-size: 0.82rem;
+            text-align: center;
+            padding-top: 0.5rem;
+            user-select: none;
+        }
+
+        .bd-seat-tag {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-width: 65px;
+            padding: 0.5rem 0.75rem;
+            background: rgba(245, 197, 66, 0.12);
+            border: 1.5px solid rgba(245, 197, 66, 0.4);
+            border-radius: 8px;
+            color: var(--bd-text-primary);
+            font-weight: 700;
+            margin: 0.25rem;
+        }
+
+        .bd-seat-tag .chip-cat {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            color: var(--bd-text-gold);
+            letter-spacing: 0.5px;
+        }
+
+        .bd-seat-tag .chip-price {
+            font-size: 0.72rem;
+            color: var(--bd-text-secondary);
+            font-weight: 500;
+        }
+
+        .bd-receipt-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.65rem 0;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+            font-size: 0.95rem;
+            color: var(--bd-text-secondary);
+        }
+
+        .bd-receipt-row.total-row {
+            border-top: 1.5px solid rgba(255, 255, 255, 0.18);
+            border-bottom: none;
+            padding-top: 0.9rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--bd-text-primary);
+        }
+
+        .bd-receipt-row .val {
+            color: var(--bd-text-primary);
+            font-weight: 600;
+        }
+
+        .bd-receipt-row .val.text-success {
+            color: #34d399 !important;
+        }
+
+        .bd-tx-box {
+            font-family: 'Courier New', monospace;
+            color: var(--bd-text-primary) !important;
+            font-size: 0.88rem;
+            background: rgba(0, 0, 0, 0.45);
+            padding: 0.65rem 0.9rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            word-break: break-all;
+        }
+
+        .bd-timestamp {
+            font-size: 0.85rem;
+            color: var(--bd-text-muted);
+        }
+
+        .bd-timestamp strong,
+        .bd-timestamp span {
+            color: var(--bd-text-secondary);
+        }
+
+        /* QR Ticket Reference Code below QR */
+        .bd-tkt-ref-wrap {
+            margin-top: 0.7rem;
+            margin-bottom: 0.25rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.2rem;
+        }
+
+        .bd-tkt-ref-label {
+            font-size: 0.65rem;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: var(--bd-text-muted);
+            font-weight: 700;
+        }
+
+        .bd-tkt-ref-code-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(245, 197, 66, 0.1);
+            border: 1px solid rgba(245, 197, 66, 0.3);
+            border-radius: 6px;
+            padding: 0.22rem 0.6rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--bd-text-gold);
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .bd-tkt-ref-code-btn:hover {
+            background: rgba(245, 197, 66, 0.18);
+            border-color: var(--bd-text-gold);
+        }
+
+        /* Combined Movie & Theater Details */
+        .bd-movie-theater-wrap {
+            display: flex;
+            align-items: flex-start;
+            gap: 1.5rem;
+        }
+
+        .bd-movie-poster-box {
+            flex-shrink: 0;
+            width: 135px;
+            height: 196px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #070a13;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .bd-movie-poster-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .bd-mt-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .bd-mt-divider {
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            margin: 1rem 0;
+        }
+
+        .bd-info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.85rem 1.25rem;
+        }
+
+        /* Unified Booking & Payment Details */
+        .bd-subsection-title {
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--bd-text-muted);
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .bd-details-kv {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 0.48rem 0;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+            font-size: 0.92rem;
+        }
+
+        .bd-details-kv:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .bd-details-kv .k {
+            color: var(--bd-text-muted);
+            font-weight: 500;
+            flex-shrink: 0;
+        }
+
+        .bd-details-kv .v {
+            color: var(--bd-text-primary);
+            font-weight: 600;
+            text-align: right;
+            word-break: break-word;
+        }
+
+        .bd-seat-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(245, 197, 66, 0.12);
+            border: 1px solid rgba(245, 197, 66, 0.38);
+            border-radius: 999px;
+            padding: 0.3rem 0.85rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--bd-text-primary);
+        }
+
+        .bd-seat-pill .cat {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            color: var(--bd-text-gold);
+            font-weight: 600;
+        }
+
+        @media (max-width: 767.98px) {
+            .bd-movie-theater-wrap {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .bd-movie-poster-box {
+                width: 115px;
+                height: 168px;
+            }
+
+            .bd-info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Bottom Booking Actions Bar */
+        .bd-actions-bar {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-bd-gold {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            background: var(--bd-text-gold);
+            color: #070a13;
+            border: 1.5px solid var(--bd-text-gold);
+            border-radius: 999px;
+            padding: 0.72rem 1.65rem;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .btn-bd-gold:hover {
+            background: #ffd86e;
+            border-color: #ffd86e;
+            color: #070a13;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(245, 197, 66, 0.28);
+        }
+
+        .btn-bd-gold-outline {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            background: transparent;
+            color: var(--bd-text-gold);
+            border: 1.5px solid rgba(245, 197, 66, 0.6);
+            border-radius: 999px;
+            padding: 0.72rem 1.65rem;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+        }
+
+        .btn-bd-gold-outline:hover {
+            background: rgba(245, 197, 66, 0.12);
+            border-color: var(--bd-text-gold);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 767.98px) {
+            .bd-actions-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .btn-bd-gold,
+            .btn-bd-gold-outline {
+                width: 100%;
+            }
+        }
+
+        /* Printable Ticket Layout */
+        @media print {
+            .navbar, .gf-navbar, .mb-breadcrumb, .bd-action-buttons, .bd-print-hide {
+                display: none !important;
+            }
+            body, .ck-page-wrapper {
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+            }
+            .bd-card, .ck-card {
+                background: #ffffff !important;
+                border: 1px solid #cccccc !important;
+                color: #000000 !important;
+                box-shadow: none !important;
+            }
+            .bd-ref-pill {
+                background: #f8fafc !important;
+                border-color: #000000 !important;
+                color: #000000 !important;
+            }
+            .bd-seat-tag {
+                background: #f1f5f9 !important;
+                border-color: #cbd5e1 !important;
+                color: #000000 !important;
+            }
+            .bd-seat-tag .chip-cat,
+            .bd-receipt-row .val,
+            .total-row span {
+                color: #000000 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navbar -->
+    <%- include("./partials/navbar") %>
+
+    <main class="ck-page-wrapper" style="padding-top: 100px; padding-bottom: 80px;">
+        <div class="ck-container">
+
+            <% if (!booking || error) { %>
+                <!-- Error State: Booking Not Found / Unauthorized -->
+                <div class="ck-empty-state-box" role="alert">
+                    <div class="ck-empty-icon text-warning">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+                    <h1 class="ck-empty-title">Booking Unavailable</h1>
+                    <p class="ck-empty-desc">
+                        <%= typeof errorMessage !== 'undefined' && errorMessage ? errorMessage : 'The requested booking could not be found or you do not have permission to view it.' %>
+                    </p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="/my-bookings" class="btn btn-warning fw-bold text-dark px-4 py-2">
+                            <i class="bi bi-arrow-left me-1"></i> Back to My Bookings
+                        </a>
+                        <a href="/movies" class="btn btn-outline-light px-4 py-2">
+                            <i class="bi bi-camera-reels me-1"></i> Browse Movies
+                        </a>
+                    </div>
+                </div>
+            <% } else { %>
+
+                <!-- Breadcrumb & Back Link -->
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 bd-print-hide">
+                    <nav class="mb-breadcrumb mb-0" aria-label="Breadcrumb">
+                        <a href="/"><i class="bi bi-house-door me-1"></i> Home</a>
+                        <i class="bi bi-chevron-right"></i>
+                        <a href="/profile">Account</a>
+                        <i class="bi bi-chevron-right"></i>
+                        <a href="/my-bookings">My Bookings</a>
+                        <i class="bi bi-chevron-right"></i>
+                        <span class="current"><%= booking.bookingReference %></span>
+                    </nav>
+
+                    <a href="/my-bookings" class="btn btn-outline-light btn-sm rounded-pill px-3 py-1">
+                        <i class="bi bi-arrow-left me-1"></i> Back to My Bookings
+                    </a>
+                </div>
+
+                <!-- 1. QR Ticket Section (Top) -->
+                <% if (booking.bookingStatus === 'confirmed' && booking.paymentStatus === 'completed' && typeof tickets !== 'undefined' && Array.isArray(tickets) && tickets.length > 0) { %>
+                    <section class="gf-eticket-stack" aria-label="Digital Entry Tickets">
+                        <% tickets.forEach(function(tkt) { %>
+                            <%
+                                const isValid = tkt.status === 'valid';
+                                const isUsed = tkt.status === 'used';
+                                const statusClass = isValid ? 'status-valid' : (isUsed ? 'status-used' : 'status-invalid');
+                                const statusLabel = tkt.status ? (tkt.status.charAt(0).toUpperCase() + tkt.status.slice(1)) : 'Valid';
+                            %>
+                            <article class="gf-eticket-card" aria-label="Digital Ticket for Seat <%= tkt.seatId %>">
+                                <!-- Left: QR Code + Ticket Reference Code -->
+                                <div class="gf-eticket-qr-col">
+                                    <div class="gf-eticket-qr-frame <%= !isValid ? 'is-inactive' : '' %> mb-0">
+                                        <% if (tkt.qrCodeDataUrl) { %>
+                                            <img src="<%= tkt.qrCodeDataUrl %>" alt="Entry QR code for seat <%= tkt.seatId %>">
+                                        <% } else { %>
+                                            <span class="text-dark small fw-semibold">QR Unavailable</span>
+                                        <% } %>
+                                    </div>
+
+                                    <% if (tkt.ticketCode) { %>
+                                        <div class="bd-tkt-ref-wrap">
+                                            <span class="bd-tkt-ref-label">Ticket Reference</span>
+                                            <button
+                                                type="button"
+                                                class="bd-tkt-ref-code-btn btn-copy-tkt-ref"
+                                                data-code="<%= tkt.ticketCode %>"
+                                                title="Copy ticket reference"
+                                                aria-label="Copy ticket reference <%= tkt.ticketCode %>"
+                                            >
+                                                <span><%= tkt.ticketCode %></span>
+                                                <i class="bi bi-clipboard small"></i>
+                                            </button>
+                                        </div>
+                                    <% } %>
+                                </div>
+
+                                <!-- Right: Ticket Summary -->
+                                <div class="gf-eticket-details-col justify-content-center">
+                                    <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap mb-2">
+                                        <h1 class="h4 fw-bold text-white mb-0"><%= movie.title || 'Movie Title' %></h1>
+                                        <span class="gf-eticket-status <%= statusClass %>"><%= statusLabel %></span>
+                                    </div>
+
+                                    <div class="d-flex flex-wrap gap-4 my-2">
+                                        <div>
+                                            <span class="bd-field-label d-block">Seat Number</span>
+                                            <span class="gf-eticket-seat-badge d-inline-block">Seat <%= tkt.seatId %></span>
+                                        </div>
+                                        <div>
+                                            <span class="bd-field-label d-block">Seat Category</span>
+                                            <span class="bd-field-value text-capitalize"><%= tkt.seatCategory || 'Standard' %></span>
+                                        </div>
+                                    </div>
+
+                                    <p class="gf-eticket-instruction mt-2" style="max-width: none;">
+                                        <i class="bi bi-qr-code-scan text-gold me-1"></i>
+                                        Present this QR code at the theater entrance.
+                                    </p>
+                                </div>
+                            </article>
+                        <% }); %>
+                    </section>
+                <% } %>
+
+                <!-- 2. Movie & Theater Details (Combined Card) -->
+                <section class="bd-card" aria-label="Movie and Theater Details">
+                    <h2 class="bd-section-heading text-gold mb-3">
+                        <i class="bi bi-film"></i> Movie &amp; Theater Details
+                    </h2>
+
+                    <div class="bd-movie-theater-wrap">
+                        <!-- Movie Poster (Left) -->
+                        <div class="bd-movie-poster-box">
+                            <img
+                                src="<%= (movie && movie.poster) ? movie.poster : '/images/movie-poster-1.png' %>"
+                                alt="<%= movie.title || 'Movie' %> poster"
+                                onerror="this.onerror=null; this.src='/images/movie-poster-1.png';"
+                            >
+                        </div>
+
+                        <!-- Movie & Screening Info (Right) -->
+                        <div class="bd-mt-body">
+                            <h3 class="h4 fw-bold text-white mb-2"><%= movie.title || 'Movie Title' %></h3>
+
+                            <div class="d-flex flex-wrap gap-2 mb-2">
+                                <% if (movie.language) { %>
+                                    <span class="bd-meta-pill"><i class="bi bi-translate text-gold"></i> <%= movie.language %></span>
+                                <% } %>
+                                <% const formatLabel = show.format || screen.screenType || ''; %>
+                                <% if (formatLabel) { %>
+                                    <span class="bd-format-pill"><%= formatLabel %></span>
+                                <% } %>
+                            </div>
+
+                            <div class="bd-mt-divider"></div>
+
+                            <div class="bd-info-grid">
+                                <div>
+                                    <span class="bd-field-label d-block"><i class="bi bi-geo-alt-fill text-gold me-1"></i> Theater</span>
+                                    <span class="bd-field-value d-block"><%= theater.name || 'Theater Name' %></span>
+                                    <% const theaterLoc = [theater.address, theater.city].filter(Boolean).join(', '); %>
+                                    <% if (theaterLoc) { %>
+                                        <span class="bd-field-sub"><%= theaterLoc %></span>
+                                    <% } %>
+                                </div>
+
+                                <div>
+                                    <span class="bd-field-label d-block"><i class="bi bi-display text-gold me-1"></i> Screen</span>
+                                    <span class="bd-field-value d-block"><%= screen.name || 'Screen 1' %></span>
+                                </div>
+
+                                <div>
+                                    <span class="bd-field-label d-block"><i class="bi bi-calendar3 text-gold me-1"></i> Show Date</span>
+                                    <span class="bd-field-value d-block"><%= formattedShowDate %></span>
+                                </div>
+
+                                <div>
+                                    <span class="bd-field-label d-block"><i class="bi bi-clock-history text-gold me-1"></i> Show Time</span>
+                                    <span class="bd-field-value text-gold d-block">
+                                        <%= formattedStartTime %><% if (formattedEndTime) { %> – <%= formattedEndTime %><% } %>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. Booking & Payment Details (Combined Card) -->
+                <section class="bd-card" aria-label="Booking and Payment Details">
+                    <h2 class="bd-section-heading text-gold mb-3">
+                        <i class="bi bi-receipt-cutoff"></i> Booking &amp; Payment Details
+                    </h2>
+
+                    <div class="row g-4">
+                        <!-- Left: Booking & Seat Info -->
+                        <div class="col-md-6">
+                            <div class="bd-subsection-title">
+                                <i class="bi bi-ticket-detailed text-gold"></i> Booking Information
+                            </div>
+
+                            <div class="bd-details-kv">
+                                <span class="k">Booking Reference</span>
+                                <span class="v">
+                                    <span id="bookingRefText" class="font-monospace text-gold"><%= booking.bookingReference %></span>
+                                    <button type="button" id="copyRefBtn" class="btn btn-link btn-sm p-0 ms-1 text-gold" title="Copy booking reference" aria-label="Copy booking reference">
+                                        <i class="bi bi-clipboard"></i>
+                                    </button>
+                                </span>
+                            </div>
+
+                            <div class="bd-details-kv">
+                                <span class="k">Booking Status</span>
+                                <span class="v">
+                                    <% if (classification && classification.badgeClass) { %>
+                                        <span class="<%= classification.badgeClass %>"><%= classification.badgeText %></span>
+                                    <% } else { %>
+                                        <span class="text-capitalize"><%= booking.bookingStatus %></span>
+                                    <% } %>
+                                </span>
+                            </div>
+
+                            <% if (formattedBookingDate) { %>
+                                <div class="bd-details-kv">
+                                    <span class="k">Booking Date</span>
+                                    <span class="v text-secondary"><%= formattedBookingDate %></span>
+                                </div>
+                            <% } %>
+
+                            <div class="bd-mt-divider"></div>
+
+                            <div class="bd-subsection-title">
+                                <i class="bi bi-person-check-fill text-gold"></i> Confirmed Seats (<%= booking.seatCount %>)
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2">
+                                <% (booking.seats || []).forEach(seat => { %>
+                                    <span class="bd-seat-pill">
+                                        <span><%= seat.seatId %></span>
+                                        <span class="cat"><%= seat.category || 'Standard' %></span>
+                                    </span>
+                                <% }); %>
+                            </div>
+
+                            <% if (booking.bookingStatus === 'cancelled') { %>
+                                <div class="bd-mt-divider"></div>
+                                <div class="small text-danger fw-bold mb-1">
+                                    <i class="bi bi-x-circle-fill me-1"></i> Cancelled <%= booking.cancelledAt ? `on ${new Date(booking.cancelledAt).toLocaleString('en-IN')}` : '' %>
+                                </div>
+                                <div class="small text-secondary mb-1">
+                                    Reason: <%= booking.cancellationReason || 'User requested cancellation' %>
+                                </div>
+                                <div class="small text-info">
+                                    <i class="bi bi-arrow-counterclockwise me-1"></i>
+                                    Refund of <strong class="text-gold">₹<%= Math.max(0, Number(booking.totalAmount) - Number(booking.convenienceFee || 0)) %></strong> credited to GoldenFrames Wallet.
+                                </div>
+                            <% } %>
+                        </div>
+
+                        <!-- Right: Payment Info -->
+                        <div class="col-md-6">
+                            <div class="bd-subsection-title">
+                                <i class="bi bi-credit-card text-gold"></i> Payment Information
+                            </div>
+
+                            <div class="bd-details-kv">
+                                <span class="k">Ticket Subtotal</span>
+                                <span class="v">₹<%= booking.subtotal %></span>
+                            </div>
+
+                            <% if (booking.discount && booking.discount > 0) { %>
+                                <div class="bd-details-kv">
+                                    <span class="k">Discount</span>
+                                    <span class="v text-success">-₹<%= booking.discount %></span>
+                                </div>
+                            <% } %>
+
+                            <% if (booking.convenienceFee && booking.convenienceFee > 0) { %>
+                                <div class="bd-details-kv">
+                                    <span class="k">Convenience Fee</span>
+                                    <span class="v">₹<%= booking.convenienceFee %></span>
+                                </div>
+                            <% } %>
+
+                            <div class="bd-details-kv">
+                                <span class="k text-white fw-bold">Total Amount</span>
+                                <span class="v text-gold fs-6">₹<%= booking.totalAmount %></span>
+                            </div>
+
+                            <div class="bd-details-kv">
+                                <span class="k">Payment Method</span>
+                                <span class="v text-uppercase"><%= (booking.paymentDetails && booking.paymentDetails.paymentMethod) || 'Razorpay' %></span>
+                            </div>
+
+                            <div class="bd-details-kv">
+                                <span class="k">Payment Status</span>
+                                <span class="v text-capitalize"><%= booking.paymentStatus %></span>
+                            </div>
+
+                            <% if (booking.paymentDetails && (booking.paymentDetails.transactionId || booking.paymentDetails.razorpay?.paymentId)) { %>
+                                <div class="bd-details-kv">
+                                    <span class="k">Transaction ID</span>
+                                    <span class="v font-monospace small"><%= booking.paymentDetails.transactionId || booking.paymentDetails.razorpay?.paymentId %></span>
+                                </div>
+                            <% } %>
+
+                            <% if (booking.paymentDetails && booking.paymentDetails.paidAt) { %>
+                                <div class="bd-details-kv">
+                                    <span class="k">Payment Date</span>
+                                    <span class="v small text-secondary"><%= new Date(booking.paymentDetails.paidAt).toLocaleString('en-IN') %></span>
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. Cancellation Policy (If applicable) -->
+                <% if (cancellationPolicy && cancellationPolicy.isEligible) { %>
+                    <div class="bd-card bd-print-hide py-3" style="border-color: rgba(245, 197, 66, 0.2);">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div class="small text-secondary">
+                                <i class="bi bi-shield-exclamation text-gold me-1"></i>
+                                <strong class="text-white">Cancellation Policy:</strong> <%= cancellationPolicy.terms %>
+                            </div>
+                            <span class="small text-secondary">
+                                Refundable: <strong class="text-gold">₹<%= cancellationPolicy.refundableAmount %></strong>
+                            </span>
+                        </div>
+                    </div>
+                <% } %>
+
+                <!-- 5. Booking Actions (Bottom) -->
+                <div class="bd-actions-bar bd-action-buttons bd-print-hide">
+                    <% if (classification && classification.canCancel) { %>
+                        <button
+                            type="button"
+                            class="btn-bd-gold-outline btn-cancel-booking"
+                            data-booking-id="<%= booking._id %>"
+                            data-ref="<%= booking.bookingReference %>"
+                            data-amount="<%= booking.totalAmount %>"
+                            data-convenience="<%= booking.convenienceFee || 0 %>"
+                        >
+                            <i class="bi bi-x-circle"></i> Cancel Reservation
+                        </button>
+                    <% } %>
+
+                    <% if (booking.bookingStatus === 'confirmed' && booking.paymentStatus === 'completed') { %>
+                        <button type="button" class="btn-bd-gold" onclick="window.print()">
+                            <i class="bi bi-download"></i> Download Ticket
+                        </button>
+                    <% } %>
+                </div>
+
+            <% } %>
+
+        </div>
+    </main>
+
+    <!-- Cancellation Modal (same partial interface) -->
+    <div class="modal fade" id="cancellationModal" tabindex="-1" aria-labelledby="cancellationModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content mb-modal-content">
+                <div class="modal-header mb-modal-header">
+                    <div class="d-flex align-items-center gap-2">
+                        <div style="width: 36px; height: 36px; border-radius: 9px; background: rgba(239, 68, 68, 0.15); display: flex; align-items: center; justify-content: center; color: #ef4444;">
+                            <i class="bi bi-x-circle fs-5"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title fw-bold text-white mb-0" id="cancellationModalLabel">Cancel Reservation</h5>
+                            <p class="text-secondary small mb-0">Booking Ref: <strong id="cancelModalRef" class="text-gold"></strong></p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body p-4">
+                    <div class="alert alert-danger d-none py-2 px-3 small rounded-3" id="cancelModalError" role="alert"></div>
+
+                    <p class="text-secondary small mb-3">
+                        Are you sure you want to cancel this reservation? The seats will be released back to the auditorium immediately.
+                    </p>
+
+                    <div class="p-3 rounded mb-3" style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1);">
+                        <div class="d-flex justify-content-between align-items-center small py-1 text-secondary">
+                            <span class="text-secondary">Total Paid</span>
+                            <strong id="cancelModalTotal" class="text-white">₹0.00</strong>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center small py-1 text-secondary">
+                            <span class="text-secondary">Convenience Fee (Non-refundable)</span>
+                            <span id="cancelModalFee" class="text-muted">₹0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center py-2 border-top border-secondary mt-1">
+                            <span class="fw-semibold text-white">Refund to Wallet</span>
+                            <strong id="cancelModalRefund" class="text-gold fs-5">₹0.00</strong>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="cancelReasonSelect" class="form-label bd-field-label">Reason for Cancellation</label>
+                        <select class="form-select mb-select" id="cancelReasonSelect">
+                            <option value="Schedule conflict">Schedule conflict / Change of plans</option>
+                            <option value="Booked by mistake">Booked incorrect seats or showtime</option>
+                            <option value="Found alternative show">Attending an alternative screening</option>
+                            <option value="Personal emergency">Personal emergency</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3 d-none" id="cancelOtherReasonWrap">
+                        <input type="text" class="form-control mb-search-input" id="cancelOtherReasonInput" placeholder="Please specify reason…">
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2 p-2 rounded small text-secondary" style="background: rgba(245, 197, 66, 0.08); border: 1px solid rgba(245, 197, 66, 0.25);">
+                        <i class="bi bi-info-circle-fill text-gold fs-5"></i>
+                        <span>Refund will be credited instantly to your <strong class="text-white">GoldenFrames Wallet</strong>.</span>
+                    </div>
+                </div>
+
+                <div class="modal-footer mb-modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Keep Booking</button>
+                    <button type="button" class="btn btn-danger fw-semibold btn-sm px-3" id="btnConfirmCancel">
+                        <i class="bi bi-check-circle-fill me-1"></i> Confirm Cancellation
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- My Bookings JS -->
+    <script src="/js/user/my-bookings.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const copyBtn = document.getElementById('copyRefBtn');
+            const refText = document.getElementById('bookingRefText');
+
+            if (copyBtn && refText) {
+                copyBtn.addEventListener('click', async () => {
+                    try {
+                        await navigator.clipboard.writeText(refText.textContent.trim());
+                        copyBtn.innerHTML = '<i class="bi bi-check2 text-success"></i>';
+                        setTimeout(() => {
+                            copyBtn.innerHTML = '<i class="bi bi-clipboard"></i>';
+                        }, 2000);
+                    } catch (err) {
+                        console.error('Copy failed:', err);
+                    }
+                });
+            }
+
+            document.querySelectorAll('.btn-copy-tkt-ref').forEach((btn) => {
+                btn.addEventListener('click', async () => {
+                    const code = btn.dataset.code;
+                    if (!code) return;
+                    try {
+                        await navigator.clipboard.writeText(code);
+                        const icon = btn.querySelector('i');
+                        if (icon) {
+                            icon.className = 'bi bi-check2 text-success small';
+                            setTimeout(() => {
+                                icon.className = 'bi bi-clipboard small';
+                            }, 2000);
+                        }
+                    } catch (err) {
+                        console.error('Ticket reference copy failed:', err);
+                    }
+                });
+            });
+
+            <% if (typeof autoPrint !== 'undefined' && autoPrint) { %>
+                setTimeout(() => {
+                    window.print();
+                }, 500);
+            <% } %>
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title || 'Coupon Management — GoldenFrames Admin' %></title>
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --gf-navy: #10141f;
+      --gf-navy-2: #171c2b;
+      --gf-gold: #f2b544;
+      --gf-gold-dark: #d99e2b;
+      --gf-bg: #f4f5f7;
+      --gf-card: #ffffff;
+      --gf-border: #e7e8ec;
+      --gf-text: #1b1e27;
+      --gf-muted: #8b8f9a;
+      --gf-green: #2fa860;
+      --gf-green-bg: #e9f7ee;
+      --gf-amber: #f59e0b;
+      --gf-amber-bg: #fef3c7;
+      --gf-red: #e0574c;
+      --gf-red-bg: #fdeceb;
+      --gf-blue: #3b6fe0;
+      --gf-blue-bg: #e8f0fe;
+    }
+
+    * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+    h1, h2, h3, h4, h5, .brand { font-family: 'Poppins', sans-serif; }
+    html, body { height: 100%; background-color: var(--gf-bg); color: var(--gf-text); margin: 0; }
+
+    .app-shell { display: flex; min-height: 100vh; }
+    .main-content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+    .topbar {
+      background-color: var(--gf-card);
+      border-bottom: 1px solid var(--gf-border);
+      padding: 0.95rem 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar h4 { font-weight: 600; font-size: 1.15rem; margin: 0; color: var(--gf-text); }
+    .topbar-right { display: flex; align-items: center; gap: 0.75rem; }
+    .avatar-circle {
+      width: 34px; height: 34px; border-radius: 50%;
+      background-color: var(--gf-navy); color: #ffffff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 600; flex-shrink: 0;
+    }
+
+    .content-scroll { flex: 1; padding: 1.5rem 1.75rem 1.75rem; }
+    .page-header {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem;
+    }
+    .page-title { font-weight: 700; font-size: 1.35rem; margin: 0; color: var(--gf-text); }
+    .page-subtitle { color: var(--gf-muted); font-size: 0.84rem; margin-top: 0.2rem; margin-bottom: 0; }
+
+    .stat-card {
+      background-color: var(--gf-card);
+      border: 1px solid var(--gf-border);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+      height: 100%;
+    }
+    .stat-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
+    .stat-icon {
+      width: 34px; height: 34px; border-radius: 9px; background-color: var(--gf-bg);
+      display: flex; align-items: center; justify-content: center; color: var(--gf-text); font-size: 0.85rem;
+    }
+    .stat-icon.gold { background-color: #fdf3e2; color: var(--gf-gold-dark); }
+    .stat-icon.blue { background-color: var(--gf-blue-bg); color: var(--gf-blue); }
+    .stat-icon.green { background-color: var(--gf-green-bg); color: var(--gf-green); }
+    .stat-icon.red { background-color: var(--gf-red-bg); color: var(--gf-red); }
+    .stat-label { color: var(--gf-muted); font-size: 0.75rem; font-weight: 500; margin-bottom: 0.2rem; }
+    .stat-value { font-weight: 700; font-size: 1.3rem; color: var(--gf-text); line-height: 1.25; }
+    .val-gold { color: var(--gf-gold-dark); }
+    .val-green { color: var(--gf-green); }
+    .val-red { color: var(--gf-red); }
+
+    .panel {
+      background-color: var(--gf-card);
+      border: 1px solid var(--gf-border);
+      border-radius: 12px;
+      padding: 1.25rem 1.35rem;
+    }
+    .filter-label { font-size: 0.73rem; font-weight: 600; color: var(--gf-muted); margin-bottom: 0.28rem; }
+    .form-control, .form-select {
+      background-color: #ffffff; border: 1px solid var(--gf-border);
+      color: var(--gf-text); border-radius: 8px; font-size: 0.82rem;
+    }
+    .form-control:focus, .form-select:focus {
+      background-color: #ffffff; color: var(--gf-text);
+      border-color: var(--gf-gold); box-shadow: 0 0 0 3px rgba(242, 181, 68, 0.15);
+    }
+
+    .btn-gf-navy {
+      background-color: var(--gf-navy); color: #ffffff; border: none;
+      border-radius: 8px; font-size: 0.8rem; font-weight: 600; padding: 0.48rem 0.95rem;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-gf-navy:hover { background-color: #1c2438; color: #ffffff; }
+    .btn-gf-gold {
+      background-color: var(--gf-gold); color: var(--gf-navy); border: none;
+      border-radius: 8px; font-size: 0.8rem; font-weight: 700; padding: 0.48rem 0.95rem;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-gf-gold:hover { background-color: var(--gf-gold-dark); color: var(--gf-navy); }
+    .btn-header-action {
+      background-color: #ffffff; border: 1px solid var(--gf-border); color: var(--gf-text);
+      font-size: 0.76rem; font-weight: 600; padding: 0.36rem 0.7rem; border-radius: 7px;
+      display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; text-decoration: none;
+    }
+    .btn-header-action:hover { background-color: var(--gf-bg); border-color: #d0d3dc; color: var(--gf-text); }
+
+    .gf-table { width: 100%; margin-bottom: 0; border-collapse: separate; border-spacing: 0; }
+    .gf-table thead th {
+      background-color: #ffffff; color: var(--gf-muted); font-size: 0.69rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.05em; padding: 0.75rem 0.75rem;
+      border-bottom: 1px solid var(--gf-border); white-space: nowrap;
+    }
+    .gf-table tbody td {
+      padding: 0.82rem 0.75rem; font-size: 0.8rem; vertical-align: middle;
+      border-bottom: 1px solid #f0f1f4; background-color: #ffffff; color: var(--gf-text);
+    }
+    .gf-table tbody tr:hover td { background-color: #fafbfc; }
+    .gf-table tbody tr:last-child td { border-bottom: none; }
+
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.22rem 0.62rem;
+      border-radius: 999px; font-size: 0.7rem; font-weight: 600; white-space: nowrap;
+    }
+    .status-badge.green { background-color: var(--gf-green-bg); color: var(--gf-green); }
+    .status-badge.amber { background-color: var(--gf-amber-bg); color: #92400e; }
+    .status-badge.red { background-color: var(--gf-red-bg); color: var(--gf-red); }
+    .status-badge.blue { background-color: var(--gf-blue-bg); color: var(--gf-blue); }
+    .status-badge.neutral { background-color: #f0f1f4; color: var(--gf-muted); }
+
+    .text-muted-gf { color: var(--gf-muted); }
+
+    .modal-gf .modal-content { border-radius: 16px; border: none; overflow: hidden; }
+    .modal-gf .modal-header { background-color: var(--gf-navy); color: #ffffff; padding: 1rem 1.35rem; border-bottom: none; }
+    .modal-gf .modal-header .btn-close { filter: invert(1) brightness(2); }
+    .modal-gf .modal-footer { background-color: #fafbfc; border-top: 1px solid var(--gf-border); }
+    .detail-box {
+      background-color: var(--gf-bg); border: 1px solid var(--gf-border);
+      border-radius: 10px; padding: 0.8rem 0.95rem; height: 100%;
+    }
+    .detail-row { display: flex; justify-content: space-between; gap: 0.75rem; font-size: 0.8rem; padding: 0.2rem 0; }
+    .detail-row .lbl { color: var(--gf-muted); }
+    .detail-row .val { font-weight: 600; text-align: right; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <%- include("../partials/sidebar", { currentPage: 'coupons' }) %>
+
+    <main class="main-content">
+      <header class="topbar">
+        <h4>Coupon Management</h4>
+        <div class="topbar-right">
+          <a href="/admin/coupons/create" class="btn-gf-gold">
+            <i class="fa-solid fa-plus"></i> Create Coupon
+          </a>
+          <div class="avatar-circle" title="Admin">A</div>
+        </div>
+      </header>
+
+      <div class="content-scroll">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Promotional Coupons</h1>
+            <p class="page-subtitle">Manage coupon codes, redemption limits, eligibility, and campaign budgets.</p>
+          </div>
+        </div>
+
+        <div id="couponAlertBox" class="alert d-none mb-4"></div>
+        <% if (typeof successMessage !== 'undefined' && successMessage) { %>
+          <div class="alert alert-success mb-4"><%= successMessage %></div>
+        <% } %>
+        <% if (typeof errorMessage !== 'undefined' && errorMessage) { %>
+          <div class="alert alert-danger mb-4"><%= errorMessage %></div>
+        <% } %>
+
+        <% const fmt = (paise) => '₹' + (Number(paise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); %>
+        <% const fmtRupees = (r) => '₹' + Number(r || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); %>
+
+        <!-- 5 Summary Cards -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-md-4 col-xl">
+            <div class="stat-card">
+              <div class="stat-top"><div class="stat-icon"><i class="fa-solid fa-tag"></i></div></div>
+              <div class="stat-label">Total Coupons</div>
+              <div class="stat-value"><%= Number(stats.totalCoupons || 0).toLocaleString('en-IN') %></div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl">
+            <div class="stat-card">
+              <div class="stat-top"><div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div></div>
+              <div class="stat-label">Active Coupons</div>
+              <div class="stat-value val-green"><%= Number(stats.activeCoupons || 0).toLocaleString('en-IN') %></div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl">
+            <div class="stat-card">
+              <div class="stat-top"><div class="stat-icon red"><i class="fa-solid fa-clock"></i></div></div>
+              <div class="stat-label">Expired Coupons</div>
+              <div class="stat-value val-red"><%= Number(stats.expiredCoupons || 0).toLocaleString('en-IN') %></div>
+            </div>
+          </div>
+          <div class="col-6 col-md-6 col-xl">
+            <div class="stat-card">
+              <div class="stat-top"><div class="stat-icon blue"><i class="fa-solid fa-ticket"></i></div></div>
+              <div class="stat-label">Total Successful Redemptions</div>
+              <div class="stat-value"><%= Number(stats.totalRedemptions || 0).toLocaleString('en-IN') %></div>
+            </div>
+          </div>
+          <div class="col-12 col-md-6 col-xl">
+            <div class="stat-card">
+              <div class="stat-top"><div class="stat-icon gold"><i class="fa-solid fa-coins"></i></div></div>
+              <div class="stat-label">Total Promotional Budget</div>
+              <div class="stat-value val-gold"><%= fmt(stats.totalPromotionalBudgetPaise) %></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <form method="GET" action="/admin/coupons" class="panel mb-4">
+          <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+              <label class="form-label filter-label">Search</label>
+              <input type="text" name="search" class="form-control form-control-sm" placeholder="Code, name, description..." value="<%= filters.search || '' %>">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label filter-label">Status</label>
+              <select name="status" class="form-select form-select-sm">
+                <option value="all" <%= filters.status === 'all' ? 'selected' : '' %>>All Statuses</option>
+                <option value="active" <%= filters.status === 'active' ? 'selected' : '' %>>Active</option>
+                <option value="inactive" <%= filters.status === 'inactive' ? 'selected' : '' %>>Inactive</option>
+                <option value="upcoming" <%= filters.status === 'upcoming' ? 'selected' : '' %>>Upcoming</option>
+                <option value="expired" <%= filters.status === 'expired' ? 'selected' : '' %>>Expired</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label filter-label">Sort By</label>
+              <select name="sort" class="form-select form-select-sm">
+                <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>>Newest First</option>
+                <option value="oldest" <%= filters.sort === 'oldest' ? 'selected' : '' %>>Oldest First</option>
+                <option value="budget_desc" <%= filters.sort === 'budget_desc' ? 'selected' : '' %>>Highest Budget</option>
+                <option value="usage_desc" <%= filters.sort === 'usage_desc' ? 'selected' : '' %>>Most Redeemed</option>
+                <option value="expiry_asc" <%= filters.sort === 'expiry_asc' ? 'selected' : '' %>>Expiring Soon</option>
+              </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+              <button type="submit" class="btn-gf-navy flex-grow-1 justify-content-center">Apply</button>
+              <a href="/admin/coupons" class="btn-header-action">Reset</a>
+            </div>
+          </div>
+        </form>
+
+        <!-- Coupon Table -->
+        <div class="panel">
+          <div class="table-responsive">
+            <table class="table gf-table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Coupon Code</th>
+                  <th>Coupon Name</th>
+                  <th>Discount Type</th>
+                  <th>Discount Value</th>
+                  <th>Funding Source</th>
+                  <th>Maximum Discount</th>
+                  <th>Usage Limit</th>
+                  <th>Used Count</th>
+                  <th>Campaign Budget</th>
+                  <th>Remaining Budget</th>
+                  <th>Validity Period</th>
+                  <th>Status</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (!coupons || coupons.length === 0) { %>
+                  <tr><td colspan="13" class="text-center py-5 text-muted-gf">No coupons found.</td></tr>
+                <% } else { %>
+                  <% coupons.forEach(c => { %>
+                    <%
+                      const badgeCls = c.computedStatus === 'Active' ? 'green'
+                        : c.computedStatus === 'Upcoming' ? 'blue'
+                        : c.computedStatus === 'Expired' ? 'red'
+                        : 'neutral';
+                    %>
+                    <tr>
+                      <td class="font-monospace fw-bold" style="color: var(--gf-navy);"><%= c.code %></td>
+                      <td class="fw-semibold"><%= c.name %></td>
+                      <td class="text-capitalize"><%= c.discountType %></td>
+                      <td class="fw-semibold">
+                        <%= c.discountType === 'percentage' ? (c.discountValue + '%') : fmtRupees(c.discountValue) %>
+                      </td>
+                      <td>
+                        <span class="status-badge amber">
+                          <%= c.fundingSource === 'goldenframes' ? 'GoldenFrames' : c.fundingSource %>
+                        </span>
+                      </td>
+                      <td><%= fmtRupees(c.maxDiscount) %></td>
+                      <td><%= c.usageLimit %></td>
+                      <td class="fw-semibold"><%= c.usageCount || 0 %></td>
+                      <td><%= fmt(c.campaignBudgetPaise) %></td>
+                      <td class="val-green fw-bold"><%= fmt(c.remainingBudgetPaise) %></td>
+                      <td class="small text-muted-gf">
+                        <div><%= new Date(c.startDate).toLocaleDateString('en-IN') %></div>
+                        <div>to <%= new Date(c.expiryDate).toLocaleDateString('en-IN') %></div>
+                      </td>
+                      <td><span class="status-badge <%= badgeCls %>"><%= c.computedStatus %></span></td>
+                      <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                          <button type="button" class="btn-header-action btn-view-coupon" data-id="<%= c._id %>" title="View Details">
+                            <i class="fa-regular fa-eye"></i>
+                          </button>
+                          <a href="/admin/coupons/<%= c._id %>/edit" class="btn-header-action" title="Edit">
+                            <i class="fa-solid fa-pen"></i>
+                          </a>
+                          <button type="button" class="btn-header-action btn-toggle-coupon" data-id="<%= c._id %>" title="<%= c.status === 'active' ? 'Deactivate' : 'Activate' %>">
+                            <i class="fa-solid <%= c.status === 'active' ? 'fa-toggle-on text-success' : 'fa-toggle-off text-secondary' %>"></i>
+                          </button>
+                          <button type="button" class="btn-header-action btn-usage-coupon" data-id="<%= c._id %>" data-code="<%= c.code %>" title="Usage History">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                          </button>
+                          <% if (c.canDelete) { %>
+                            <button type="button" class="btn-header-action text-danger btn-delete-coupon" data-id="<%= c._id %>" data-code="<%= c.code %>" title="Delete">
+                              <i class="fa-solid fa-trash"></i>
+                            </button>
+                          <% } %>
+                        </div>
+                      </td>
+                    </tr>
+                  <% }); %>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+
+          <% if (pagination && pagination.totalPages > 1) { %>
+            <div class="d-flex justify-content-between align-items-center pt-3 mt-3" style="border-top: 1px solid var(--gf-border);">
+              <span class="small text-muted-gf">Page <%= pagination.currentPage %> of <%= pagination.totalPages %></span>
+              <div class="d-flex gap-2">
+                <% if (pagination.hasPrevPage) { %>
+                  <a href="/admin/coupons?page=<%= pagination.currentPage - 1 %>&search=<%= encodeURIComponent(filters.search || '') %>&status=<%= filters.status || 'all' %>&sort=<%= filters.sort || 'newest' %>" class="btn-header-action">Previous</a>
+                <% } %>
+                <% if (pagination.hasNextPage) { %>
+                  <a href="/admin/coupons?page=<%= pagination.currentPage + 1 %>&search=<%= encodeURIComponent(filters.search || '') %>&status=<%= filters.status || 'all' %>&sort=<%= filters.sort || 'newest' %>" class="btn-header-action">Next</a>
+                <% } %>
+              </div>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Coupon Details Modal -->
+  <div class="modal fade modal-gf" id="couponDetailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold mb-0">
+            <i class="fa-solid fa-tag me-2" style="color: var(--gf-gold);"></i>
+            Coupon Details <span id="dtlCode" class="font-monospace ms-1" style="color: var(--gf-gold);"></span>
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4" id="dtlBody"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn-header-action" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Coupon Usage History Modal -->
+  <div class="modal fade modal-gf" id="couponUsageModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold mb-0">
+            <i class="fa-solid fa-clock-rotate-left me-2" style="color: var(--gf-gold);"></i>
+            Usage History <span id="usgCode" class="font-monospace ms-1" style="color: var(--gf-gold);"></span>
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="table-responsive">
+            <table class="table gf-table table-sm mb-0">
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Booking Ref</th>
+                  <th>Discount</th>
+                  <th>Reservation</th>
+                  <th>Redemption</th>
+                  <th>Timestamp</th>
+                </tr>
+              </thead>
+              <tbody id="usgBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-header-action" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function () {
+      const fmtPaise = (p) => "₹" + (Number(p || 0) / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const fmtRupees = (r) => "₹" + Number(r || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const alertBox = document.getElementById("couponAlertBox");
+
+      const dtlModal = new bootstrap.Modal(document.getElementById("couponDetailsModal"));
+      const usgModal = new bootstrap.Modal(document.getElementById("couponUsageModal"));
+
+      document.addEventListener("click", async (e) => {
+        const viewBtn = e.target.closest(".btn-view-coupon");
+        if (viewBtn) {
+          const id = viewBtn.dataset.id;
+          const res = await fetch(`/admin/coupons/${encodeURIComponent(id)}`);
+          const data = await res.json();
+          if (!res.ok || !data.success) return;
+          const c = data.coupon;
+          document.getElementById("dtlCode").textContent = c.code;
+          document.getElementById("dtlBody").innerHTML = `
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="detail-box">
+                  <div class="detail-row"><span class="lbl">Name</span><span class="val">${c.name}</span></div>
+                  <div class="detail-row"><span class="lbl">Discount</span><span class="val">${c.discountType === 'percentage' ? c.discountValue + '%' : fmtRupees(c.discountValue)}</span></div>
+                  <div class="detail-row"><span class="lbl">Max Discount</span><span class="val">${fmtRupees(c.maxDiscount)}</span></div>
+                  <div class="detail-row"><span class="lbl">Min Booking</span><span class="val">${fmtRupees(c.minBookingAmount)}</span></div>
+                  <div class="detail-row"><span class="lbl">Stacking</span><span class="val">${c.allowStacking ? 'Allowed' : 'Disabled'}</span></div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="detail-box">
+                  <div class="detail-row"><span class="lbl">Funding Source</span><span class="val">GoldenFrames (${c.platformFundingPercent || 100}%)</span></div>
+                  <div class="detail-row"><span class="lbl">Campaign Budget</span><span class="val">${fmtPaise(c.campaignBudgetPaise)}</span></div>
+                  <div class="detail-row"><span class="lbl">Reserved Budget</span><span class="val">${fmtPaise(c.reservedBudgetPaise)}</span></div>
+                  <div class="detail-row"><span class="lbl">Spent Budget</span><span class="val">${fmtPaise(c.spentBudgetPaise)}</span></div>
+                  <div class="detail-row"><span class="lbl">Remaining Budget</span><span class="val val-green">${fmtPaise(c.remainingBudgetPaise)}</span></div>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="detail-box">
+                  <div class="detail-row"><span class="lbl">Description</span><span class="val">${c.description}</span></div>
+                  <div class="detail-row"><span class="lbl">Redemptions</span><span class="val">${c.usageCount || 0} / ${c.usageLimit} (Max 1 per customer)</span></div>
+                  <div class="detail-row"><span class="lbl">Movie Eligibility</span><span class="val">${c.movieScope === 'selected' ? (c.applicableMovies || []).map(m => m.title).join(', ') : 'All Movies'}</span></div>
+                  <div class="detail-row"><span class="lbl">Theater Eligibility</span><span class="val">${c.theaterScope === 'selected' ? (c.applicableTheaters || []).map(t => t.name).join(', ') : 'All Theaters'}</span></div>
+                  <div class="detail-row"><span class="lbl">First-Time Customer Only</span><span class="val">${c.firstTimeCustomerOnly ? 'Yes' : 'No'}</span></div>
+                </div>
+              </div>
+            </div>
+          `;
+          dtlModal.show();
+          return;
+        }
+
+        const usgBtn = e.target.closest(".btn-usage-coupon");
+        if (usgBtn) {
+          document.getElementById("usgCode").textContent = usgBtn.dataset.code || "";
+          const res = await fetch(`/admin/coupons/${encodeURIComponent(usgBtn.dataset.id)}/usage`);
+          const data = await res.json();
+          const tbody = document.getElementById("usgBody");
+          const rows = data.usages || [];
+          if (rows.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted-gf">No usage records yet.</td></tr>';
+          } else {
+            tbody.innerHTML = rows.map(u => `
+              <tr>
+                <td>
+                  <div class="fw-semibold">${u.customer ? u.customer.name : '—'}</div>
+                  <small class="text-muted-gf">${u.customer ? u.customer.email : ''}</small>
+                </td>
+                <td class="font-monospace fw-semibold">${u.bookingReference}</td>
+                <td class="fw-semibold">${fmtPaise(u.discountAmountPaise)}</td>
+                <td><span class="status-badge neutral text-capitalize">${u.reservationStatus}</span></td>
+                <td><span class="status-badge ${u.redemptionStatus === 'redeemed' ? 'green' : 'amber'} text-capitalize">${u.redemptionStatus}</span></td>
+                <td class="small text-muted-gf">${new Date(u.redeemedAt || u.reservedAt || u.createdAt).toLocaleString('en-IN')}</td>
+              </tr>
+            `).join("");
+          }
+          usgModal.show();
+          return;
+        }
+
+        const toggleBtn = e.target.closest(".btn-toggle-coupon");
+        if (toggleBtn) {
+          const res = await fetch(`/admin/coupons/${encodeURIComponent(toggleBtn.dataset.id)}/status`, { method: "POST" });
+          const data = await res.json();
+          if (data.success) {
+            window.location.reload();
+          } else {
+            alertBox.className = "alert alert-danger mb-4";
+            alertBox.textContent = data.message;
+            alertBox.classList.remove("d-none");
+          }
+          return;
+        }
+
+        const delBtn = e.target.closest(".btn-delete-coupon");
+        if (delBtn) {
+          const confirmed = await window.gfConfirm({
+            title: "Delete Coupon",
+            message: `Delete coupon ${delBtn.dataset.code}? This cannot be undone.`,
+            confirmText: "Delete",
+            confirmClass: "btn-danger",
+          });
+          if (!confirmed) return;
+          const res = await fetch(`/admin/coupons/${encodeURIComponent(delBtn.dataset.id)}/delete`, { method: "POST" });
+          const data = await res.json();
+          if (data.success) {
+            window.location.reload();
+          } else {
+            alertBox.className = "alert alert-danger mb-4";
+            alertBox.textContent = data.message;
+            alertBox.classList.remove("d-none");
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

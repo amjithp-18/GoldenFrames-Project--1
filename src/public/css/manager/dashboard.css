@@ -583,9 +583,9 @@ body {
 }
 
 .circular-chart-wrapper svg {
-  transform: rotate(-90deg);
   width: 100%;
   height: 100%;
+  display: block;
 }
 
 .circle-bg {
@@ -600,8 +600,9 @@ body {
   stroke-width: 3.8;
   stroke-linecap: round;
   stroke-dasharray: 100, 100;
-  stroke-dashoffset: 24;
-  transition: stroke-dashoffset 1s ease-in-out;
+  stroke-dashoffset: 100;
+  opacity: 0;
+  transition: stroke-dashoffset 0.8s ease-in-out, opacity 0.25s ease;
 }
 
 .chart-center-content {

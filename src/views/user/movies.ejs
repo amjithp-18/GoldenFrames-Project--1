@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= typeof title !== 'undefined' ? title : 'Explore Movies | GoldenFrames' %></title>
+    <meta name="description" content="Discover movies and find your next cinema experience. Browse now showing films, upcoming releases, ratings, and book tickets on GoldenFrames.">
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Navbar CSS -->
+    <link rel="stylesheet" href="/css/user/navbar.css">
+    <!-- Movies Page CSS -->
+    <link rel="stylesheet" href="/css/user/movies.css">
+</head>
+<body class="gf-movies-body">
+
+    <!-- Reusable Navbar Partial (includes location selector & modal) -->
+    <%- include("./partials/navbar") %>
+
+    <main class="gf-movies-page" id="mainContent">
+
+        <!-- Page Header -->
+        <header class="gf-movies-header">
+            <div class="gf-movies-title-row">
+                <div>
+                    <h1 class="gf-movies-heading">Explore <span>Movies</span></h1>
+                    <p class="gf-movies-subtitle">Discover movies and find your next cinema experience.</p>
+                </div>
+                <div>
+                    <span class="gf-movies-count-badge" id="moviesCountBadge" aria-live="polite">
+                        <i class="bi bi-film"></i>
+                        <span id="moviesCount"><%= typeof total !== 'undefined' ? total : (movies ? movies.length : 0) %></span> Movies
+                    </span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Search & Filters Controls Section -->
+        <section class="gf-movies-controls" aria-label="Movie search and filters">
+            <!-- Search Bar -->
+            <div class="gf-movies-search-wrap">
+                <i class="bi bi-search gf-movies-search-icon" aria-hidden="true"></i>
+                <input
+                    type="search"
+                    id="moviesSearchInput"
+                    class="gf-movies-search-input"
+                    placeholder="Search movies by title, genre, or keyword…"
+                    value="<%= typeof query !== 'undefined' ? query : '' %>"
+                    autocomplete="off"
+                    aria-label="Search movies by title"
+                >
+                <button
+                    type="button"
+                    class="gf-movies-search-clear <%= (typeof query !== 'undefined' && query) ? 'visible' : '' %>"
+                    id="moviesSearchClear"
+                    aria-label="Clear search query"
+                    title="Clear search"
+                >
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <!-- Filters Grid -->
+            <div class="gf-movies-filters-row">
+                <!-- Genre Filter -->
+                <div class="gf-filter-group">
+                    <label for="filterGenre" class="gf-filter-label">Genre</label>
+                    <select id="filterGenre" class="gf-filter-select" aria-label="Filter by genre">
+                        <option value="">All Genres</option>
+                        <% if (typeof genres !== 'undefined' && Array.isArray(genres)) { %>
+                            <% genres.forEach(function(g) { %>
+                                <option value="<%= g %>" <%= (typeof genre !== 'undefined' && genre.toLowerCase() === g.toLowerCase()) ? 'selected' : '' %>>
+                                    <%= g %>
+                                </option>
+                            <% }); %>
+                        <% } %>
+                    </select>
+                </div>
+
+                <!-- Language Filter -->
+                <div class="gf-filter-group">
+                    <label for="filterLang" class="gf-filter-label">Language</label>
+                    <select id="filterLang" class="gf-filter-select" aria-label="Filter by language">
+                        <option value="">All Languages</option>
+                        <%
+                            const defaultLangs = ['English', 'Hindi', 'Malayalam', 'Tamil', 'Telugu'];
+                            const dbLangs = (typeof languages !== 'undefined' && Array.isArray(languages)) ? languages : [];
+                            const allLangsSet = new Set([...dbLangs, ...defaultLangs]);
+                            if (typeof lang !== 'undefined' && lang && lang.trim()) {
+                                allLangsSet.add(lang.trim());
+                            }
+                            const allLangs = Array.from(allLangsSet).sort();
+                            const currentLang = (typeof lang !== 'undefined' && lang) ? lang.trim().toLowerCase() : '';
+                        %>
+                        <% allLangs.forEach(function(l) { %>
+                            <option value="<%= l %>" <%= (currentLang && currentLang === l.toLowerCase()) ? 'selected' : '' %>>
+                                <%= l %>
+                            </option>
+                        <% }); %>
+                    </select>
+                </div>
+
+                <!-- Release Status Filter -->
+                <div class="gf-filter-group">
+                    <label for="filterStatus" class="gf-filter-label">Status</label>
+                    <select id="filterStatus" class="gf-filter-select" aria-label="Filter by release status">
+                        <option value="">All Statuses</option>
+                        <option value="now_showing" <%= (typeof status !== 'undefined' && status === 'now_showing') ? 'selected' : '' %>>Now Showing</option>
+                        <option value="coming_soon" <%= (typeof status !== 'undefined' && status === 'coming_soon') ? 'selected' : '' %>>Coming Soon</option>
+                    </select>
+                </div>
+
+                <!-- Rating Filter -->
+                <div class="gf-filter-group">
+                    <label for="filterRating" class="gf-filter-label">Minimum Rating</label>
+                    <select id="filterRating" class="gf-filter-select" aria-label="Filter by minimum rating">
+                        <option value="">All Ratings</option>
+                        <option value="7" <%= (typeof minRating !== 'undefined' && minRating === '7') ? 'selected' : '' %>>7+ Stars</option>
+                        <option value="8" <%= (typeof minRating !== 'undefined' && minRating === '8') ? 'selected' : '' %>>8+ Stars</option>
+                        <option value="9" <%= (typeof minRating !== 'undefined' && minRating === '9') ? 'selected' : '' %>>9+ Stars</option>
+                    </select>
+                </div>
+
+                <!-- Sort By -->
+                <div class="gf-filter-group">
+                    <label for="filterSort" class="gf-filter-label">Sort By</label>
+                    <select id="filterSort" class="gf-filter-select" aria-label="Sort movies by">
+                        <option value="newest" <%= (typeof sort === 'undefined' || sort === 'newest') ? 'selected' : '' %>>Newest Releases</option>
+                        <option value="oldest" <%= (typeof sort !== 'undefined' && sort === 'oldest') ? 'selected' : '' %>>Oldest Releases</option>
+                        <option value="rating" <%= (typeof sort !== 'undefined' && sort === 'rating') ? 'selected' : '' %>>Highest Rated</option>
+                        <option value="title_asc" <%= (typeof sort !== 'undefined' && (sort === 'title_asc' || sort === 'title')) ? 'selected' : '' %>>Title: A–Z</option>
+                        <option value="title_desc" <%= (typeof sort !== 'undefined' && sort === 'title_desc') ? 'selected' : '' %>>Title: Z–A</option>
+                    </select>
+                </div>
+
+                <!-- Action: Reset / Clear All -->
+                <div class="gf-filter-group gf-filter-actions">
+                    <button type="button" class="gf-btn-clear-filters" id="clearFiltersBtn" title="Reset all search and filter options">
+                        <i class="bi bi-arrow-counterclockwise"></i> Clear All
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Empty State (hidden when results exist) -->
+        <div class="gf-movies-empty" id="moviesEmptyState" style="<%= (!movies || movies.length === 0) ? 'display:block;' : 'display:none;' %>" role="status">
+            <div class="gf-movies-empty-icon">
+                <i class="bi bi-film"></i>
+            </div>
+            <h2 class="gf-movies-empty-title">No Movies Found</h2>
+            <p class="gf-movies-empty-text">We couldn't find any movies matching your current search or filter criteria. Try adjusting your search query or reset the filters.</p>
+            <button type="button" class="gf-movies-empty-btn" id="emptyResetBtn">
+                <i class="bi bi-arrow-counterclockwise"></i> Reset All Filters
+            </button>
+        </div>
+
+        <!-- Movie Cards Grid -->
+        <div class="gf-movies-grid" id="moviesGrid" role="list" aria-label="Explore Movies Grid">
+            <% if (typeof movies !== 'undefined' && movies && movies.length > 0) { %>
+                <% movies.forEach(function(movie) { %>
+                    <article class="gf-movie-card" data-id="<%= movie._id %>" role="listitem">
+                        <!-- Poster Wrap -->
+                        <div class="gf-movie-card-poster-wrap">
+                            <img src="<%= movie.poster || '/images/hero-banner.png' %>"
+                                 alt="<%= movie.title %> poster"
+                                 class="gf-movie-card-poster"
+                                 loading="lazy"
+                                 onerror="this.onerror=null; this.src='/images/hero-banner.png';">
+                            <div class="gf-movie-card-overlay"></div>
+
+                            <% if (movie.rating && movie.rating > 0) { %>
+                                <div class="gf-movie-card-rating" title="Rating: <%= Number(movie.rating).toFixed(1) %>/10">
+                                    <i class="bi bi-star-fill"></i>
+                                    <span><%= Number(movie.rating).toFixed(1) %></span>
+                                </div>
+                            <% } %>
+
+                            <%
+                                const isComingSoon = movie.releaseDate && new Date(movie.releaseDate) > new Date();
+                            %>
+                            <% if (isComingSoon) { %>
+                                <span class="gf-movie-card-status gf-status-coming-soon">Coming Soon</span>
+                            <% } else { %>
+                                <span class="gf-movie-card-status gf-status-now-showing">Now Showing</span>
+                            <% } %>
+                        </div>
+
+                        <!-- Card Body -->
+                        <div class="gf-movie-card-body">
+                            <div>
+                                <h3 class="gf-movie-card-title" title="<%= movie.title %>">
+                                    <%= movie.title %>
+                                </h3>
+
+                                <div class="gf-movie-card-genres" title="<%= Array.isArray(movie.genres) ? movie.genres.join(' • ') : '' %>">
+                                    <%= Array.isArray(movie.genres) && movie.genres.length > 0 ? movie.genres.join(' • ') : 'Cinema' %>
+                                </div>
+
+                                <div class="gf-movie-card-meta">
+                                    <% if (movie.language) { %>
+                                        <span><%= movie.language %></span>
+                                        <span class="gf-movie-card-meta-dot">&bull;</span>
+                                    <% } %>
+
+                                    <% if (movie.runtime && movie.runtime > 0) { %>
+                                        <%
+                                            const h = Math.floor(movie.runtime / 60);
+                                            const m = movie.runtime % 60;
+                                            const runtimeText = h > 0 ? (h + 'h ' + (m > 0 ? m + 'm' : '')) : (m + 'm');
+                                        %>
+                                        <span><%= runtimeText %></span>
+                                        <span class="gf-movie-card-meta-dot">&bull;</span>
+                                    <% } %>
+
+                                    <% if (movie.releaseDate) { %>
+                                        <% const yr = new Date(movie.releaseDate).getFullYear(); %>
+                                        <% if (!isNaN(yr)) { %>
+                                            <span><%= yr %></span>
+                                        <% } %>
+                                    <% } %>
+                                </div>
+                            </div>
+
+                            <a href="/movies/<%= movie._id %>" class="gf-movie-card-btn" title="Book tickets for <%= movie.title %>">
+                                <i class="bi bi-ticket-perforated-fill"></i>
+                                <span>Book Tickets</span>
+                            </a>
+                        </div>
+                    </article>
+                <% }); %>
+            <% } %>
+        </div>
+
+        <!-- Server-rendered Pagination Controls -->
+        <nav class="gf-pagination-wrap" id="paginationWrap" aria-label="Movie pagination">
+            <% if (typeof totalPages !== 'undefined' && totalPages > 1) { %>
+                <button type="button" class="gf-page-btn <%= page <= 1 ? 'disabled' : '' %>" data-page="<%= page - 1 %>" aria-label="Previous page">
+                    <i class="bi bi-chevron-left"></i>
+                </button>
+
+                <%
+                    const maxButtons = 5;
+                    let startPage = Math.max(1, page - 2);
+                    let endPage = Math.min(totalPages, startPage + maxButtons - 1);
+                    if (endPage - startPage < maxButtons - 1) {
+                        startPage = Math.max(1, endPage - maxButtons + 1);
+                    }
+                %>
+
+                <% if (startPage > 1) { %>
+                    <button type="button" class="gf-page-btn" data-page="1">1</button>
+                    <% if (startPage > 2) { %>
+                        <span class="gf-pagination-info">&hellip;</span>
+                    <% } %>
+                <% } %>
+
+                <% for (let p = startPage; p <= endPage; p++) { %>
+                    <button type="button" class="gf-page-btn <%= p === page ? 'active' : '' %>" data-page="<%= p %>"><%= p %></button>
+                <% } %>
+
+                <% if (endPage < totalPages) { %>
+                    <% if (endPage < totalPages - 1) { %>
+                        <span class="gf-pagination-info">&hellip;</span>
+                    <% } %>
+                    <button type="button" class="gf-page-btn" data-page="<%= totalPages %>"><%= totalPages %></button>
+                <% } %>
+
+                <button type="button" class="gf-page-btn <%= page >= totalPages ? 'disabled' : '' %>" data-page="<%= page + 1 %>" aria-label="Next page">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+
+                <span class="gf-pagination-info ms-2">Page <%= page %> of <%= totalPages %></span>
+            <% } %>
+        </nav>
+
+    </main>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Movies Client-side Script -->
+    <script src="/js/user/movies.js" defer></script>
+</body>
+</html>

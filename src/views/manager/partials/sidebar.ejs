@@ -20,12 +20,6 @@
         </a>
       </li>
       <li class="nav-item">
-        <a href="/manager/screens" class="nav-link <%= typeof currentPage !== 'undefined' && currentPage === 'screens' ? 'active' : '' %>">
-          <i class="fa-solid fa-desktop"></i>
-          <span>Screens</span>
-        </a>
-      </li>
-      <li class="nav-item">
         <a href="/manager/seat-layouts" class="nav-link <%= typeof currentPage !== 'undefined' && currentPage === 'seat-layouts' ? 'active' : '' %>">
           <i class="fa-solid fa-cubes-stacked"></i>
           <span>Seat Layouts</span>
@@ -35,6 +29,24 @@
         <a href="/manager/shows" class="nav-link <%= typeof currentPage !== 'undefined' && currentPage === 'shows' ? 'active' : '' %>">
           <i class="fa-regular fa-calendar-days"></i>
           <span>Shows</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="/manager/scanner/access" class="nav-link <%= typeof currentPage !== 'undefined' && currentPage === 'scanner-access' ? 'active' : '' %>">
+          <i class="fa-solid fa-qrcode"></i>
+          <span>Scanner Access</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="/manager/scanner/history" class="nav-link <%= typeof currentPage !== 'undefined' && currentPage === 'scanner-history' ? 'active' : '' %>">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span>Verification Logs</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="/manager/earnings" class="nav-link <%= typeof currentPage !== 'undefined' && currentPage === 'earnings' ? 'active' : '' %>">
+          <i class="fa-solid fa-indian-rupee-sign"></i>
+          <span>Earnings</span>
         </a>
       </li>
       <li class="nav-item">

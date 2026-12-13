@@ -84,19 +84,10 @@
                     <input type="text" name="name" id="edit-fullname" class="form-control" value="<%= manager.name %>" required>
                     <div class="invalid-feedback" id="nameError">Please enter a valid full name.</div>
                   </div>
-                  <div class="col-md-6">
+                  <div class="col-md-12">
                     <label for="edit-phone" class="form-label text-muted small font-weight-medium">Phone Number</label>
                     <input type="tel" name="phone" id="edit-phone" class="form-control" value="<%= manager.phone || '' %>">
                     <div class="invalid-feedback">Please enter a valid phone number.</div>
-                  </div>
-                  <div class="col-md-6">
-                    <label for="edit-gender" class="form-label text-muted small font-weight-medium">Gender</label>
-                    <select name="gender" id="edit-gender" class="form-select">
-                      <option value="" disabled <%= !manager.gender ? "selected" : "" %>>Select Gender</option>
-                      <option value="Male" <%= manager.gender === 'Male' ? 'selected' : '' %>>Male</option>
-                      <option value="Female" <%= manager.gender === 'Female' ? 'selected' : '' %>>Female</option>
-                      <option value="Other" <%= manager.gender === 'Other' ? 'selected' : '' %>>Other</option>
-                    </select>
                   </div>
                 </div>
                 <div class="mt-4 text-end">

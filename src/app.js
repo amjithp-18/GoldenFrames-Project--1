@@ -1,15 +1,21 @@
 const express = require("express");
 const path = require("path");
 const session = require("express-session");
+const cookieParser = require("cookie-parser");
 const app = express()
 const passport = require("./config/passport");
 const authRoutes = require("./routes/authRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const managerRoutes = require("./routes/managerRoutes");
-const authController = require("./controllers/authController")
+const scannerRoutes = require("./routes/scannerRoutes");
+const apiRoutes = require("./routes/apiRoutes");
+const authController = require("./controllers/authController");
+const { checkManagerBlocked, checkUserBlocked } = require("./middleware/checkBlocked");
 const nocache = require("nocache");
 
+
 app.use(nocache());
+app.use(cookieParser());
 
 
 
@@ -66,7 +72,11 @@ app.use((req, res, next) => {
 
 
 // Middleware
-app.use(express.json());
+app.use(express.json({
+    verify: (req, res, buf) => {
+        req.rawBody = buf;
+    }
+}));
 app.use(express.urlencoded({ extended: true }));
 
 
@@ -76,7 +86,9 @@ app.use(passport.session());
 
 
 app.use("/admin", adminRoutes);
-app.use("/manager", managerRoutes);
+app.use("/manager", checkManagerBlocked, managerRoutes);
+app.use("/scanner", scannerRoutes);
+app.use("/api", apiRoutes);
 
 
 
@@ -94,10 +106,12 @@ app.set("views", path.join(__dirname, "views"));
 // app.use("/", authController.loadHome);
 app.use("/", authRoutes);
 
+
 // Test Route / Redirect
 app.get("/", (req, res) => {
     res.redirect("/user/home");
 });
+
 
 
 module.exports = app;

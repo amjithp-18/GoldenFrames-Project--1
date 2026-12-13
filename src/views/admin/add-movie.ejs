@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Movie — GoldenFrames Admin</title>
+  <meta name="description" content="Search TMDB catalog and add new movies to GoldenFrames cinema platform.">
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <!-- Google Fonts: Poppins & Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Add Movie Stylesheet -->
+  <link rel="stylesheet" href="/css/admin/add-movie.css">
+</head>
+
+<body>
+
+  <div class="app-shell">
+
+    <!-- Admin Sidebar -->
+    <%- include('partials/sidebar', { currentPage: 'movies', pendingCount: typeof pendingCount !== 'undefined' ? pendingCount : 0 }) %>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left d-flex align-items-center gap-3">
+          <button class="sidebar-toggle-btn d-lg-none" id="sidebarToggle" aria-label="Toggle Navigation Sidebar">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <% const isEditMode = typeof editMovie !== 'undefined' && editMovie; %>
+          <div class="page-title-badge">
+            <h1 class="page-title"><%= isEditMode ? 'Edit Movie' : 'Add Movie' %></h1>
+            <span class="page-sub"><%= isEditMode ? 'Edit Manual Movie Entry' : 'TMDB Cinema Catalog Integration' %></span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="topbar-stats d-none d-md-flex">
+            <span class="stats-pill">
+              <i class="fa-solid fa-film text-warning"></i>
+              <span>Library Movies: <strong id="totalMoviesCount"><%= typeof totalMovies !== 'undefined' ? totalMovies : 0 %></strong></span>
+            </span>
+          </div>
+          <div class="avatar-circle" title="Administrator">
+            AD
+          </div>
+        </div>
+      </header>
+
+      <!-- Scrollable Content Area -->
+      <main class="content-scroll">
+
+        <!-- Creation Mode Switcher -->
+        <div class="mode-switcher-wrap">
+          <% if (!isEditMode) { %>
+          <div class="mode-switcher" role="tablist" aria-label="Movie Creation Method">
+            <button type="button" class="mode-tab-btn active" id="tabTmdbBtn" role="tab" aria-selected="true">
+              <i class="fa-solid fa-cloud-arrow-down"></i>
+              <span>Import from TMDB</span>
+            </button>
+            <button type="button" class="mode-tab-btn" id="tabManualBtn" role="tab" aria-selected="false">
+              <i class="fa-solid fa-pen-to-square"></i>
+              <span>Add Manually</span>
+            </button>
+          </div>
+          <% } else { %>
+          <div></div>
+          <% } %>
+
+          <a href="/admin/movies/manage" class="btn-back-movies">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Movies</span>
+          </a>
+        </div>
+
+        <!-- ==================== OPTION 1: TMDB IMPORT ==================== -->
+        <div id="tmdbModeSection" style="<%= isEditMode ? 'display: none;' : '' %>">
+
+        <!-- Search Bar Section -->
+        <section class="search-section" aria-label="TMDB Movie Search">
+          <div class="search-container">
+            <form id="movieSearchForm" class="search-form" onsubmit="return false;">
+              <div class="search-input-wrapper">
+                <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+                <input
+                  type="text"
+                  id="movieSearchInput"
+                  class="search-input"
+                  placeholder="Search movies (TMDB)..."
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-label="Search movies from TMDB"
+                >
+                <button
+                  type="button"
+                  id="clearSearchBtn"
+                  class="clear-input-btn"
+                  style="display: none;"
+                  aria-label="Clear search input"
+                >
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+              <button type="submit" id="searchSubmitBtn" class="btn-gold-search">
+                <i class="fa-solid fa-search me-1"></i>
+                <span>Search</span>
+              </button>
+            </form>
+
+            <div class="search-meta-bar">
+              <div class="search-hints" id="searchHint">
+                <i class="fa-solid fa-circle-info me-1 text-muted"></i>
+                <span>Type movie title (e.g. "Oppenheimer", "Dune", "Avatar") or press Enter</span>
+              </div>
+              <div class="search-status" id="searchStatusText" style="display: none;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dynamic Results Section -->
+        <section class="results-section" aria-label="Search Results">
+
+          <!-- Initial / Idle State -->
+          <div class="state-container" id="stateInitial">
+            <div class="state-card">
+              <div class="state-icon-box idle-icon">
+                <i class="fa-solid fa-clapperboard"></i>
+              </div>
+              <h3 class="state-title">Discover and Add Movies</h3>
+              <p class="state-desc">Search through millions of films from TMDB. Preview posters, backdrops, ratings, release dates and add them directly to GoldenFrames with one click.</p>
+              <div class="quick-tags">
+                <span class="quick-tag-label">Popular Searches:</span>
+                <button type="button" class="quick-chip" data-search="Interstellar">Interstellar</button>
+                <button type="button" class="quick-chip" data-search="Inception">Inception</button>
+                <button type="button" class="quick-chip" data-search="The Dark Knight">The Dark Knight</button>
+                <button type="button" class="quick-chip" data-search="Gladiator">Gladiator</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Loading Skeleton State -->
+          <div class="skeleton-grid" id="stateLoading" style="display: none;" aria-live="polite">
+            <% for (let i = 0; i < 8; i++) { %>
+              <div class="skeleton-card">
+                <div class="skeleton-poster"></div>
+                <div class="skeleton-body">
+                  <div class="skeleton-line title"></div>
+                  <div class="skeleton-line sub"></div>
+                  <div class="skeleton-line btn"></div>
+                </div>
+              </div>
+            <% } %>
+          </div>
+
+          <!-- Empty State -->
+          <div class="state-container" id="stateEmpty" style="display: none;" role="status">
+            <div class="state-card empty-card">
+              <div class="state-icon-box empty-icon">
+                <i class="fa-solid fa-film-slash"></i>
+              </div>
+              <h3 class="state-title">No movies found</h3>
+              <p class="state-desc" id="emptyQueryText">We couldn't find any movies matching your search query. Please verify the spelling or try searching another title.</p>
+              <button type="button" class="btn-outline-gold" id="emptyResetBtn">
+                <i class="fa-solid fa-rotate-left me-1"></i> Clear Search
+              </button>
+            </div>
+          </div>
+
+          <!-- Error State -->
+          <div class="state-container" id="stateError" style="display: none;" role="alert">
+            <div class="state-card error-card">
+              <div class="state-icon-box error-icon">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+              </div>
+              <h3 class="state-title">Failed to fetch movies</h3>
+              <p class="state-desc" id="errorMessageText">An error occurred while connecting to the movie database. Please check your network connection and try again.</p>
+              <button type="button" class="btn-gold-search" id="retrySearchBtn">
+                <i class="fa-solid fa-arrows-rotate me-1"></i> Try Again
+              </button>
+            </div>
+          </div>
+
+          <!-- Movies Responsive Grid -->
+          <div class="movies-grid" id="moviesGrid" style="display: none;" role="list" aria-label="TMDB Search Results">
+            <!-- Dynamically populated by add-movie.js -->
+          </div>
+
+        </section>
+        </div>
+        <!-- ==================== END TMDB IMPORT ==================== -->
+
+        <!-- ==================== OPTION 2: ADD MANUALLY / EDIT MANUAL ==================== -->
+        <section id="manualModeSection" class="manual-movie-section" style="<%= isEditMode ? 'display: block;' : 'display: none;' %>" aria-label="<%= isEditMode ? 'Edit Movie' : 'Add Movie Manually' %>">
+
+          <div class="manual-header-bar">
+            <div>
+              <h2 class="manual-heading"><%= isEditMode ? 'Edit Movie' : 'Add Movie Manually' %></h2>
+              <p class="manual-subtext"><%= isEditMode ? ('Editing manual movie entry: ' + editMovie.title) : 'Create a new movie directly in the GoldenFrames catalog without TMDB import.' %></p>
+            </div>
+          </div>
+
+          <form id="manualMovieForm"
+                data-mode="<%= isEditMode ? 'edit' : 'create' %>"
+                data-has-poster="<%= isEditMode && editMovie.poster ? 'true' : 'false' %>"
+                action="<%= isEditMode ? ('/admin/movies/' + editMovie._id + '/edit') : '/admin/movies/manual' %>"
+                method="POST"
+                enctype="multipart/form-data"
+                novalidate>
+            <div class="row g-4">
+
+              <!-- Main Column: Basic Information, Movie Details, Movie Settings -->
+              <div class="col-lg-8">
+
+                <!-- Card 1: Basic Information -->
+                <div class="manual-card">
+                  <h3 class="manual-card-title">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>Basic Information</span>
+                  </h3>
+
+                  <div class="row g-3">
+                    <div class="col-12">
+                      <label for="manualTitle" class="gf-form-label">Movie Title <span class="text-danger">*</span></label>
+                      <input type="text" id="manualTitle" name="title" class="gf-form-control" placeholder="e.g., Interstellar, Leo, Dune: Part Two" value="<%= isEditMode ? (editMovie.title || '') : '' %>" required>
+                    </div>
+
+                    <div class="col-12">
+                      <label for="manualOverview" class="gf-form-label">Overview / Synopsis <span class="text-danger">*</span></label>
+                      <textarea id="manualOverview" name="overview" rows="4" class="gf-form-control" placeholder="Write a compelling synopsis for the movie..." required><%= isEditMode ? (editMovie.overview || '') : '' %></textarea>
+                    </div>
+
+                    <div class="col-md-4">
+                      <label for="manualReleaseDate" class="gf-form-label">Release Date <span class="text-danger">*</span></label>
+                      <input type="date" id="manualReleaseDate" name="releaseDate" class="gf-form-control" value="<%= isEditMode && editMovie.releaseDate ? new Date(editMovie.releaseDate).toISOString().slice(0, 10) : '' %>" required>
+                    </div>
+
+                    <div class="col-md-4">
+                      <label for="manualRuntime" class="gf-form-label">Runtime (Minutes) <span class="text-danger">*</span></label>
+                      <input type="number" id="manualRuntime" name="runtime" class="gf-form-control" min="1" placeholder="e.g., 148" value="<%= isEditMode && editMovie.runtime ? editMovie.runtime : '' %>" required>
+                    </div>
+
+                    <div class="col-md-4">
+                      <label for="manualLanguage" class="gf-form-label">Language <span class="text-danger">*</span></label>
+                      <input type="text" id="manualLanguage" name="language" class="gf-form-control" placeholder="e.g., English, Malayalam, Hindi" value="<%= isEditMode ? (editMovie.language || '') : '' %>" required>
+                    </div>
+
+                    <div class="col-md-6">
+                      <label for="manualCertification" class="gf-form-label">Certification</label>
+                      <% const certVal = isEditMode ? (editMovie.certification || '') : ''; %>
+                      <select id="manualCertification" name="certification" class="gf-form-control">
+                        <option value="" <%= certVal === '' ? 'selected' : '' %>>Select Certification (Optional)</option>
+                        <option value="U" <%= certVal === 'U' ? 'selected' : '' %>>U (Universal)</option>
+                        <option value="UA" <%= certVal === 'UA' ? 'selected' : '' %>>UA (Parental Guidance)</option>
+                        <option value="A" <%= certVal === 'A' ? 'selected' : '' %>>A (Adults Only)</option>
+                        <option value="S" <%= certVal === 'S' ? 'selected' : '' %>>S (Restricted)</option>
+                        <option value="G" <%= certVal === 'G' ? 'selected' : '' %>>G</option>
+                        <option value="PG" <%= certVal === 'PG' ? 'selected' : '' %>>PG</option>
+                        <option value="PG-13" <%= certVal === 'PG-13' ? 'selected' : '' %>>PG-13</option>
+                        <option value="R" <%= certVal === 'R' ? 'selected' : '' %>>R</option>
+                      </select>
+                    </div>
+
+                    <div class="col-md-6">
+                      <label for="manualCountry" class="gf-form-label">Country</label>
+                      <input type="text" id="manualCountry" name="country" class="gf-form-control" placeholder="e.g., India, United States" value="<%= isEditMode ? (editMovie.country || '') : '' %>">
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Card 2: Movie Details -->
+                <div class="manual-card">
+                  <h3 class="manual-card-title">
+                    <i class="fa-solid fa-clapperboard"></i>
+                    <span>Movie Details</span>
+                  </h3>
+
+                  <div class="row g-3">
+                    <div class="col-12">
+                      <label class="gf-form-label">Genres <span class="text-muted fw-normal">(Select one or more)</span></label>
+                      <div class="genre-chips-grid">
+                        <% const genreOptions = ['Action', 'Adventure', 'Animation', 'Comedy', 'Crime', 'Documentary', 'Drama', 'Family', 'Fantasy', 'History', 'Horror', 'Music', 'Mystery', 'Romance', 'Sci-Fi', 'Thriller', 'War', 'Western']; %>
+                        <% const selectedGenres = isEditMode && Array.isArray(editMovie.genres) ? editMovie.genres : []; %>
+                        <% genreOptions.forEach((g, i) => { %>
+                          <input type="checkbox" class="genre-checkbox-input" id="genre_<%= i %>" name="genres" value="<%= g %>" <%= selectedGenres.includes(g) ? 'checked' : '' %>>
+                          <label class="genre-chip-label" for="genre_<%= i %>"><%= g %></label>
+                        <% }); %>
+                      </div>
+                    </div>
+
+                    <div class="col-md-6">
+                      <label for="manualDirector" class="gf-form-label">Director</label>
+                      <input type="text" id="manualDirector" name="director" class="gf-form-control" placeholder="e.g., Christopher Nolan" value="<%= isEditMode ? (editMovie.director || '') : '' %>">
+                    </div>
+
+                    <div class="col-md-6">
+                      <label for="manualProductionCompanies" class="gf-form-label">Production Companies</label>
+                      <input type="text" id="manualProductionCompanies" name="productionCompanies" class="gf-form-control" placeholder="e.g., Syncopy, Warner Bros." value="<%= isEditMode && Array.isArray(editMovie.productionCompanies) ? editMovie.productionCompanies.join(', ') : '' %>">
+                      <div class="gf-form-hint">Separate multiple companies with commas.</div>
+                    </div>
+
+                    <div class="col-12">
+                      <label for="castMemberInput" class="gf-form-label">Cast Members</label>
+                      <div class="cast-input-row">
+                        <input type="text" id="castMemberInput" class="gf-form-control" placeholder="Type actor name and click Add (or press Enter)">
+                        <button type="button" id="addCastBtn" class="btn-add-cast">
+                          <i class="fa-solid fa-plus"></i>
+                          <span>Add</span>
+                        </button>
+                      </div>
+                      <div class="cast-chips-list" id="castChipsList" data-initial-cast="<%= isEditMode && Array.isArray(editMovie.cast) ? JSON.stringify(editMovie.cast) : '[]' %>"></div>
+                    </div>
+
+                    <div class="col-12">
+                      <label for="manualTrailerUrl" class="gf-form-label">Trailer URL</label>
+                      <input type="url" id="manualTrailerUrl" name="trailerUrl" class="gf-form-control" placeholder="https://www.youtube.com/watch?v=..." value="<%= isEditMode ? (editMovie.trailerUrl || '') : '' %>">
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Card 3: Movie Settings -->
+                <div class="manual-card">
+                  <h3 class="manual-card-title">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Movie Settings</span>
+                  </h3>
+
+                  <div class="setting-toggle-row">
+                    <div class="setting-toggle-info">
+                      <strong>Active Status</strong>
+                      <small>Active movies are visible in the catalog and eligible for show scheduling.</small>
+                    </div>
+                    <div class="form-check form-switch gf-switch m-0">
+                      <input class="form-check-input" type="checkbox" role="switch" id="manualIsActive" name="isActive" <%= (!isEditMode || editMovie.isActive !== false) ? 'checked' : '' %>>
+                    </div>
+                  </div>
+
+                  <div class="setting-toggle-row">
+                    <div class="setting-toggle-info">
+                      <strong>Featured Movie</strong>
+                      <small>Highlight this movie in featured carousels and hero banners.</small>
+                    </div>
+                    <div class="form-check form-switch gf-switch m-0">
+                      <input class="form-check-input" type="checkbox" role="switch" id="manualIsFeatured" name="isFeatured" <%= (isEditMode && editMovie.isFeatured) ? 'checked' : '' %>>
+                    </div>
+                  </div>
+
+                  <div class="setting-toggle-row">
+                    <div class="setting-toggle-info">
+                      <strong>Trending Movie</strong>
+                      <small>Display this movie under the trending section on the user homepage.</small>
+                    </div>
+                    <div class="form-check form-switch gf-switch m-0">
+                      <input class="form-check-input" type="checkbox" role="switch" id="manualIsTrending" name="isTrending" <%= (isEditMode && editMovie.isTrending) ? 'checked' : '' %>>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Secondary Column: Movie Images & Save Actions -->
+              <div class="col-lg-4">
+
+                <!-- Card 4: Movie Images -->
+                <div class="manual-card">
+                  <h3 class="manual-card-title">
+                    <i class="fa-solid fa-images"></i>
+                    <span>Movie Images</span>
+                  </h3>
+
+                  <!-- Poster Upload (Required) -->
+                  <div class="image-upload-group">
+                    <label class="gf-form-label">Movie Poster <span class="text-danger">*</span></label>
+                    <input type="file" id="manualPosterInput" name="poster" accept="image/*" hidden>
+
+                    <div class="upload-preview-frame poster-frame" id="posterPreviewFrame" tabindex="0" role="button" aria-label="Upload movie poster">
+                      <div class="upload-placeholder" id="posterPlaceholder" style="<%= (isEditMode && editMovie.poster) ? 'display: none;' : '' %>">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span>Upload Poster</span>
+                        <small>2:3 Portrait • Max 5MB</small>
+                      </div>
+                      <img src="<%= (isEditMode && editMovie.poster) ? editMovie.poster : '' %>" alt="Poster Preview" id="posterPreviewImg" class="preview-img-el" style="<%= (isEditMode && editMovie.poster) ? 'display: block;' : '' %>">
+                    </div>
+
+                    <div class="upload-actions-bar">
+                      <button type="button" id="replacePosterBtn" class="btn-upload-replace" style="<%= (isEditMode && editMovie.poster) ? 'display: inline-flex;' : 'display: none;' %>">
+                        <i class="fa-solid fa-rotate"></i> Replace Poster
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Backdrop Upload (Optional) -->
+                  <div class="image-upload-group">
+                    <label class="gf-form-label">Backdrop Banner <span class="text-muted fw-normal">(Optional)</span></label>
+                    <input type="file" id="manualBackdropInput" name="backdrop" accept="image/*" hidden>
+                    <input type="hidden" id="removeBackdropFlag" name="removeBackdrop" value="false">
+
+                    <div class="upload-preview-frame backdrop-frame" id="backdropPreviewFrame" tabindex="0" role="button" aria-label="Upload movie backdrop">
+                      <div class="upload-placeholder" id="backdropPlaceholder" style="<%= (isEditMode && editMovie.backdrop) ? 'display: none;' : '' %>">
+                        <i class="fa-solid fa-panorama"></i>
+                        <span>Upload Backdrop</span>
+                        <small>16:9 Landscape • Max 5MB</small>
+                      </div>
+                      <img src="<%= (isEditMode && editMovie.backdrop) ? editMovie.backdrop : '' %>" alt="Backdrop Preview" id="backdropPreviewImg" class="preview-img-el" style="<%= (isEditMode && editMovie.backdrop) ? 'display: block;' : '' %>">
+                    </div>
+
+                    <div class="upload-actions-bar">
+                      <button type="button" id="replaceBackdropBtn" class="btn-upload-replace" style="<%= (isEditMode && editMovie.backdrop) ? 'display: inline-flex;' : 'display: none;' %>">
+                        <i class="fa-solid fa-rotate"></i> Replace
+                      </button>
+                      <button type="button" id="removeBackdropBtn" class="btn-upload-remove" style="<%= (isEditMode && editMovie.backdrop) ? 'display: inline-flex;' : 'display: none;' %>">
+                        <i class="fa-solid fa-trash-can"></i> Remove
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Card 5: Actions -->
+                <div class="manual-card">
+                  <div class="d-grid gap-2">
+                    <button type="submit" id="btnSaveManualMovie" class="btn-save-movie w-100">
+                      <i class="fa-solid fa-check"></i>
+                      <span><%= isEditMode ? 'Update Movie' : 'Save Movie' %></span>
+                    </button>
+                    <a href="/admin/movies/manage" class="btn-cancel-movie w-100">
+                      Cancel
+                    </a>
+                  </div>
+                </div>
+
+              </div>
+
+            </div>
+          </form>
+
+        </section>
+        <!-- ==================== END ADD MANUALLY ==================== -->
+
+      </main>
+
+    </div>
+
+  </div>
+
+  <!-- ===================== MOVIE PREVIEW MODAL ===================== -->
+  <div class="modal fade gf-movie-modal" id="moviePreviewModal" tabindex="-1" aria-labelledby="modalMovieTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content gf-modal-content">
+
+        <!-- Modal Header with Backdrop Banner -->
+        <div class="modal-backdrop-wrap" id="modalBackdropWrap">
+          <img src="" alt="Movie Backdrop" id="modalBackdropImg" class="modal-backdrop-img">
+          <div class="modal-backdrop-overlay"></div>
+          <button type="button" class="modal-close-btn" data-bs-dismiss="modal" aria-label="Close modal">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+          <div class="modal-backdrop-badge" id="modalBackdropRating">
+            <i class="fa-solid fa-star text-warning"></i>
+            <span id="modalRatingText">0.0</span>
+          </div>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="modal-body gf-modal-body">
+          <div class="modal-movie-layout">
+
+            <!-- Poster Column -->
+            <div class="modal-poster-col">
+              <div class="modal-poster-frame">
+                <img src="" alt="Movie Poster" id="modalPosterImg" class="modal-poster-img">
+              </div>
+            </div>
+
+            <!-- Details Column -->
+            <div class="modal-details-col">
+              <div class="d-flex align-items-start justify-content-between gap-2">
+                <div>
+                  <h2 class="modal-movie-title" id="modalMovieTitle">Movie Title</h2>
+                  <div class="modal-meta-row">
+                    <span class="meta-pill" id="modalReleaseYear"><i class="fa-regular fa-calendar me-1"></i>Year</span>
+                    <span class="meta-pill" id="modalRuntime"><i class="fa-regular fa-clock me-1"></i>Runtime</span>
+                    <span class="meta-pill tmdb-id-pill" id="modalTmdbIdPill"><i class="fa-solid fa-hashtag me-1"></i>TMDB ID</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Genres Chips -->
+              <div class="modal-genres-wrap" id="modalGenresWrap">
+                <!-- Chips injected dynamically -->
+              </div>
+
+              <!-- Overview -->
+              <div class="modal-overview-section">
+                <h4 class="overview-heading">Overview</h4>
+                <p class="overview-text" id="modalOverviewText">No synopsis available for this film.</p>
+              </div>
+
+              <!-- Additional Details Table -->
+              <div class="modal-info-strip">
+                <div class="info-item">
+                  <span class="info-label">Release Date</span>
+                  <span class="info-val" id="modalExactDate">—</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">TMDB Rating</span>
+                  <span class="info-val" id="modalScoreVal">0 / 10</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">Database Status</span>
+                  <span class="info-val" id="modalDbStatus">Checking...</span>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Modal Footer Actions -->
+        <div class="modal-footer gf-modal-footer">
+          <button type="button" class="btn-modal-cancel" data-bs-dismiss="modal">
+            Cancel
+          </button>
+          <button type="button" class="btn-modal-confirm" id="confirmAddMovieBtn">
+            <span class="btn-spinner spinner-border spinner-border-sm me-2" style="display: none;" role="status"></span>
+            <i class="fa-solid fa-plus me-1" id="confirmBtnIcon"></i>
+            <span id="confirmBtnText">Confirm Add Movie</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1100;">
+    <div id="gfToast" class="toast gf-toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-icon-wrap" id="toastIconWrap">
+          <i class="fa-solid fa-check" id="toastIcon"></i>
+        </div>
+        <div class="toast-body gf-toast-body" id="toastMessage">
+          Movie added successfully
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 Bundle JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Add Movie Client JavaScript -->
+  <script src="/js/admin/add-movie.js"></script>
+  <script src="/js/admin/add-movie-manual.js"></script>
+
+</body>
+
+</html>

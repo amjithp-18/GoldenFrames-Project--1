@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title || 'Create Coupon — GoldenFrames Admin' %></title>
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --gf-navy: #10141f;
+      --gf-gold: #f2b544;
+      --gf-gold-dark: #d99e2b;
+      --gf-bg: #f4f5f7;
+      --gf-card: #ffffff;
+      --gf-border: #e7e8ec;
+      --gf-text: #1b1e27;
+      --gf-muted: #8b8f9a;
+      --gf-red: #e0574c;
+    }
+
+    * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+    h1, h2, h3, h4, h5, .brand { font-family: 'Poppins', sans-serif; }
+    html, body { height: 100%; background-color: var(--gf-bg); color: var(--gf-text); margin: 0; }
+
+    .app-shell { display: flex; min-height: 100vh; }
+    .main-content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+    .topbar {
+      background-color: var(--gf-card); border-bottom: 1px solid var(--gf-border);
+      padding: 0.95rem 1.75rem; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .topbar h4 { font-weight: 600; font-size: 1.15rem; margin: 0; }
+    .avatar-circle {
+      width: 34px; height: 34px; border-radius: 50%; background-color: var(--gf-navy); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 600;
+    }
+
+    .content-scroll { flex: 1; padding: 1.5rem 1.75rem 2.5rem; }
+    .panel {
+      background-color: var(--gf-card); border: 1px solid var(--gf-border);
+      border-radius: 12px; padding: 1.35rem 1.5rem; margin-bottom: 1.25rem;
+    }
+    .section-heading {
+      font-size: 0.95rem; font-weight: 700; color: var(--gf-navy);
+      padding-bottom: 0.65rem; margin-bottom: 1rem; border-bottom: 1px solid var(--gf-border);
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .form-label { font-size: 0.78rem; font-weight: 600; color: var(--gf-text); margin-bottom: 0.3rem; }
+    .form-control, .form-select {
+      background-color: #ffffff; border: 1px solid var(--gf-border); color: var(--gf-text);
+      border-radius: 8px; font-size: 0.84rem;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--gf-gold); box-shadow: 0 0 0 3px rgba(242, 181, 68, 0.15);
+    }
+    .form-control.is-invalid, .form-select.is-invalid, .selector-box.is-invalid {
+      border-color: var(--gf-red) !important;
+      box-shadow: 0 0 0 3px rgba(224, 87, 76, 0.12) !important;
+      background-image: none;
+    }
+    .field-error {
+      color: var(--gf-red);
+      font-size: 0.75rem;
+      font-weight: 500;
+      margin-top: 0.28rem;
+      display: none;
+    }
+    .field-error.visible {
+      display: block;
+    }
+    .selector-box {
+      max-height: 180px; overflow-y: auto; border: 1px solid var(--gf-border);
+      border-radius: 8px; padding: 0.65rem 0.85rem; background: #fafbfc;
+    }
+    .btn-gf-gold {
+      background-color: var(--gf-gold); color: var(--gf-navy); border: none;
+      border-radius: 8px; font-size: 0.85rem; font-weight: 700; padding: 0.6rem 1.35rem;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-gf-gold:hover { background-color: var(--gf-gold-dark); color: var(--gf-navy); }
+    .btn-gf-gold:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-header-action {
+      background-color: #ffffff; border: 1px solid var(--gf-border); color: var(--gf-text);
+      font-size: 0.82rem; font-weight: 600; padding: 0.5rem 1rem; border-radius: 8px;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-header-action:hover { background-color: var(--gf-bg); color: var(--gf-text); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <%- include("../partials/sidebar", { currentPage: 'coupons' }) %>
+
+    <main class="main-content">
+      <header class="topbar">
+        <h4><%= mode === 'edit' ? 'Edit Coupon' : 'Create Coupon' %></h4>
+        <div class="d-flex align-items-center gap-3">
+          <a href="/admin/coupons" class="btn-header-action">
+            <i class="fa-solid fa-arrow-left"></i> Back to Coupons
+          </a>
+          <div class="avatar-circle">A</div>
+        </div>
+      </header>
+
+      <div class="content-scroll">
+        <% if (typeof errorMessage !== 'undefined' && errorMessage) { %>
+          <div class="alert alert-danger mb-4"><%= errorMessage %></div>
+        <% } %>
+
+        <%
+          const fe = (typeof fieldErrors !== 'undefined' && fieldErrors) ? fieldErrors : {};
+          const val = (field, fallback = '') => {
+            if (formData && formData[field] !== undefined) return formData[field];
+            if (coupon && coupon[field] !== undefined && coupon[field] !== null) return coupon[field];
+            return fallback;
+          };
+          const toDtLocal = (d) => {
+            if (!d) return '';
+            const dt = new Date(d);
+            if (Number.isNaN(dt.getTime())) return '';
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}T${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+          };
+          const selectedMovieIds = new Set(
+            (formData && formData.applicableMovies)
+              ? (Array.isArray(formData.applicableMovies) ? formData.applicableMovies : [formData.applicableMovies]).map(String)
+              : (coupon && coupon.applicableMovies ? coupon.applicableMovies.map(m => String(m._id || m)) : [])
+          );
+          const selectedTheaterIds = new Set(
+            (formData && formData.applicableTheaters)
+              ? (Array.isArray(formData.applicableTheaters) ? formData.applicableTheaters : [formData.applicableTheaters]).map(String)
+              : (coupon && coupon.applicableTheaters ? coupon.applicableTheaters.map(t => String(t._id || t)) : [])
+          );
+          const budgetRupees = formData && formData.campaignBudget !== undefined
+            ? formData.campaignBudget
+            : (coupon && coupon.campaignBudgetPaise ? (coupon.campaignBudgetPaise / 100) : '');
+        %>
+
+        <form id="couponForm" method="POST" action="<%= mode === 'edit' && coupon ? ('/admin/coupons/' + coupon._id + '/edit') : '/admin/coupons/create' %>" novalidate>
+          <!-- A. Basic Information -->
+          <div class="panel">
+            <div class="section-heading"><i class="fa-solid fa-circle-info" style="color: var(--gf-gold-dark);"></i> A. Basic Information</div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" for="cpnName">Coupon Name *</label>
+                <input type="text" id="cpnName" name="name" maxlength="50" class="form-control <%= fe.name ? 'is-invalid' : '' %>" value="<%= val('name') %>" placeholder="e.g., Weekend Blockbuster">
+                <div class="field-error <%= fe.name ? 'visible' : '' %>" data-error-for="name"><%= fe.name || '' %></div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="cpnCode">Unique Coupon Code *</label>
+                <input type="text" id="cpnCode" name="code" maxlength="15" class="form-control text-uppercase font-monospace <%= fe.code ? 'is-invalid' : '' %>" value="<%= val('code') %>" placeholder="e.g., GF200">
+                <div class="field-error <%= fe.code ? 'visible' : '' %>" data-error-for="code"><%= fe.code || '' %></div>
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="cpnDesc">Description *</label>
+                <textarea id="cpnDesc" name="description" maxlength="250" class="form-control <%= fe.description ? 'is-invalid' : '' %>" rows="2" placeholder="Describe the coupon terms..."><%= val('description') %></textarea>
+                <div class="field-error <%= fe.description ? 'visible' : '' %>" data-error-for="description"><%= fe.description || '' %></div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="cpnType">Discount Type *</label>
+                <select id="cpnType" name="discountType" class="form-select <%= fe.discountType ? 'is-invalid' : '' %>">
+                  <option value="percentage" <%= val('discountType', 'percentage') === 'percentage' ? 'selected' : '' %>>Percentage (%)</option>
+                  <option value="fixed" <%= val('discountType') === 'fixed' ? 'selected' : '' %>>Fixed Amount (₹)</option>
+                </select>
+                <div class="field-error <%= fe.discountType ? 'visible' : '' %>" data-error-for="discountType"><%= fe.discountType || '' %></div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="cpnValue">Discount Value *</label>
+                <input type="number" id="cpnValue" step="0.01" min="0.01" name="discountValue" class="form-control <%= fe.discountValue ? 'is-invalid' : '' %>" value="<%= val('discountValue') %>" placeholder="e.g., 20">
+                <div class="field-error <%= fe.discountValue ? 'visible' : '' %>" data-error-for="discountValue"><%= fe.discountValue || '' %></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- B. Discount Restrictions -->
+          <div class="panel">
+            <div class="section-heading"><i class="fa-solid fa-sliders" style="color: var(--gf-gold-dark);"></i> B. Discount Restrictions</div>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label" for="cpnMaxDiscount">Maximum Discount Amount (₹) *</label>
+                <input type="number" id="cpnMaxDiscount" step="0.01" min="0.01" name="maxDiscount" class="form-control <%= fe.maxDiscount ? 'is-invalid' : '' %>" value="<%= val('maxDiscount') %>" placeholder="e.g., 150">
+                <div class="field-error <%= fe.maxDiscount ? 'visible' : '' %>" data-error-for="maxDiscount"><%= fe.maxDiscount || '' %></div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="cpnMinBooking">Minimum Booking Amount (₹) *</label>
+                <input type="number" id="cpnMinBooking" step="0.01" min="0" name="minBookingAmount" class="form-control <%= fe.minBookingAmount ? 'is-invalid' : '' %>" value="<%= val('minBookingAmount', 0) %>">
+                <div class="field-error <%= fe.minBookingAmount ? 'visible' : '' %>" data-error-for="minBookingAmount"><%= fe.minBookingAmount || '' %></div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="cpnStacking">Coupon Stacking *</label>
+                <input type="hidden" name="allowStacking" value="false">
+                <select id="cpnStacking" class="form-select bg-light" disabled>
+                  <option value="false" selected>Disabled (Default)</option>
+                </select>
+                <small class="text-muted">Stacking is disabled; one coupon per booking.</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- C. Usage Restrictions -->
+          <div class="panel">
+            <div class="section-heading"><i class="fa-solid fa-users-gear" style="color: var(--gf-gold-dark);"></i> C. Usage Restrictions</div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" for="cpnMaxUsesCustomer">Maximum Uses Per Customer *</label>
+                <input type="number" id="cpnMaxUsesCustomer" name="maxUsesPerCustomer" class="form-control bg-light" value="1" readonly>
+                <small class="text-muted">Fixed at 1 redemption per customer.</small>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="cpnUsageLimit">Total Redemption Limit *</label>
+                <input type="number" id="cpnUsageLimit" min="1" step="1" name="usageLimit" class="form-control <%= fe.usageLimit ? 'is-invalid' : '' %>" value="<%= val('usageLimit') %>" placeholder="e.g., 100">
+                <div class="field-error <%= fe.usageLimit ? 'visible' : '' %>" data-error-for="usageLimit"><%= fe.usageLimit || '' %></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- D. Campaign Budget -->
+          <div class="panel">
+            <div class="section-heading"><i class="fa-solid fa-wallet" style="color: var(--gf-gold-dark);"></i> D. Campaign Budget</div>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label" for="cpnBudget">Total Campaign Budget (₹) *</label>
+                <input type="number" id="cpnBudget" step="0.01" min="0.01" name="campaignBudget" class="form-control <%= fe.campaignBudget ? 'is-invalid' : '' %>" value="<%= budgetRupees %>" placeholder="e.g., 10000">
+                <div class="field-error <%= fe.campaignBudget ? 'visible' : '' %>" data-error-for="campaignBudget"><%= fe.campaignBudget || '' %></div>
+              </div>
+              <% if (mode === 'edit' && coupon) { %>
+                <div class="col-md-2">
+                  <label class="form-label">Reserved</label>
+                  <input type="text" class="form-control bg-light" readonly value="₹<%= ((coupon.reservedBudgetPaise || 0) / 100).toFixed(2) %>">
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Spent</label>
+                  <input type="text" class="form-control bg-light" readonly value="₹<%= ((coupon.spentBudgetPaise || 0) / 100).toFixed(2) %>">
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Remaining</label>
+                  <input type="text" class="form-control bg-light fw-bold text-success" readonly value="₹<%= ((coupon.remainingBudgetPaise || 0) / 100).toFixed(2) %>">
+                </div>
+              <% } %>
+            </div>
+          </div>
+
+          <!-- E. Eligibility -->
+          <div class="panel">
+            <div class="section-heading"><i class="fa-solid fa-film" style="color: var(--gf-gold-dark);"></i> E. Eligibility</div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" for="movieScopeSelect">Movie Eligibility</label>
+                <select name="movieScope" id="movieScopeSelect" class="form-select mb-2">
+                  <option value="all" <%= val('movieScope', 'all') === 'all' ? 'selected' : '' %>>All Movies</option>
+                  <option value="selected" <%= val('movieScope') === 'selected' ? 'selected' : '' %>>Selected Movies</option>
+                </select>
+                <div id="moviesSelectorBox" class="selector-box <%= val('movieScope', 'all') === 'selected' ? '' : 'd-none' %> <%= fe.applicableMovies ? 'is-invalid' : '' %>">
+                  <% (movies || []).forEach(m => { %>
+                    <div class="form-check">
+                      <input class="form-check-input movie-check" type="checkbox" name="applicableMovies" value="<%= m._id %>" id="mv_<%= m._id %>" <%= selectedMovieIds.has(String(m._id)) ? 'checked' : '' %>>
+                      <label class="form-check-label small" for="mv_<%= m._id %>"><%= m.title %></label>
+                    </div>
+                  <% }); %>
+                </div>
+                <div class="field-error <%= fe.applicableMovies ? 'visible' : '' %>" data-error-for="applicableMovies"><%= fe.applicableMovies || '' %></div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label" for="theaterScopeSelect">Theater Eligibility</label>
+                <select name="theaterScope" id="theaterScopeSelect" class="form-select mb-2">
+                  <option value="all" <%= val('theaterScope', 'all') === 'all' ? 'selected' : '' %>>All Theaters</option>
+                  <option value="selected" <%= val('theaterScope') === 'selected' ? 'selected' : '' %>>Selected Theaters</option>
+                </select>
+                <div id="theatersSelectorBox" class="selector-box <%= val('theaterScope', 'all') === 'selected' ? '' : 'd-none' %> <%= fe.applicableTheaters ? 'is-invalid' : '' %>">
+                  <% (theaters || []).forEach(t => { %>
+                    <div class="form-check">
+                      <input class="form-check-input theater-check" type="checkbox" name="applicableTheaters" value="<%= t._id %>" id="th_<%= t._id %>" <%= selectedTheaterIds.has(String(t._id)) ? 'checked' : '' %>>
+                      <label class="form-check-label small" for="th_<%= t._id %>"><%= t.name %> (<%= t.city %>)</label>
+                    </div>
+                  <% }); %>
+                </div>
+                <div class="field-error <%= fe.applicableTheaters ? 'visible' : '' %>" data-error-for="applicableTheaters"><%= fe.applicableTheaters || '' %></div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="firstTimeCustomerOnly" value="true" id="firstTimeCheck" <%= (val('firstTimeCustomerOnly') === true || val('firstTimeCustomerOnly') === 'true' || val('firstTimeCustomerOnly') === 'on') ? 'checked' : '' %>>
+                  <label class="form-check-label small fw-semibold" for="firstTimeCheck">
+                    Restrict to first-time customers only (no prior confirmed bookings)
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- F. Validity -->
+          <div class="panel">
+            <div class="section-heading"><i class="fa-solid fa-calendar-days" style="color: var(--gf-gold-dark);"></i> F. Validity</div>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label" for="cpnStartDate">Start Date &amp; Time *</label>
+                <input type="datetime-local" id="cpnStartDate" name="startDate" class="form-control <%= fe.startDate ? 'is-invalid' : '' %>" value="<%= formData && formData.startDate ? formData.startDate : toDtLocal(coupon ? coupon.startDate : '') %>">
+                <div class="field-error <%= fe.startDate ? 'visible' : '' %>" data-error-for="startDate"><%= fe.startDate || '' %></div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="cpnExpiryDate">End Date &amp; Time *</label>
+                <input type="datetime-local" id="cpnExpiryDate" name="expiryDate" class="form-control <%= fe.expiryDate ? 'is-invalid' : '' %>" value="<%= formData && formData.expiryDate ? formData.expiryDate : toDtLocal(coupon ? coupon.expiryDate : '') %>">
+                <div class="field-error <%= fe.expiryDate ? 'visible' : '' %>" data-error-for="expiryDate"><%= fe.expiryDate || '' %></div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="cpnStatus">Status</label>
+                <select id="cpnStatus" name="status" class="form-select">
+                  <option value="active" <%= val('status', 'active') === 'active' ? 'selected' : '' %>>Active</option>
+                  <option value="inactive" <%= val('status') === 'inactive' ? 'selected' : '' %>>Inactive</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2">
+            <a href="/admin/coupons" class="btn-header-action">Cancel</a>
+            <button type="submit" class="btn-gf-gold" id="btnSubmitCoupon">
+              <i class="fa-solid fa-check"></i>
+              <span><%= mode === 'edit' ? 'Save Changes' : 'Create Coupon' %></span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const form = document.getElementById("couponForm");
+      const btnSubmit = document.getElementById("btnSubmitCoupon");
+      const mvScope = document.getElementById("movieScopeSelect");
+      const mvBox = document.getElementById("moviesSelectorBox");
+      const thScope = document.getElementById("theaterScopeSelect");
+      const thBox = document.getElementById("theatersSelectorBox");
+
+      const fields = {
+        name: document.getElementById("cpnName"),
+        code: document.getElementById("cpnCode"),
+        description: document.getElementById("cpnDesc"),
+        discountType: document.getElementById("cpnType"),
+        discountValue: document.getElementById("cpnValue"),
+        maxDiscount: document.getElementById("cpnMaxDiscount"),
+        minBookingAmount: document.getElementById("cpnMinBooking"),
+        usageLimit: document.getElementById("cpnUsageLimit"),
+        campaignBudget: document.getElementById("cpnBudget"),
+        applicableMovies: mvBox,
+        applicableTheaters: thBox,
+        startDate: document.getElementById("cpnStartDate"),
+        expiryDate: document.getElementById("cpnExpiryDate"),
+      };
+
+      const minUsedCount = Number("<%= mode === 'edit' && coupon ? (coupon.usageCount || 0) : 0 %>");
+      const isEditMode = "<%= mode === 'edit' ? 'true' : 'false' %>" === "true";
+      const initialStartVal = fields.startDate ? fields.startDate.value : "";
+
+      function getTodayDateIST() {
+        return new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Kolkata",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        }).format(new Date());
+      }
+
+      function applyDatePickerMins() {
+        const todayMin = `${getTodayDateIST()}T00:00`;
+        if (fields.startDate) {
+          if (!isEditMode || !initialStartVal || initialStartVal.slice(0, 10) >= getTodayDateIST()) {
+            fields.startDate.min = todayMin;
+          }
+        }
+        if (fields.expiryDate) {
+          fields.expiryDate.min = (fields.startDate && fields.startDate.value) || todayMin;
+        }
+      }
+      applyDatePickerMins();
+
+      function setError(fieldKey, msg) {
+        const el = fields[fieldKey];
+        const errEl = document.querySelector(`[data-error-for="${fieldKey}"]`);
+        if (el) el.classList.toggle("is-invalid", Boolean(msg));
+        if (errEl) {
+          errEl.textContent = msg || "";
+          errEl.classList.toggle("visible", Boolean(msg));
+        }
+        return !msg;
+      }
+
+      function validateField(key) {
+        const decRegex = /^\d+(\.\d{1,2})?$/;
+
+        if (key === "name") {
+          const v = (fields.name.value || "").trim();
+          if (v.length < 3 || v.length > 50) return setError("name", "Coupon name must be 3–50 characters.");
+          return setError("name", "");
+        }
+
+        if (key === "code") {
+          const v = (fields.code.value || "").trim().toUpperCase();
+          fields.code.value = v;
+          if (!/^[A-Z0-9]{4,15}$/.test(v)) {
+            return setError("code", "Code must be 4–15 letters and numbers only (no spaces or special characters).");
+          }
+          return setError("code", "");
+        }
+
+        if (key === "description") {
+          const v = (fields.description.value || "").trim();
+          if (v.length < 10 || v.length > 250) return setError("description", "Description must be 10–250 characters.");
+          return setError("description", "");
+        }
+
+        if (key === "discountType") {
+          const v = fields.discountType.value;
+          if (!["percentage", "fixed"].includes(v)) return setError("discountType", "Select Percentage or Fixed Amount.");
+          return setError("discountType", "");
+        }
+
+        if (key === "discountValue") {
+          const raw = (fields.discountValue.value || "").trim();
+          const num = Number(raw);
+          const type = fields.discountType.value;
+          if (!raw || !decRegex.test(raw) || !Number.isFinite(num) || num <= 0) {
+            return setError("discountValue", "Enter a valid positive discount value.");
+          }
+          if (type === "percentage" && num > 100) {
+            return setError("discountValue", "Percentage discount cannot exceed 100%.");
+          }
+          return setError("discountValue", "");
+        }
+
+        if (key === "maxDiscount") {
+          const raw = (fields.maxDiscount.value || "").trim();
+          const num = Number(raw);
+          const discVal = Number(fields.discountValue.value);
+          const budget = Number(fields.campaignBudget.value);
+          if (!raw || !decRegex.test(raw) || !Number.isFinite(num) || num <= 0) {
+            return setError("maxDiscount", "Maximum discount amount must be greater than 0.");
+          }
+          if (fields.discountType.value === "fixed" && Number.isFinite(discVal) && discVal > num) {
+            return setError("maxDiscount", "Maximum discount cannot be less than the fixed discount value.");
+          }
+          if (Number.isFinite(budget) && budget > 0 && num > budget) {
+            return setError("maxDiscount", "Maximum discount cannot exceed total campaign budget.");
+          }
+          return setError("maxDiscount", "");
+        }
+
+        if (key === "minBookingAmount") {
+          const raw = (fields.minBookingAmount.value || "").trim();
+          const num = Number(raw);
+          if (raw === "" || !decRegex.test(raw) || !Number.isFinite(num) || num < 0 || num > 100000) {
+            return setError("minBookingAmount", "Minimum booking amount must be between ₹0 and ₹1,00,000.");
+          }
+          return setError("minBookingAmount", "");
+        }
+
+        if (key === "usageLimit") {
+          const raw = (fields.usageLimit.value || "").trim();
+          const num = Number(raw);
+          if (!/^\d+$/.test(raw) || !Number.isInteger(num) || num < 1) {
+            return setError("usageLimit", "Total redemption limit must be a whole number of at least 1.");
+          }
+          if (num < minUsedCount) {
+            return setError("usageLimit", `Cannot be less than already redeemed count (${minUsedCount}).`);
+          }
+          return setError("usageLimit", "");
+        }
+
+        if (key === "campaignBudget") {
+          const raw = (fields.campaignBudget.value || "").trim();
+          const num = Number(raw);
+          if (!raw || !decRegex.test(raw) || !Number.isFinite(num) || num <= 0) {
+            return setError("campaignBudget", "Total campaign budget must be a valid amount greater than 0.");
+          }
+          return setError("campaignBudget", "");
+        }
+
+        if (key === "applicableMovies") {
+          if (mvScope.value === "selected") {
+            const checked = mvBox.querySelectorAll(".movie-check:checked").length;
+            if (checked === 0) return setError("applicableMovies", "Select at least one movie.");
+          }
+          return setError("applicableMovies", "");
+        }
+
+        if (key === "applicableTheaters") {
+          if (thScope.value === "selected") {
+            const checked = thBox.querySelectorAll(".theater-check:checked").length;
+            if (checked === 0) return setError("applicableTheaters", "Select at least one theater.");
+          }
+          return setError("applicableTheaters", "");
+        }
+
+        if (key === "startDate") {
+          const v = fields.startDate.value;
+          if (!v || Number.isNaN(new Date(v).getTime())) {
+            return setError("startDate", "Valid start date and time are required.");
+          }
+          if ((!isEditMode || v !== initialStartVal) && v.slice(0, 10) < getTodayDateIST()) {
+            return setError("startDate", "Start date cannot be in the past.");
+          }
+          return setError("startDate", "");
+        }
+
+        if (key === "expiryDate") {
+          const s = fields.startDate.value;
+          const e = fields.expiryDate.value;
+          if (!e || Number.isNaN(new Date(e).getTime())) {
+            return setError("expiryDate", "Valid end date and time are required.");
+          }
+          if (s && !Number.isNaN(new Date(s).getTime()) && new Date(e) <= new Date(s)) {
+            return setError("expiryDate", "End date must be later than start date.");
+          }
+          return setError("expiryDate", "");
+        }
+
+        return true;
+      }
+
+      // Auto-uppercase coupon code
+      fields.code.addEventListener("input", () => {
+        fields.code.value = fields.code.value.toUpperCase();
+      });
+
+      // Eligibility toggles
+      if (mvScope && mvBox) {
+        mvScope.addEventListener("change", () => {
+          mvBox.classList.toggle("d-none", mvScope.value !== "selected");
+          if (mvScope.value === "all") setError("applicableMovies", "");
+        });
+      }
+      if (thScope && thBox) {
+        thScope.addEventListener("change", () => {
+          thBox.classList.toggle("d-none", thScope.value !== "selected");
+          if (thScope.value === "all") setError("applicableTheaters", "");
+        });
+      }
+
+      // Validate on blur & clear error on input when corrected
+      Object.keys(fields).forEach((key) => {
+        const el = fields[key];
+        if (!el || key === "applicableMovies" || key === "applicableTheaters") return;
+        el.addEventListener("blur", () => validateField(key));
+        el.addEventListener("input", () => {
+          if (el.classList.contains("is-invalid")) validateField(key);
+        });
+        el.addEventListener("change", () => {
+          if (el.classList.contains("is-invalid")) validateField(key);
+          if (key === "discountType" || key === "discountValue" || key === "campaignBudget") {
+            if (fields.maxDiscount.classList.contains("is-invalid")) validateField("maxDiscount");
+          }
+          if (key === "discountType" && fields.discountValue.classList.contains("is-invalid")) {
+            validateField("discountValue");
+          }
+          if (key === "startDate") {
+            const todayMin = `${getTodayDateIST()}T00:00`;
+            if (isEditMode && el.value !== initialStartVal) {
+              el.min = todayMin;
+            }
+            if (fields.expiryDate) {
+              fields.expiryDate.min = el.value || todayMin;
+            }
+          }
+          if (key === "startDate" && fields.expiryDate.classList.contains("is-invalid")) {
+            validateField("expiryDate");
+          }
+        });
+      });
+
+      if (mvBox) {
+        mvBox.addEventListener("change", () => validateField("applicableMovies"));
+      }
+      if (thBox) {
+        thBox.addEventListener("change", () => validateField("applicableTheaters"));
+      }
+
+      // Submit validation
+      form.addEventListener("submit", (e) => {
+        const orderedKeys = [
+          "name",
+          "code",
+          "description",
+          "discountType",
+          "discountValue",
+          "maxDiscount",
+          "minBookingAmount",
+          "usageLimit",
+          "campaignBudget",
+          "applicableMovies",
+          "applicableTheaters",
+          "startDate",
+          "expiryDate",
+        ];
+
+        let firstInvalidEl = null;
+        orderedKeys.forEach((k) => {
+          const ok = validateField(k);
+          if (!ok && !firstInvalidEl) {
+            firstInvalidEl = fields[k];
+          }
+        });
+
+        if (firstInvalidEl) {
+          e.preventDefault();
+          firstInvalidEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          if (typeof firstInvalidEl.focus === "function") firstInvalidEl.focus();
+          return;
+        }
+
+        btnSubmit.disabled = true;
+        btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm"></span><span><%= mode === "edit" ? "Saving..." : "Creating..." %></span>';
+      });
+    })();
+  </script>
+</body>
+</html>

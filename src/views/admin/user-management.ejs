@@ -12,6 +12,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"
     rel="stylesheet">
+  <link rel="stylesheet" href="/css/admin/toast.css">
 
   <style>
     :root {
@@ -584,6 +585,145 @@
       margin-top: 0.15rem;
     }
 
+    /* ===== GOLDENFRAMES CUSTOM CONFIRMATION MODAL ===== */
+    .gf-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10500;
+      background: rgba(10, 15, 30, 0.75);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.25s ease;
+    }
+
+    .gf-modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .gf-modal {
+      width: 100%;
+      max-width: 440px;
+      background: #0f172a;
+      background: linear-gradient(145deg, #131d35 0%, #0c1220 100%);
+      border: 1px solid rgba(242, 181, 68, 0.3);
+      border-radius: 16px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65), 0 0 24px rgba(242, 181, 68, 0.12);
+      padding: 1.75rem 1.75rem 1.5rem;
+      position: relative;
+      transform: scale(0.95);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      color: #ffffff;
+    }
+
+    .gf-modal-overlay.active .gf-modal {
+      transform: scale(1);
+    }
+
+    .gf-modal-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .gf-modal-icon-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(242, 181, 68, 0.12);
+      border: 1px solid rgba(242, 181, 68, 0.25);
+      color: var(--gf-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .gf-modal-title {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: #f8fafc;
+      margin: 0 0 0.35rem 0;
+      line-height: 1.3;
+    }
+
+    .gf-modal-message {
+      color: #94a3b8;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .gf-modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      margin-top: 1.75rem;
+    }
+
+    .gf-modal-btn-cancel {
+      background: transparent;
+      border: 1px solid #334155;
+      color: #94a3b8;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.6rem 1.25rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .gf-modal-btn-cancel:hover:not(:disabled) {
+      background: #1e293b;
+      border-color: #475569;
+      color: #f1f5f9;
+    }
+
+    .gf-modal-btn-confirm {
+      background: linear-gradient(135deg, #f2b544 0%, #d99e2b 100%);
+      color: #0f172a;
+      border: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.6rem 1.4rem;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(242, 181, 68, 0.28);
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-width: 130px;
+    }
+
+    .gf-modal-btn-confirm:hover:not(:disabled) {
+      background: linear-gradient(135deg, #f7c35f 0%, #e5a934 100%);
+      box-shadow: 0 6px 20px rgba(242, 181, 68, 0.42);
+      transform: translateY(-1px);
+    }
+
+    .gf-modal-btn-confirm:disabled,
+    .gf-modal-btn-cancel:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
     @media (max-width: 991.98px) {
       .sidebar {
         position: fixed;
@@ -699,9 +839,6 @@
         <div class="panel">
           <div class="panel-header">
             <h5 class="panel-title">Users Directory</h5>
-            <div class="d-flex gap-2">
-              <button class="btn-header-action"><i class="fa-solid fa-arrow-up-from-bracket"></i> Export Users</button>
-            </div>
           </div>
 
           <!-- FILTER BAR -->
@@ -915,6 +1052,29 @@
     </div>
   </div>
 
+  <!-- GoldenFrames Custom Confirmation Modal -->
+  <div id="gfConfirmModal" class="gf-modal-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="gfModalTitle">
+    <div class="gf-modal">
+      <div class="gf-modal-header">
+        <div class="gf-modal-icon-badge" id="gfModalIconBadge">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div>
+          <h4 class="gf-modal-title" id="gfModalTitle">Confirm Action</h4>
+          <p class="gf-modal-message" id="gfModalMessage">Are you sure you want to block this user?</p>
+        </div>
+      </div>
+      <div class="gf-modal-actions">
+        <button type="button" class="gf-modal-btn-cancel" id="gfModalCancelBtn" onclick="closeModal()">
+          Cancel
+        </button>
+        <button type="button" class="gf-modal-btn-confirm" id="gfModalConfirmBtn" onclick="handleConfirm()">
+          <span class="btn-text">Confirm</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
 
   <script>
@@ -951,6 +1111,12 @@
     }
   </script>
 
+  <% if (typeof toast !== 'undefined' && toast && toast.message) { %>
+    <div id="flashToastData" data-message="<%= toast.message %>" data-type="<%= toast.type || 'success' %>" style="display:none;"></div>
+  <% } %>
+
+  <!-- Toast Notification Engine -->
+  <script src="/js/admin/toast.js"></script>
   <!-- Action Popup Engine -->
   <script src="/js/admin/user-management.js"></script>
 

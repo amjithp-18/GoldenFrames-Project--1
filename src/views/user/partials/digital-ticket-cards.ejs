@@ -1,0 +1,129 @@
+<div class="gf-eticket-stack" aria-label="Digital Entry Tickets">
+  <% tickets.forEach(function(tkt) { %>
+    <%
+      const isValid = tkt.status === 'valid';
+      const isUsed = tkt.status === 'used';
+      const statusClass = isValid ? 'status-valid' : (isUsed ? 'status-used' : 'status-invalid');
+      const statusLabel = tkt.status ? (tkt.status.charAt(0).toUpperCase() + tkt.status.slice(1)) : 'Valid';
+      const formatLabel = (show && show.format) ? show.format : ((screen && screen.screenType) ? screen.screenType : '');
+      const theaterLoc = [theater && theater.address, theater && theater.city].filter(Boolean).join(', ');
+    %>
+    <article class="gf-eticket-card" aria-label="Digital Ticket for Seat <%= tkt.seatId %>">
+      <!-- Section 1: Digital Entry Ticket (QR Section) -->
+      <div class="gf-eticket-qr-col">
+        <div class="gf-eticket-qr-frame <%= !isValid ? 'is-inactive' : '' %>">
+          <% if (tkt.qrCodeDataUrl) { %>
+            <img src="<%= tkt.qrCodeDataUrl %>" alt="Entry QR code for seat <%= tkt.seatId %>">
+          <% } else { %>
+            <span class="text-dark small fw-semibold">QR Unavailable</span>
+          <% } %>
+        </div>
+
+        <div class="gf-eticket-seat-row">
+          <span class="gf-eticket-seat-badge">Seat <%= tkt.seatId %></span>
+          <span class="gf-eticket-status <%= statusClass %>"><%= statusLabel %></span>
+        </div>
+
+        <p class="gf-eticket-instruction">Present this QR code at the theater entrance.</p>
+      </div>
+
+      <!-- Section 2: Ticket and Booking Details -->
+      <div class="gf-eticket-details-col">
+        <div>
+          <!-- Movie Information -->
+          <div class="gf-eticket-movie-head">
+            <img
+              src="<%= (movie && movie.poster) ? movie.poster : '/images/movie-poster-1.png' %>"
+              alt="<%= (movie && movie.title) ? movie.title : 'Movie' %> poster"
+              class="gf-eticket-poster"
+              onerror="this.onerror=null; this.src='/images/movie-poster-1.png';"
+            >
+            <div class="min-w-0 flex-grow-1">
+              <h3 class="gf-eticket-movie-title"><%= (movie && movie.title) ? movie.title : 'Movie Title' %></h3>
+              <div class="gf-eticket-movie-tags">
+                <% if (movie && movie.language) { %>
+                  <span class="gf-eticket-tag"><i class="bi bi-translate me-1"></i><%= movie.language %></span>
+                <% } %>
+                <% if (formatLabel) { %>
+                  <span class="gf-eticket-tag tag-format"><%= formatLabel %></span>
+                <% } %>
+              </div>
+            </div>
+          </div>
+
+          <!-- Screening & Seat Information -->
+          <div class="gf-eticket-grid mt-3">
+            <div class="gf-eticket-field">
+              <i class="bi bi-geo-alt-fill gf-eticket-field-icon"></i>
+              <div>
+                <span class="gf-eticket-field-label">Theater</span>
+                <span class="gf-eticket-field-val"><%= (theater && theater.name) ? theater.name : 'Theater' %></span>
+                <% if (theaterLoc) { %>
+                  <span class="gf-eticket-field-sub"><%= theaterLoc %></span>
+                <% } %>
+              </div>
+            </div>
+
+            <div class="gf-eticket-field">
+              <i class="bi bi-display gf-eticket-field-icon"></i>
+              <div>
+                <span class="gf-eticket-field-label">Screen</span>
+                <span class="gf-eticket-field-val"><%= (screen && screen.name) ? screen.name : 'Screen' %></span>
+              </div>
+            </div>
+
+            <div class="gf-eticket-field">
+              <i class="bi bi-calendar3 gf-eticket-field-icon"></i>
+              <div>
+                <span class="gf-eticket-field-label">Show Date</span>
+                <span class="gf-eticket-field-val"><%= formattedShowDate || 'Scheduled Date' %></span>
+              </div>
+            </div>
+
+            <div class="gf-eticket-field">
+              <i class="bi bi-clock-history gf-eticket-field-icon"></i>
+              <div>
+                <span class="gf-eticket-field-label">Show Time</span>
+                <span class="gf-eticket-field-val">
+                  <%= formattedStartTime %><% if (formattedEndTime) { %> – <%= formattedEndTime %><% } %>
+                </span>
+              </div>
+            </div>
+
+            <div class="gf-eticket-field">
+              <i class="bi bi-ticket-perforated-fill gf-eticket-field-icon"></i>
+              <div>
+                <span class="gf-eticket-field-label">Seat</span>
+                <span class="gf-eticket-field-val"><%= tkt.seatId %></span>
+              </div>
+            </div>
+
+            <div class="gf-eticket-field">
+              <i class="bi bi-star-fill gf-eticket-field-icon"></i>
+              <div>
+                <span class="gf-eticket-field-label">Seat Category</span>
+                <span class="gf-eticket-field-val text-capitalize"><%= tkt.seatCategory || 'Standard' %></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Booking Information Footer -->
+        <div class="gf-eticket-booking-bar">
+          <div class="gf-eticket-ref-group">
+            <span>Booking Ref:</span>
+            <span class="gf-eticket-ref-code"><%= booking.bookingReference %></span>
+          </div>
+          <div class="gf-eticket-badges">
+            <span class="badge bg-success-subtle text-success border border-success-subtle text-capitalize">
+              Booking: <%= booking.bookingStatus %>
+            </span>
+            <span class="badge bg-success-subtle text-success border border-success-subtle text-capitalize">
+              Payment: <%= booking.paymentStatus %>
+            </span>
+          </div>
+        </div>
+      </div>
+    </article>
+  <% }); %>
+</div>

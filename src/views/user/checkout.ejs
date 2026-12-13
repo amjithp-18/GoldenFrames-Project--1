@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= typeof title !== 'undefined' ? title : 'Checkout | GoldenFrames' %></title>
+    <meta name="description" content="Complete your movie ticket booking at GoldenFrames. Review your selected seats, showtime, and price breakdown.">
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Navbar CSS -->
+    <link rel="stylesheet" href="/css/user/navbar.css">
+    <!-- Checkout CSS -->
+    <link rel="stylesheet" href="/css/user/checkout.css">
+</head>
+<body>
+
+    <!-- Header Navbar -->
+    <%- include("./partials/navbar") %>
+
+    <main class="ck-page-wrapper">
+        <div class="ck-container">
+
+            <% if (!booking || error) { %>
+            <!-- Error State: Booking Not Found / Unauthorized -->
+            <div class="ck-empty-state-box" role="alert">
+                <div class="ck-empty-icon text-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+                <h1 class="ck-empty-title">Booking Unavailable</h1>
+                <p class="ck-empty-desc">
+                    <%= typeof errorMessage !== 'undefined' && errorMessage ? errorMessage : 'The requested booking could not be found or you do not have permission to view it.' %>
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="/theaters" class="btn btn-warning fw-bold text-dark px-4 py-2">
+                        <i class="bi bi-camera-reels me-1"></i> Browse Theaters & Shows
+                    </a>
+                    <a href="/" class="btn btn-outline-light px-4 py-2">
+                        <i class="bi bi-house me-1"></i> Home
+                    </a>
+                </div>
+            </div>
+
+            <% } else if (isExpired || booking.bookingStatus === 'expired') { %>
+            <!-- Expired State: Hold Window Elapsed -->
+            <div class="ck-empty-state-box" role="alert">
+                <div class="ck-empty-icon text-danger">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <h1 class="ck-empty-title">Reservation Expired</h1>
+                <p class="ck-empty-desc">
+                    The 10-minute hold window for this reservation has ended, and your seats have been released back to the auditorium inventory. Please return to the seat selection map to pick available seats.
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="/shows/<%= (show && show._id) ? show._id : '' %>/seats" class="btn btn-warning fw-bold text-dark px-4 py-2">
+                        <i class="bi bi-arrow-repeat me-1"></i> Select Seats Again
+                    </a>
+                    <a href="/theaters" class="btn btn-outline-light px-4 py-2">
+                        <i class="bi bi-film me-1"></i> Browse Shows
+                    </a>
+                </div>
+            </div>
+
+            <% } else { %>
+
+            <!-- ==========================================
+                 TOP BREADCRUMB / PROGRESS BAR
+                 ========================================== -->
+            <nav class="ck-top-nav" aria-label="Booking flow progress">
+                <a href="/shows/<%= show._id %>/seats" class="ck-back-link" title="Return to seat selection without losing current hold">
+                    <i class="bi bi-chevron-left"></i> Change Seats
+                </a>
+
+                <div class="ck-progress-steps">
+                    <div class="ck-step ck-step-done">
+                        <span class="ck-step-num"><i class="bi bi-check2"></i></span>
+                        <span class="ck-step-text">Seats</span>
+                    </div>
+                    <div class="ck-step-divider ck-step-done"></div>
+                    <div class="ck-step ck-step-active">
+                        <span class="ck-step-num">2</span>
+                        <span class="ck-step-text">Checkout</span>
+                    </div>
+                    <div class="ck-step-divider"></div>
+                    <div class="ck-step ck-step-pending">
+                        <span class="ck-step-num">3</span>
+                        <span class="ck-step-text">Confirmation</span>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- ==========================================
+                 PAGE TITLE BAR
+                 ========================================== -->
+            <header class="ck-header">
+                <div>
+                    <h1 class="ck-title">Review & Checkout</h1>
+                    <p class="ck-subtitle">Please verify your show details and seats before continuing to payment.</p>
+                </div>
+                <div class="ck-ref-badge-wrap">
+                    <span class="ck-ref-label">Booking Reference:</span>
+                    <span class="ck-ref-code" id="bookingReferenceText"><%= booking.bookingReference %></span>
+                </div>
+            </header>
+
+            <!-- ==========================================
+                 MAIN TWO-COLUMN CHECKOUT GRID
+                 ========================================== -->
+            <div class="ck-grid"
+                 id="checkoutApp"
+                 data-booking-id="<%= booking._id %>"
+                 data-show-id="<%= show._id %>"
+                 data-total-amount="<%= booking.totalAmount %>"
+                 data-movie-title="<%= (movie && movie.title) ? movie.title : 'Movie' %>"
+                 data-user-name="<%= (user && user.name) ? user.name : '' %>"
+                 data-user-email="<%= (user && user.email) ? user.email : '' %>"
+                 data-expires-at="<%= booking.holdExpiresAt ? new Date(booking.holdExpiresAt).toISOString() : '' %>"
+                 data-remaining-seconds="<%= remainingSeconds %>">
+
+                <!-- ── Left Column: Details & Seats ── -->
+                <div class="ck-main-col">
+
+                    <!-- Movie & Showtime Info Card -->
+                    <section class="ck-card ck-movie-card" aria-label="Movie and Showtime Details">
+                        <div class="ck-movie-card-inner">
+                            <img src="<%= (movie && movie.poster) ? movie.poster : '/images/movie-poster-1.png' %>"
+                                 alt="<%= movie.title || 'Movie' %> poster"
+                                 class="ck-poster-img"
+                                 onerror="this.onerror=null; this.src='/images/movie-poster-1.png';">
+
+                            <div class="ck-movie-info">
+                                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                                    <h2 class="ck-movie-title mb-0"><%= movie.title %></h2>
+                                    <span class="ck-badge ck-badge-format"><%= screen.screenType || '2D' %></span>
+                                    <% if (movie.language) { %>
+                                    <span class="ck-badge ck-badge-lang"><%= movie.language %></span>
+                                    <% } %>
+                                </div>
+
+                                <div class="ck-theater-info">
+                                    <p class="ck-meta-theater mb-1">
+                                        <i class="bi bi-building text-warning me-1"></i>
+                                        <strong><%= theater.name %></strong>
+                                        <% if (theater.city) { %>
+                                        <span class="text-muted">&bull; <%= theater.city %></span>
+                                        <% } %>
+                                    </p>
+                                    <p class="ck-meta-screen text-muted mb-2">
+                                        <i class="bi bi-tv me-1"></i>
+                                        Auditorium: <span class="text-white fw-medium"><%= screen.name %></span>
+                                    </p>
+                                </div>
+
+                                <div class="ck-datetime-pillbox">
+                                    <div class="ck-dt-item">
+                                        <i class="bi bi-calendar3 text-warning"></i>
+                                        <div>
+                                            <span class="ck-dt-label">Show Date</span>
+                                            <span class="ck-dt-val"><%= formattedShowDate %></span>
+                                        </div>
+                                    </div>
+                                    <div class="ck-dt-divider"></div>
+                                    <div class="ck-dt-item">
+                                        <i class="bi bi-clock text-warning"></i>
+                                        <div>
+                                            <span class="ck-dt-label">Showtime</span>
+                                            <span class="ck-dt-val"><%= formattedStartTime %></span>
+                                        </div>
+                                    </div>
+                                    <% if (movie.runtime) { %>
+                                    <div class="ck-dt-divider"></div>
+                                    <div class="ck-dt-item">
+                                        <i class="bi bi-hourglass-split text-muted"></i>
+                                        <div>
+                                            <span class="ck-dt-label">Duration</span>
+                                            <span class="ck-dt-val"><%= Math.floor(movie.runtime / 60) %>h <%= movie.runtime % 60 %>m</span>
+                                        </div>
+                                    </div>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Selected Seats Card -->
+                    <section class="ck-card ck-seats-card" aria-label="Reserved Seats Details">
+                        <div class="ck-card-header d-flex justify-content-between align-items-center">
+                            <div>
+                                <h3 class="ck-card-title mb-0">
+                                    <i class="bi bi-ticket-perforated-fill text-warning me-2"></i>
+                                    <span>Selected Seats</span>
+                                </h3>
+                                <p class="ck-card-subtitle mb-0">Held exclusively under this booking</p>
+                            </div>
+                            <span class="ck-seat-count-badge">
+                                <%= booking.seatCount %> <%= booking.seatCount === 1 ? 'Seat' : 'Seats' %>
+                            </span>
+                        </div>
+
+                        <!-- Combined Seats Sequence (e.g. A1 · A2 · A3) -->
+                        <div class="ck-seats-sequence-box">
+                            <span class="ck-seq-label">Seats:</span>
+                            <span class="ck-seq-value">
+                                <%= booking.seats.map(function(s) { return s.rowLabel + (s.seatNumber || ''); }).join(' · ') %>
+                            </span>
+                        </div>
+
+                        <!-- Detailed Seat Table -->
+                        <div class="ck-seats-list" role="list" aria-label="List of reserved seats">
+                            <% (booking.seats || []).forEach(function(seat) { %>
+                            <div class="ck-seat-row" role="listitem">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="ck-seat-pill-badge">
+                                        <%= seat.rowLabel %><%= seat.seatNumber || '' %>
+                                    </span>
+                                    <div>
+                                        <span class="ck-seat-tier text-capitalize"><%= seat.category %> Tier</span>
+                                        <span class="ck-seat-coord text-muted small d-block">Row <%= seat.rowLabel %>, Seat <%= seat.seatNumber %></span>
+                                    </div>
+                                </div>
+                                <div class="ck-seat-price-val">
+                                    ₹<%= seat.price %>
+                                </div>
+                            </div>
+                            <% }); %>
+                        </div>
+                    </section>
+
+                    <!-- Important Information & Policies Card -->
+                    <section class="ck-card ck-policy-card" aria-label="Cinema Guidelines and Policies">
+                        <h4 class="ck-card-title-sm mb-3">
+                            <i class="bi bi-shield-exclamation text-muted me-2"></i>Cinema Guidelines & Policies
+                        </h4>
+                        <ul class="ck-policy-list mb-0">
+                            <li>
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                <span><strong>M-Ticket Accepted:</strong> Present this digital booking confirmation or SMS at cinema entry. Physical printout is optional.</span>
+                            </li>
+                            <li>
+                                <i class="bi bi-info-circle-fill text-warning me-2"></i>
+                                <span><strong>Admission:</strong> Entry gates open 15 minutes prior to showtime. Please arrive on time to avoid disruption.</span>
+                            </li>
+                            <li>
+                                <i class="bi bi-x-circle-fill text-danger me-2"></i>
+                                <span><strong>Non-Refundable:</strong> Tickets once confirmed cannot be cancelled or exchanged within 2 hours of showtime.</span>
+                            </li>
+                        </ul>
+                    </section>
+
+                </div>
+
+                <!-- ── Right Column: Timer, Price Breakdown, & Action ── -->
+                <aside class="ck-side-col" aria-label="Order Summary and Payment Actions">
+
+                    <!-- Hold Countdown Timer Card -->
+                    <section class="ck-card ck-timer-card" id="holdTimerCard" aria-label="Seat Hold Expiration Timer">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="ck-timer-label">
+                                <i class="bi bi-stopwatch text-warning me-1"></i> Time Remaining to Pay
+                            </span>
+                            <span class="badge bg-warning text-dark px-2 py-1 small fw-bold">Active Hold</span>
+                        </div>
+
+                        <div class="ck-timer-display-wrap">
+                            <div class="ck-timer-clock" id="checkoutTimerClock">
+                                <span id="timerMinutes">10</span>:<span id="timerSeconds">00</span>
+                            </div>
+                        </div>
+
+                        <div class="ck-timer-progress-wrap mt-2">
+                            <div class="ck-timer-progress-bar" id="timerProgressBar" style="width: 100%;"></div>
+                        </div>
+
+                        <p class="ck-timer-desc mt-2 mb-0" id="timerDescText">
+                            Your seats are locked. Complete checkout before the countdown expires to prevent release.
+                        </p>
+
+                        <!-- Expired Alert Box (hidden initially) -->
+                        <div class="alert alert-danger py-2 px-3 small mt-3 mb-0 d-none" id="holdExpiredAlert" role="alert">
+                            <i class="bi bi-exclamation-octagon-fill me-1"></i>
+                            <strong>Hold Expired:</strong> Your seat reservation has elapsed. Seats are no longer held.
+                        </div>
+                    </section>
+
+                    <!-- Price Breakdown Card -->
+                    <section class="ck-card ck-price-card" aria-label="Price Breakdown">
+                        <div class="ck-card-header mb-3">
+                            <h3 class="ck-card-title mb-0">Order Summary</h3>
+                            <span class="text-muted small">Inclusive of taxes</span>
+                        </div>
+
+                        <% const hasCouponApplied = Boolean(booking.coupon && booking.coupon.couponId && booking.discount > 0); %>
+
+                        <!-- Applied Coupon Banner -->
+                        <div id="appliedCouponBanner" class="p-2 mb-3 rounded <%= hasCouponApplied ? '' : 'd-none' %>" style="background: rgba(16, 185, 129, 0.12); border: 1px dashed rgba(16, 185, 129, 0.55);">
+                            <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="bi bi-ticket-perforated-fill text-success fs-5"></i>
+                                    <div>
+                                        <div class="text-white fw-bold small">
+                                            <span id="appliedCouponCodeText"><%= hasCouponApplied ? booking.coupon.code : '' %></span> Applied
+                                        </div>
+                                        <div class="text-muted" id="appliedCouponNameText" style="font-size: 0.75rem;">
+                                            <%= hasCouponApplied ? (booking.coupon.name || 'Coupon applied') : '' %>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge bg-success text-white px-2 py-1" id="appliedCouponBadgeAmt">-₹<%= hasCouponApplied ? booking.discount : 0 %></span>
+                                    <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" id="btnRemoveCoupon" title="Remove coupon">Remove</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Manual Coupon Input -->
+                        <div class="mb-2" id="manualCouponBox">
+                            <div class="input-group input-group-sm">
+                                <input type="text" class="form-control text-uppercase ck-coupon-input" id="couponCodeInput" placeholder="Enter coupon code" value="<%= hasCouponApplied ? booking.coupon.code : '' %>" <%= isExpired ? 'disabled' : '' %>>
+                                <button type="button" class="btn btn-warning fw-bold text-dark px-3" id="btnApplyCoupon" <%= isExpired ? 'disabled' : '' %>>Apply</button>
+                            </div>
+                            <div id="couponFeedback" class="small mt-2 d-none"></div>
+                        </div>
+
+                        <!-- Available Coupons Section -->
+                        <div class="ck-avail-coupons-wrap" id="availableCouponsSection">
+                            <div class="ck-avail-header">
+                                <div class="ck-avail-title">
+                                    <i class="bi bi-tags-fill text-warning"></i>
+                                    <span>Available Coupons</span>
+                                    <span class="ck-avail-count-badge" id="availCouponsCount">0</span>
+                                </div>
+                                <button type="button" class="ck-avail-toggle-btn" id="btnToggleAvailCoupons">Hide</button>
+                            </div>
+                            <div id="availCouponsBody">
+                                <div class="ck-avail-list" id="availCouponsList">
+                                    <div class="ck-coupon-empty">
+                                        <span class="spinner-border spinner-border-sm text-warning me-2"></span>Loading available coupons...
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <% if (booking.offer && booking.discount > 0 && !hasCouponApplied) { %>
+                        <div class="p-2 mb-3 rounded" style="background: rgba(46, 213, 115, 0.12); border: 1px dashed rgba(46, 213, 115, 0.45);">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-tag-fill text-success fs-5"></i>
+                                <div class="flex-grow-1">
+                                    <div class="text-success fw-bold small"><%= booking.offer.title %></div>
+                                    <div class="text-muted" style="font-size: 0.75rem;"><%= booking.offer.description || 'Promotional offer applied' %></div>
+                                </div>
+                                <span class="badge bg-success text-white px-2 py-1">-₹<%= booking.discount %></span>
+                            </div>
+                        </div>
+                        <% } %>
+
+                        <div class="ck-price-rows">
+                            <div class="ck-price-row">
+                                <span class="text-muted">Tickets Subtotal (<%= booking.seatCount %> × Seats)</span>
+                                <span class="text-white fw-medium" id="summarySubtotalValue">₹<%= booking.subtotal %></span>
+                            </div>
+
+                            <div class="ck-price-row <%= (booking.discount && booking.discount > 0) ? '' : 'd-none' %>" id="summaryDiscountRow">
+                                <span class="text-success d-flex align-items-center gap-1" id="summaryDiscountLabel">
+                                    <i class="bi bi-gift-fill text-success"></i>
+                                    <span id="summaryDiscountText"><%= hasCouponApplied ? ('Coupon (' + booking.coupon.code + ')') : 'Offer Discount' %></span>
+                                </span>
+                                <span class="text-success fw-bold" id="summaryDiscountValue">-₹<%= booking.discount || 0 %></span>
+                            </div>
+
+                            <div class="ck-price-row">
+                                <span class="text-muted">Convenience Fee</span>
+                                <span class="text-success fw-medium">
+                                    <%= (booking.convenienceFee && booking.convenienceFee > 0) ? ('₹' + booking.convenienceFee) : 'FREE' %>
+                                </span>
+                            </div>
+
+                            <div class="ck-price-divider"></div>
+
+                            <div class="ck-price-total-row">
+                                <div>
+                                    <span class="ck-total-label">Total Amount</span>
+                                    <span class="ck-total-subtext d-block">Includes GST & Municipal Tax</span>
+                                </div>
+                                <span class="ck-total-value" id="summaryTotalAmount">₹<%= booking.totalAmount %></span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Payment Action Section -->
+                    <section class="ck-card ck-payment-card" aria-label="Payment Action">
+                        <div class="ck-card-header mb-3">
+                            <h3 class="ck-card-title-sm mb-0">
+                                <i class="bi bi-shield-check text-warning me-2"></i>Select Payment Method
+                            </h3>
+                            <span class="text-muted small">Choose how you'd like to pay</span>
+                        </div>
+
+                        <!-- Payment Method Options -->
+                        <div class="ck-payment-options mb-3">
+                            <!-- Option 1: GoldenFrames Wallet -->
+                            <% 
+                                const walletBalance = (typeof wallet !== 'undefined' && wallet && typeof wallet.balanceRupees === 'number') ? wallet.balanceRupees : 0;
+                                const bookingTotal = Number(booking.totalAmount || 0);
+                                const isSufficient = walletBalance >= bookingTotal;
+                                const remainingDeficit = Math.max(0, bookingTotal - walletBalance);
+                            %>
+                            <div class="ck-payment-option-card <%= isSufficient ? '' : 'insufficient-funds' %>" id="optWalletCard" data-wallet-balance="<%= walletBalance %>">
+                                <label class="ck-payment-option-label" for="payMethodWallet">
+                                    <div class="d-flex align-items-center justify-content-between w-100">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="form-check m-0">
+                                                <input class="form-check-input ck-radio-gold" type="radio" name="checkoutPaymentMethod" id="payMethodWallet" value="wallet" <%= isSufficient ? '' : 'disabled' %>>
+                                            </div>
+                                            <div class="ck-payment-method-icon">
+                                                <i class="bi bi-wallet2 text-warning fs-5"></i>
+                                            </div>
+                                            <div>
+                                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                                    <span class="fw-semibold text-light">GoldenFrames Wallet</span>
+                                                    <span id="walletStatusBadge" class="badge <%= isSufficient ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-warning-subtle text-warning border border-warning-subtle' %> py-1 px-2" style="font-size: 0.7rem;">
+                                                        <i class="bi <%= isSufficient ? 'bi-check-circle' : 'bi-exclamation-triangle' %> me-1"></i><%= isSufficient ? 'Sufficient Balance' : 'Insufficient Balance' %>
+                                                    </span>
+                                                </div>
+                                                <div class="text-muted small mt-1">
+                                                    Wallet Balance: <strong class="text-warning">₹<%= walletBalance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></strong>
+                                                    &bull; Booking Amount: <span class="text-light" id="walletBookingAmountText">₹<%= bookingTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="ck-wallet-deficit-box mt-3 pt-2 <%= isSufficient ? 'd-none' : '' %>" id="walletDeficitBox">
+                                        <div class="d-flex align-items-center justify-content-between small">
+                                            <span class="text-muted">Remaining Amount Needed:</span>
+                                            <span class="text-danger fw-bold" id="walletDeficitAmount">₹<%= remainingDeficit.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></span>
+                                        </div>
+                                        <div class="d-flex align-items-center justify-content-between mt-2 flex-wrap gap-1">
+                                            <span class="text-secondary small" style="font-size: 0.75rem;">
+                                                <i class="bi bi-info-circle me-1"></i>Top up your wallet or use Online Payment (Razorpay).
+                                            </span>
+                                            <a href="/profile/wallet" target="_blank" class="text-warning small text-decoration-none fw-medium">
+                                                <i class="bi bi-plus-circle me-1"></i>Top Up Wallet
+                                            </a>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <!-- Option 2: Online Payment Gateway (Razorpay) -->
+                            <div class="ck-payment-option-card selected mt-3" id="optRazorpayCard">
+                                <label class="ck-payment-option-label" for="payMethodRazorpay">
+                                    <div class="d-flex align-items-center justify-content-between w-100">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="form-check m-0">
+                                                <input class="form-check-input ck-radio-gold" type="radio" name="checkoutPaymentMethod" id="payMethodRazorpay" value="razorpay" checked>
+                                            </div>
+                                            <div class="ck-payment-method-icon">
+                                                <i class="bi bi-credit-card-2-front text-warning fs-5"></i>
+                                            </div>
+                                            <div>
+                                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                                    <span class="fw-semibold text-light">Online Payment (Razorpay)</span>
+                                                    <span class="badge bg-primary-subtle text-info border border-info-subtle py-1 px-2" style="font-size: 0.7rem;">
+                                                        Recommended
+                                                    </span>
+                                                </div>
+                                                <div class="text-muted small mt-1">
+                                                    UPI (GPay, PhonePe, Paytm), Credit & Debit Cards, NetBanking, External Wallets
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- Supported Payment Icons Preview -->
+                                    <div class="ck-payment-methods-preview mt-2 pt-2 border-top border-secondary border-opacity-25">
+                                        <span class="ck-pay-method-badge" title="UPI Apps (GPay, PhonePe, Paytm)"><i class="bi bi-phone"></i> UPI</span>
+                                        <span class="ck-pay-method-badge" title="Debit & Credit Cards"><i class="bi bi-credit-card-2-front"></i> Cards</span>
+                                        <span class="ck-pay-method-badge" title="Net Banking"><i class="bi bi-bank"></i> NetBanking</span>
+                                        <span class="ck-pay-method-badge" title="Digital Wallets"><i class="bi bi-wallet2"></i> Other Wallets</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Notification Banner for Wallet Payment Errors -->
+                        <div class="alert alert-danger py-2 px-3 small mb-3 d-none" id="walletNoticeAlert" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                            <span id="walletNoticeText"></span>
+                        </div>
+
+                        <!-- Pay Button -->
+                        <button type="button"
+                                class="ck-pay-btn"
+                                id="btnPayNow"
+                                <%= isExpired ? 'disabled' : '' %>
+                                aria-label="Pay <%= booking.totalAmount %> rupees and confirm booking">
+                            <i class="bi bi-shield-lock-fill me-2"></i>
+                            <span id="btnPayNowText">Pay ₹<%= booking.totalAmount %></span>
+                        </button>
+
+                        <!-- Clear Integration Notice: Payment Integration Point -->
+                        <div class="ck-gateway-notice mt-3" role="note">
+                            <div class="d-flex align-items-start gap-2">
+                                <i class="bi bi-shield-check text-success mt-1"></i>
+                                <p class="small mb-0 text-muted">
+                                    <strong>Secure Checkout:</strong> Transactions are encrypted with 256-bit SSL and processed securely via GoldenFrames Wallet or Razorpay.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Secondary Actions -->
+                        <div class="ck-action-links mt-3 text-center">
+                            <a href="/shows/<%= show._id %>/seats" class="ck-modify-link" title="Change your seat selection">
+                                <i class="bi bi-arrow-left me-1"></i> Change Seat Selection
+                            </a>
+                        </div>
+
+                        <!-- Trust Guarantee -->
+                        <div class="ck-trust-badges mt-3 pt-3 border-top border-secondary">
+                            <div class="d-flex align-items-center justify-content-center gap-2 text-muted small">
+                                <i class="bi bi-patch-check-fill text-success"></i>
+                                <span>256-Bit SSL Secured Checkout</span>
+                            </div>
+                        </div>
+                    </section>
+
+                </div>
+
+            </div>
+
+            <% } %>
+
+        </div>
+    </main>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Razorpay Checkout SDK -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <!-- Checkout Client JS -->
+    <script src="/js/user/checkout.js" defer></script>
+    <script>
+      (function () {
+        const bookingId = "<%= booking ? booking._id : '' %>";
+        if (!bookingId) return;
+
+        const checkoutApp = document.getElementById("checkoutApp");
+        const btnApply = document.getElementById("btnApplyCoupon");
+        const btnRemove = document.getElementById("btnRemoveCoupon");
+        const input = document.getElementById("couponCodeInput");
+        const feedback = document.getElementById("couponFeedback");
+
+        const appliedBanner = document.getElementById("appliedCouponBanner");
+        const appliedCodeText = document.getElementById("appliedCouponCodeText");
+        const appliedNameText = document.getElementById("appliedCouponNameText");
+        const appliedBadgeAmt = document.getElementById("appliedCouponBadgeAmt");
+
+        const summaryDiscountRow = document.getElementById("summaryDiscountRow");
+        const summaryDiscountText = document.getElementById("summaryDiscountText");
+        const summaryDiscountValue = document.getElementById("summaryDiscountValue");
+        const summaryTotalAmount = document.getElementById("summaryTotalAmount");
+        const btnPayNow = document.getElementById("btnPayNow");
+        const btnPayNowText = document.getElementById("btnPayNowText");
+        const walletBookingAmtText = document.getElementById("walletBookingAmountText");
+
+        const availListEl = document.getElementById("availCouponsList");
+        const availCountEl = document.getElementById("availCouponsCount");
+        const btnToggleAvail = document.getElementById("btnToggleAvailCoupons");
+        const availBodyEl = document.getElementById("availCouponsBody");
+
+        let currentAppliedCode = "<%= (booking && booking.coupon && booking.coupon.couponId) ? booking.coupon.code : '' %>";
+
+        if (btnToggleAvail && availBodyEl) {
+          btnToggleAvail.addEventListener("click", () => {
+            const hidden = availBodyEl.classList.toggle("d-none");
+            btnToggleAvail.textContent = hidden ? "Show Coupons" : "Hide";
+          });
+        }
+
+        function showFeedback(msg, isSuccess) {
+          if (!feedback) return;
+          feedback.className = "small mt-2 fw-medium " + (isSuccess ? "text-success" : "text-danger");
+          feedback.textContent = msg;
+          feedback.classList.remove("d-none");
+        }
+
+        function updateOrderSummaryUI(b) {
+          const discount = Number(b.discount || 0);
+          const total = Number(b.totalAmount || 0);
+          const cpn = b.coupon && b.coupon.couponId ? b.coupon : null;
+          currentAppliedCode = cpn ? cpn.code : "";
+
+          if (cpn && discount > 0) {
+            if (appliedBanner) appliedBanner.classList.remove("d-none");
+            if (appliedCodeText) appliedCodeText.textContent = cpn.code;
+            if (appliedNameText) appliedNameText.textContent = cpn.name || "Coupon applied";
+            if (appliedBadgeAmt) appliedBadgeAmt.textContent = "-₹" + discount;
+            if (input) input.value = cpn.code;
+          } else {
+            if (appliedBanner) appliedBanner.classList.add("d-none");
+          }
+
+          if (discount > 0 && summaryDiscountRow) {
+            summaryDiscountRow.classList.remove("d-none");
+            if (summaryDiscountText) summaryDiscountText.textContent = cpn ? `Coupon (${cpn.code})` : "Offer Discount";
+            if (summaryDiscountValue) summaryDiscountValue.textContent = `-₹${discount}`;
+          } else if (summaryDiscountRow) {
+            summaryDiscountRow.classList.add("d-none");
+          }
+
+          if (summaryTotalAmount) summaryTotalAmount.textContent = `₹${total}`;
+          if (checkoutApp) checkoutApp.dataset.totalAmount = String(total);
+          if (btnPayNowText) btnPayNowText.textContent = `Pay ₹${total}`;
+          if (btnPayNow) btnPayNow.dataset.latestHtml = btnPayNow.innerHTML;
+          if (walletBookingAmtText) {
+            walletBookingAmtText.textContent = "₹" + total.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          }
+
+          // Re-evaluate wallet balance sufficiency after coupon changes
+          const optWalletCard = document.getElementById("optWalletCard");
+          const payMethodWallet = document.getElementById("payMethodWallet");
+          const payMethodRazorpay = document.getElementById("payMethodRazorpay");
+          const walletStatusBadge = document.getElementById("walletStatusBadge");
+          const walletDeficitBox = document.getElementById("walletDeficitBox");
+          const walletDeficitAmount = document.getElementById("walletDeficitAmount");
+          if (optWalletCard && payMethodWallet) {
+            const wBal = Number(optWalletCard.dataset.walletBalance || 0);
+            const sufficient = wBal >= total;
+            const deficit = Math.max(0, total - wBal);
+            optWalletCard.classList.toggle("insufficient-funds", !sufficient);
+            payMethodWallet.disabled = !sufficient;
+            if (!sufficient && payMethodWallet.checked && payMethodRazorpay) {
+              payMethodRazorpay.checked = true;
+            }
+            if (walletStatusBadge) {
+              walletStatusBadge.className = "badge py-1 px-2 " + (sufficient
+                ? "bg-success-subtle text-success border border-success-subtle"
+                : "bg-warning-subtle text-warning border border-warning-subtle");
+              walletStatusBadge.innerHTML = sufficient
+                ? '<i class="bi bi-check-circle me-1"></i>Sufficient Balance'
+                : '<i class="bi bi-exclamation-triangle me-1"></i>Insufficient Balance';
+            }
+            if (walletDeficitBox) {
+              walletDeficitBox.classList.toggle("d-none", sufficient);
+            }
+            if (walletDeficitAmount) {
+              walletDeficitAmount.textContent = "₹" + deficit.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+          }
+          if (typeof window.refreshCheckoutPaymentUI === "function") {
+            window.refreshCheckoutPaymentUI();
+          }
+        }
+
+        async function loadAvailableCoupons() {
+          if (!availListEl) return;
+          try {
+            const res = await fetch(`/checkout/${encodeURIComponent(bookingId)}/available-coupons`, {
+              headers: { Accept: "application/json" }
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+              availListEl.innerHTML = '<div class="ck-coupon-empty">Unable to load available coupons right now.</div>';
+              return;
+            }
+            const coupons = data.coupons || [];
+            if (availCountEl) availCountEl.textContent = String(coupons.length);
+
+            if (coupons.length === 0) {
+              availListEl.innerHTML = `
+                <div class="ck-coupon-empty">
+                  <div>No coupons available for this booking right now.</div>
+                  <div class="small mt-1">You can still enter a coupon code above if you have one.</div>
+                </div>
+              `;
+              return;
+            }
+
+            availListEl.innerHTML = coupons.map((c) => {
+              const isApplied = c.isApplied || (currentAppliedCode && currentAppliedCode === c.code);
+              const offLabel = c.discountType === "percentage" ? `${c.discountValue}% OFF` : `₹${c.discountValue} OFF`;
+              const expDate = c.expiryDate ? new Date(c.expiryDate).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "";
+              const restrictions = [];
+              if (c.movieScope === "selected") restrictions.push("Selected Movies");
+              if (c.theaterScope === "selected") restrictions.push("Selected Theaters");
+              if (c.firstTimeCustomerOnly) restrictions.push("First-Time Users");
+
+              return `
+                <div class="ck-coupon-card ${isApplied ? "applied" : ""}">
+                  <div class="ck-coupon-card-top">
+                    <div class="ck-coupon-name">${c.name}</div>
+                    <span class="ck-coupon-offer-pill">${offLabel}</span>
+                  </div>
+                  <div class="ck-coupon-meta">
+                    <div>Max discount: ₹${c.maxDiscount} &bull; Min booking: ₹${c.minBookingAmount}</div>
+                    <div>Valid till ${expDate}${restrictions.length ? " &bull; " + restrictions.join(", ") : ""}</div>
+                  </div>
+                  <div class="ck-coupon-card-bottom">
+                    <span class="ck-coupon-code-pill">${c.code}</span>
+                    ${
+                      isApplied
+                        ? '<span class="badge bg-success text-white px-2 py-1"><i class="bi bi-check2 me-1"></i>Applied</span>'
+                        : `<button type="button" class="btn btn-warning btn-sm fw-bold text-dark px-3 btn-apply-card-coupon" data-code="${c.code}">Apply Coupon</button>`
+                    }
+                  </div>
+                </div>
+              `;
+            }).join("");
+          } catch (err) {
+            availListEl.innerHTML = '<div class="ck-coupon-empty">Unable to load available coupons right now.</div>';
+          }
+        }
+
+        async function applyCouponCode(code, triggerBtn) {
+          const cleanCode = (code || "").trim().toUpperCase();
+          if (!cleanCode) {
+            showFeedback("Please enter a coupon code.", false);
+            return;
+          }
+          if (input) input.value = cleanCode;
+          const prevHtml = triggerBtn ? triggerBtn.innerHTML : "";
+          if (triggerBtn) {
+            triggerBtn.disabled = true;
+            triggerBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+          }
+          if (btnApply && triggerBtn !== btnApply) btnApply.disabled = true;
+
+          try {
+            const res = await fetch(`/api/bookings/${encodeURIComponent(bookingId)}/apply-coupon`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Accept: "application/json" },
+              body: JSON.stringify({ code: cleanCode })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+              showFeedback(data.message || "Could not apply coupon.", false);
+              return;
+            }
+            updateOrderSummaryUI(data.booking);
+            showFeedback(`Coupon '${data.booking.coupon.code}' applied! You saved ₹${data.booking.discount}.`, true);
+            await loadAvailableCoupons();
+          } catch (err) {
+            showFeedback("Network error while applying coupon.", false);
+          } finally {
+            if (triggerBtn) {
+              triggerBtn.disabled = false;
+              triggerBtn.innerHTML = prevHtml;
+            }
+            if (btnApply) btnApply.disabled = false;
+          }
+        }
+
+        if (btnApply && input) {
+          btnApply.addEventListener("click", () => applyCouponCode(input.value, btnApply));
+        }
+
+        if (availListEl) {
+          availListEl.addEventListener("click", (e) => {
+            const cardBtn = e.target.closest(".btn-apply-card-coupon");
+            if (!cardBtn) return;
+            applyCouponCode(cardBtn.dataset.code, cardBtn);
+          });
+        }
+
+        if (btnRemove) {
+          btnRemove.addEventListener("click", async () => {
+            btnRemove.disabled = true;
+            try {
+              const res = await fetch(`/api/bookings/${encodeURIComponent(bookingId)}/remove-coupon`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Accept: "application/json" }
+              });
+              const data = await res.json();
+              if (res.ok && data.success) {
+                if (input) input.value = "";
+                updateOrderSummaryUI(data.booking);
+                showFeedback("Coupon removed.", true);
+                await loadAvailableCoupons();
+              } else {
+                showFeedback(data.message || "Could not remove coupon.", false);
+              }
+            } finally {
+              btnRemove.disabled = false;
+            }
+          });
+        }
+
+        loadAvailableCoupons();
+      })();
+    </script>
+</body>
+</html>

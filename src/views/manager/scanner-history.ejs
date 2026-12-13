@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verification Logs — GoldenFrames Enterprise</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/manager/dashboard.css">
+</head>
+<body>
+  <div class="app-wrapper">
+    <%- include("partials/sidebar", { currentPage: 'scanner-history' }) %>
+
+    <div class="main-content">
+      <%- include("partials/header") %>
+
+      <div class="dashboard-container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+          <div>
+            <h2 class="dashboard-title mb-1">Ticket Verification History</h2>
+            <p class="dashboard-subtitle mb-0">Audit log of all valid and rejected ticket scans across your theaters.</p>
+          </div>
+          <a href="/manager/scanner/access" class="btn btn-outline-dark btn-sm fw-semibold">
+            <i class="fa-solid fa-qrcode me-1"></i> Scanner Access
+          </a>
+        </div>
+
+        <!-- Filters -->
+        <form method="GET" action="/manager/scanner/history" class="card border-0 shadow-sm rounded-4 p-3 mb-4">
+          <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold text-muted mb-1">Search</label>
+              <input type="text" name="search" class="form-control form-control-sm" placeholder="Ticket code, movie, seat, device..." value="<%= (filters && filters.search) || '' %>">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small fw-semibold text-muted mb-1">Theater</label>
+              <select name="theaterId" class="form-select form-select-sm">
+                <option value="">All Theaters</option>
+                <% (theaters || []).forEach(t => { %>
+                  <option value="<%= t._id %>" <%= (filters && filters.theaterId === t._id.toString()) ? 'selected' : '' %>><%= t.name %></option>
+                <% }); %>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small fw-semibold text-muted mb-1">Result</label>
+              <select name="result" class="form-select form-select-sm">
+                <option value="">All Results</option>
+                <option value="valid" <%= (filters && filters.result === 'valid') ? 'selected' : '' %>>Valid (Approved)</option>
+                <option value="rejected" <%= (filters && filters.result === 'rejected') ? 'selected' : '' %>>Rejected</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small fw-semibold text-muted mb-1">From Date</label>
+              <input type="date" name="dateFrom" class="form-control form-control-sm" value="<%= (filters && filters.dateFrom) || '' %>">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small fw-semibold text-muted mb-1">To Date</label>
+              <input type="date" name="dateTo" class="form-control form-control-sm" value="<%= (filters && filters.dateTo) || '' %>">
+            </div>
+            <div class="col-md-1 d-grid">
+              <button type="submit" class="btn btn-dark btn-sm fw-semibold">Filter</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Logs Table -->
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-4">Ticket Code</th>
+                  <th>Movie &amp; Show</th>
+                  <th>Seat</th>
+                  <th>Device</th>
+                  <th>Result</th>
+                  <th>Reason</th>
+                  <th class="pe-4">Scan Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (!logs || logs.length === 0) { %>
+                  <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                      No verification logs found matching your filters.
+                    </td>
+                  </tr>
+                <% } else { %>
+                  <% logs.forEach(log => { %>
+                    <tr>
+                      <td class="ps-4 font-monospace small fw-bold"><%= log.ticketCode || '—' %></td>
+                      <td>
+                        <div class="fw-semibold small"><%= log.show && log.show.movie ? log.show.movie.title : '—' %></div>
+                        <small class="text-muted">
+                          <%= log.show && log.show.showDate ? new Date(log.show.showDate).toLocaleDateString('en-IN') : '' %>
+                          <%= log.show && log.show.startTime ? log.show.startTime : '' %>
+                        </small>
+                      </td>
+                      <td><span class="badge bg-light text-dark border"><%= log.seatId || '—' %></span></td>
+                      <td class="small"><%= log.scannerSession ? log.scannerSession.deviceName : 'Unknown' %></td>
+                      <td>
+                        <% if (log.result === 'valid') { %>
+                          <span class="badge bg-success-subtle text-success border border-success-subtle">Valid</span>
+                        <% } else { %>
+                          <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Rejected</span>
+                        <% } %>
+                      </td>
+                      <td class="small text-secondary"><%= log.rejectionReason || (log.result === 'valid' ? 'Entry Approved' : log.statusCode) %></td>
+                      <td class="pe-4 small text-secondary"><%= new Date(log.scannedAt).toLocaleString('en-IN') %></td>
+                    </tr>
+                  <% }); %>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+
+          <% if (pagination && pagination.totalPages > 1) { %>
+            <div class="card-footer bg-white border-top py-3 px-4 d-flex justify-content-between align-items-center">
+              <span class="small text-muted">Page <%= pagination.currentPage %> of <%= pagination.totalPages %> (<%= pagination.totalLogs %> logs)</span>
+              <div class="d-flex gap-2">
+                <% if (pagination.hasPrevPage) { %>
+                  <a href="?page=<%= pagination.currentPage - 1 %>&search=<%= encodeURIComponent(filters.search || '') %>&result=<%= encodeURIComponent(filters.result || '') %>&theaterId=<%= encodeURIComponent(filters.theaterId || '') %>" class="btn btn-outline-dark btn-sm">Previous</a>
+                <% } %>
+                <% if (pagination.hasNextPage) { %>
+                  <a href="?page=<%= pagination.currentPage + 1 %>&search=<%= encodeURIComponent(filters.search || '') %>&result=<%= encodeURIComponent(filters.result || '') %>&theaterId=<%= encodeURIComponent(filters.theaterId || '') %>" class="btn btn-outline-dark btn-sm">Next</a>
+                <% } %>
+              </div>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

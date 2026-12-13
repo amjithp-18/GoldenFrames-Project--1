@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Management — GoldenFrames Admin</title>
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --gf-navy: #10141f;
+      --gf-navy-2: #171c2b;
+      --gf-navy-border: #262c3d;
+      --gf-gold: #f2b544;
+      --gf-gold-dark: #d99e2b;
+      --gf-bg: #f4f5f7;
+      --gf-card: #ffffff;
+      --gf-border: #e7e8ec;
+      --gf-text: #1b1e27;
+      --gf-muted: #8b8f9a;
+      --gf-green: #2fa860;
+      --gf-green-bg: #e9f7ee;
+      --gf-amber: #f59e0b;
+      --gf-amber-bg: #fef3c7;
+      --gf-red: #e0574c;
+      --gf-red-bg: #fdeceb;
+      --gf-blue: #3b6fe0;
+      --gf-blue-bg: #e8f0fe;
+    }
+
+    * {
+      font-family: 'Inter', sans-serif;
+      box-sizing: border-box;
+    }
+
+    h1, h2, h3, h4, h5, .brand {
+      font-family: 'Poppins', sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--gf-bg);
+      color: var(--gf-text);
+      margin: 0;
+    }
+
+    /* ===== LAYOUT ===== */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ===== TOPBAR ===== */
+    .topbar {
+      background-color: var(--gf-card);
+      border-bottom: 1px solid var(--gf-border);
+      padding: 0.95rem 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar h4 {
+      font-weight: 600;
+      font-size: 1.15rem;
+      margin: 0;
+      color: var(--gf-text);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .avatar-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: var(--gf-navy);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .content-scroll {
+      flex: 1;
+      padding: 1.5rem 1.75rem 1.75rem;
+    }
+
+    .page-header {
+      margin-bottom: 1.25rem;
+    }
+
+    .page-title {
+      font-weight: 700;
+      font-size: 1.35rem;
+      margin: 0;
+      color: var(--gf-text);
+    }
+
+    .page-subtitle {
+      color: var(--gf-muted);
+      font-size: 0.84rem;
+      margin-top: 0.2rem;
+      margin-bottom: 0;
+    }
+
+    /* ===== STAT CARDS ===== */
+    .stat-card {
+      background-color: var(--gf-card);
+      border: 1px solid var(--gf-border);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+      height: 100%;
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+
+    .stat-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background-color: var(--gf-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gf-text);
+      font-size: 0.85rem;
+    }
+
+    .stat-icon.gold { background-color: #fdf3e2; color: var(--gf-gold-dark); }
+    .stat-icon.blue { background-color: var(--gf-blue-bg); color: var(--gf-blue); }
+    .stat-icon.green { background-color: var(--gf-green-bg); color: var(--gf-green); }
+    .stat-icon.amber { background-color: var(--gf-amber-bg); color: #b45309; }
+    .stat-icon.red { background-color: var(--gf-red-bg); color: var(--gf-red); }
+
+    .stat-label {
+      color: var(--gf-muted);
+      font-size: 0.75rem;
+      font-weight: 500;
+      margin-bottom: 0.2rem;
+    }
+
+    .stat-value {
+      font-weight: 700;
+      font-size: 1.3rem;
+      color: var(--gf-text);
+      line-height: 1.25;
+    }
+
+    .val-gold { color: var(--gf-gold-dark); }
+    .val-green { color: var(--gf-green); }
+    .val-amber { color: #b45309; }
+    .val-red { color: var(--gf-red); }
+
+    /* ===== PANELS & FORMS ===== */
+    .panel {
+      background-color: var(--gf-card);
+      border: 1px solid var(--gf-border);
+      border-radius: 12px;
+      padding: 1.25rem 1.35rem;
+    }
+
+    .filter-label {
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--gf-muted);
+      margin-bottom: 0.28rem;
+    }
+
+    .form-control, .form-select {
+      background-color: #ffffff;
+      border: 1px solid var(--gf-border);
+      color: var(--gf-text);
+      border-radius: 8px;
+      font-size: 0.82rem;
+    }
+
+    .form-control:focus, .form-select:focus {
+      background-color: #ffffff;
+      color: var(--gf-text);
+      border-color: var(--gf-gold);
+      box-shadow: 0 0 0 3px rgba(242, 181, 68, 0.15);
+    }
+
+    .btn-gf-navy {
+      background-color: var(--gf-navy);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.45rem 0.95rem;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-gf-navy:hover {
+      background-color: #1c2438;
+      color: #ffffff;
+    }
+
+    .btn-header-action {
+      background-color: #ffffff;
+      border: 1px solid var(--gf-border);
+      color: var(--gf-text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.42rem 0.9rem;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn-header-action:hover {
+      background-color: var(--gf-bg);
+      border-color: #d0d3dc;
+      color: var(--gf-text);
+    }
+
+    /* ===== TABLES ===== */
+    .gf-table {
+      width: 100%;
+      margin-bottom: 0;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    .gf-table thead th {
+      background-color: #ffffff;
+      color: var(--gf-muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.75rem 0.8rem;
+      border-bottom: 1px solid var(--gf-border);
+      white-space: nowrap;
+    }
+
+    .gf-table tbody td {
+      padding: 0.82rem 0.8rem;
+      font-size: 0.81rem;
+      vertical-align: middle;
+      border-bottom: 1px solid #f0f1f4;
+      background-color: #ffffff;
+      color: var(--gf-text);
+    }
+
+    .gf-table tbody tr.booking-row {
+      cursor: pointer;
+    }
+
+    .gf-table tbody tr.booking-row:hover td {
+      background-color: #fafbfc;
+    }
+
+    .gf-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* ===== BADGES ===== */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 600;
+      white-space: nowrap;
+      text-transform: capitalize;
+    }
+
+    .status-badge.green { background-color: var(--gf-green-bg); color: var(--gf-green); }
+    .status-badge.amber { background-color: var(--gf-amber-bg); color: #92400e; }
+    .status-badge.red { background-color: var(--gf-red-bg); color: var(--gf-red); }
+    .status-badge.blue { background-color: var(--gf-blue-bg); color: var(--gf-blue); }
+    .status-badge.neutral { background-color: #f0f1f4; color: var(--gf-muted); }
+
+    .text-muted-gf { color: var(--gf-muted); }
+
+    /* ===== MODAL ===== */
+    #bookingDetailsModal .modal-content {
+      border-radius: 16px;
+      border: none;
+      overflow: hidden;
+      background-color: var(--gf-card);
+      color: var(--gf-text);
+    }
+
+    #bookingDetailsModal .modal-header {
+      background-color: var(--gf-navy);
+      color: #ffffff;
+      padding: 1.05rem 1.4rem;
+      border-bottom: none;
+    }
+
+    #bookingDetailsModal .modal-header .btn-close {
+      filter: invert(1) brightness(2);
+    }
+
+    #bookingDetailsModal .modal-footer {
+      background-color: #fafbfc;
+      border-top: 1px solid var(--gf-border);
+      padding: 0.85rem 1.4rem;
+    }
+
+    .detail-box {
+      background-color: var(--gf-bg);
+      border: 1px solid var(--gf-border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      height: 100%;
+    }
+
+    .detail-box-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gf-muted);
+      margin-bottom: 0.55rem;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.81rem;
+      padding: 0.22rem 0;
+    }
+
+    .detail-row .lbl { color: var(--gf-muted); }
+    .detail-row .val { font-weight: 600; text-align: right; color: var(--gf-text); }
+
+    .seat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: #ffffff;
+      border: 1px solid var(--gf-border);
+      border-radius: 6px;
+      padding: 0.2rem 0.55rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <%- include("partials/sidebar", { currentPage: 'bookings' }) %>
+
+    <main class="main-content">
+      <header class="topbar">
+        <h4>Booking Management</h4>
+        <div class="topbar-right">
+          <div class="avatar-circle" title="Admin">A</div>
+        </div>
+      </header>
+
+      <div class="content-scroll">
+        <div class="page-header">
+          <h1 class="page-title">Bookings</h1>
+          <p class="page-subtitle">Monitor customer reservations, payment status, and theater allocations.</p>
+        </div>
+
+        <% if (typeof error !== 'undefined' && error) { %>
+          <div class="alert alert-danger mb-4"><%= error %></div>
+        <% } %>
+
+        <% const fmt = (amt) => '₹' + Number(amt || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); %>
+
+        <!-- 5 Summary Cards -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-md-4 col-xl">
+            <div class="stat-card">
+              <div class="stat-top">
+                <div class="stat-icon"><i class="fa-solid fa-ticket"></i></div>
+              </div>
+              <div class="stat-label">Total Bookings</div>
+              <div class="stat-value"><%= Number(summary.totalBookings || 0).toLocaleString('en-IN') %></div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl">
+            <div class="stat-card">
+              <div class="stat-top">
+                <div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div>
+              </div>
+              <div class="stat-label">Confirmed Bookings</div>
+              <div class="stat-value val-green"><%= Number(summary.confirmedBookings || 0).toLocaleString('en-IN') %></div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl">
+            <div class="stat-card">
+              <div class="stat-top">
+                <div class="stat-icon amber"><i class="fa-solid fa-hourglass-half"></i></div>
+              </div>
+              <div class="stat-label">Pending Bookings</div>
+              <div class="stat-value val-amber"><%= Number(summary.pendingBookings || 0).toLocaleString('en-IN') %></div>
+            </div>
+          </div>
+          <div class="col-6 col-md-6 col-xl">
+            <div class="stat-card">
+              <div class="stat-top">
+                <div class="stat-icon red"><i class="fa-solid fa-ban"></i></div>
+              </div>
+              <div class="stat-label">Cancelled Bookings</div>
+              <div class="stat-value val-red"><%= Number(summary.cancelledBookings || 0).toLocaleString('en-IN') %></div>
+            </div>
+          </div>
+          <div class="col-12 col-md-6 col-xl">
+            <div class="stat-card">
+              <div class="stat-top">
+                <div class="stat-icon gold"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+              </div>
+              <div class="stat-label">Total Booking Revenue</div>
+              <div class="stat-value val-gold"><%= fmt(summary.totalRevenue) %></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <form method="GET" action="/admin/bookings" class="panel mb-4" id="bookingFilterForm">
+          <div class="row g-2 align-items-end">
+            <div class="col-md-4 col-xl-3">
+              <label class="form-label filter-label">Search</label>
+              <input type="text" name="search" class="form-control form-control-sm" placeholder="Booking ref, name, email, phone..." value="<%= filters.search || '' %>">
+            </div>
+            <div class="col-md-4 col-xl-2">
+              <label class="form-label filter-label">Manager</label>
+              <select name="managerId" id="filterManagerSelect" class="form-select form-select-sm">
+                <option value="">All Managers</option>
+                <% (options && options.managers ? options.managers : []).forEach(m => { %>
+                  <option value="<%= m._id %>" <%= filters.managerId === String(m._id) ? 'selected' : '' %>><%= m.name %></option>
+                <% }); %>
+              </select>
+            </div>
+            <div class="col-md-4 col-xl-2">
+              <label class="form-label filter-label">Theater</label>
+              <select name="theaterId" id="filterTheaterSelect" class="form-select form-select-sm">
+                <option value="">All Theaters</option>
+                <% (options && options.theaters ? options.theaters : []).forEach(t => { %>
+                  <option value="<%= t._id %>" <%= filters.theaterId === String(t._id) ? 'selected' : '' %>><%= t.name %></option>
+                <% }); %>
+              </select>
+            </div>
+            <div class="col-md-4 col-xl-2">
+              <label class="form-label filter-label">Movie</label>
+              <select name="movieId" class="form-select form-select-sm">
+                <option value="">All Movies</option>
+                <% (options && options.movies ? options.movies : []).forEach(mv => { %>
+                  <option value="<%= mv._id %>" <%= filters.movieId === String(mv._id) ? 'selected' : '' %>><%= mv.title %></option>
+                <% }); %>
+              </select>
+            </div>
+            <div class="col-md-4 col-xl-3">
+              <label class="form-label filter-label">Sort By</label>
+              <select name="sort" class="form-select form-select-sm">
+                <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>>Newest First</option>
+                <option value="oldest" <%= filters.sort === 'oldest' ? 'selected' : '' %>>Oldest First</option>
+                <option value="amount_desc" <%= filters.sort === 'amount_desc' ? 'selected' : '' %>>Highest Amount</option>
+                <option value="amount_asc" <%= filters.sort === 'amount_asc' ? 'selected' : '' %>>Lowest Amount</option>
+              </select>
+            </div>
+
+            <div class="col-md-3 col-xl-2">
+              <label class="form-label filter-label">Booking Status</label>
+              <select name="bookingStatus" class="form-select form-select-sm">
+                <option value="">All Statuses</option>
+                <option value="confirmed" <%= filters.bookingStatus === 'confirmed' ? 'selected' : '' %>>Confirmed</option>
+                <option value="pending" <%= filters.bookingStatus === 'pending' ? 'selected' : '' %>>Pending</option>
+                <option value="cancelled" <%= filters.bookingStatus === 'cancelled' ? 'selected' : '' %>>Cancelled</option>
+                <option value="expired" <%= filters.bookingStatus === 'expired' ? 'selected' : '' %>>Expired</option>
+              </select>
+            </div>
+            <div class="col-md-3 col-xl-2">
+              <label class="form-label filter-label">Payment Status</label>
+              <select name="paymentStatus" class="form-select form-select-sm">
+                <option value="">All Payments</option>
+                <option value="completed" <%= filters.paymentStatus === 'completed' ? 'selected' : '' %>>Completed</option>
+                <option value="pending" <%= filters.paymentStatus === 'pending' ? 'selected' : '' %>>Pending</option>
+                <option value="failed" <%= filters.paymentStatus === 'failed' ? 'selected' : '' %>>Failed</option>
+                <option value="refunded" <%= filters.paymentStatus === 'refunded' ? 'selected' : '' %>>Refunded</option>
+              </select>
+            </div>
+            <div class="col-md-3 col-xl-2">
+              <label class="form-label filter-label">From Date</label>
+              <input type="date" name="dateFrom" class="form-control form-control-sm" value="<%= filters.dateFrom || '' %>">
+            </div>
+            <div class="col-md-3 col-xl-2">
+              <label class="form-label filter-label">To Date</label>
+              <input type="date" name="dateTo" class="form-control form-control-sm" value="<%= filters.dateTo || '' %>">
+            </div>
+            <div class="col-12 col-xl-4 d-flex gap-2 justify-content-xl-end">
+              <button type="submit" class="btn btn-gf-navy btn-sm px-3 py-2">
+                <i class="fa-solid fa-filter me-1"></i> Apply Filters
+              </button>
+              <a href="/admin/bookings" class="btn-header-action py-2">Reset</a>
+            </div>
+          </div>
+        </form>
+
+        <!-- Booking Table -->
+        <div class="panel">
+          <div class="table-responsive">
+            <table class="table gf-table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Booking Reference</th>
+                  <th>Customer Name</th>
+                  <th>Movie</th>
+                  <th>Theater</th>
+                  <th>Theater Manager</th>
+                  <th>Show Date &amp; Time</th>
+                  <th>Seats</th>
+                  <th>Booking Amount</th>
+                  <th>Payment Method</th>
+                  <th>Booking Status</th>
+                  <th>Payment Status</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (!bookings || bookings.length === 0) { %>
+                  <tr>
+                    <td colspan="12" class="text-center py-5 text-muted-gf">No bookings found matching the selected filters.</td>
+                  </tr>
+                <% } else { %>
+                  <%
+                    const bBadge = (s) => s === 'confirmed' ? 'green' : s === 'pending' ? 'amber' : s === 'cancelled' ? 'red' : 'neutral';
+                    const pBadge = (s) => s === 'completed' ? 'green' : s === 'pending' ? 'amber' : s === 'failed' ? 'red' : s === 'refunded' ? 'blue' : 'neutral';
+                  %>
+                  <% bookings.forEach(b => { %>
+                    <%
+                      const seatLabels = (b.seats || []).map(s => s.seatId).join(', ');
+                      const showDateStr = b.show && b.show.showDate ? new Date(b.show.showDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+                      const showTimeStr = b.show && b.show.startTime ? b.show.startTime : '';
+                      const payMethod = b.paymentDetails && b.paymentDetails.paymentMethod ? b.paymentDetails.paymentMethod : '—';
+                    %>
+                    <tr class="booking-row" data-booking-id="<%= b._id %>">
+                      <td class="font-monospace fw-bold" style="color: var(--gf-navy);"><%= b.bookingReference %></td>
+                      <td>
+                        <div class="fw-semibold"><%= b.user ? b.user.name : '—' %></div>
+                        <% if (b.user && b.user.email) { %>
+                          <small class="text-muted-gf"><%= b.user.email %></small>
+                        <% } %>
+                      </td>
+                      <td class="fw-medium"><%= b.show && b.show.movie ? b.show.movie.title : '—' %></td>
+                      <td>
+                        <div class="fw-medium"><%= b.theater ? b.theater.name : '—' %></div>
+                        <% if (b.theater && b.theater.city) { %>
+                          <small class="text-muted-gf"><%= b.theater.city %></small>
+                        <% } %>
+                      </td>
+                      <td class="small"><%= b.theater && b.theater.managerId ? b.theater.managerId.name : '—' %></td>
+                      <td class="small">
+                        <div><%= showDateStr %></div>
+                        <% if (showTimeStr) { %>
+                          <small class="text-muted-gf"><%= showTimeStr %></small>
+                        <% } %>
+                      </td>
+                      <td class="small">
+                        <div class="fw-medium"><%= seatLabels || '—' %></div>
+                        <small class="text-muted-gf"><%= b.seatCount || 0 %> seat(s)</small>
+                      </td>
+                      <td class="fw-bold"><%= fmt(b.totalAmount) %></td>
+                      <td class="small text-capitalize"><%= payMethod %></td>
+                      <td><span class="status-badge <%= bBadge(b.bookingStatus) %>"><%= b.bookingStatus %></span></td>
+                      <td><span class="status-badge <%= pBadge(b.paymentStatus) %>"><%= b.paymentStatus %></span></td>
+                      <td class="text-end">
+                        <button type="button" class="btn-header-action btn-view-booking" data-booking-id="<%= b._id %>">
+                          <i class="fa-regular fa-eye"></i> View
+                        </button>
+                      </td>
+                    </tr>
+                  <% }); %>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+
+          <% if (pagination && pagination.totalPages > 1) { %>
+            <%
+              const pageUrl = (p) => {
+                const params = new URLSearchParams({ page: String(p) });
+                if (filters.search) params.set('search', filters.search);
+                if (filters.managerId) params.set('managerId', filters.managerId);
+                if (filters.theaterId) params.set('theaterId', filters.theaterId);
+                if (filters.movieId) params.set('movieId', filters.movieId);
+                if (filters.bookingStatus) params.set('bookingStatus', filters.bookingStatus);
+                if (filters.paymentStatus) params.set('paymentStatus', filters.paymentStatus);
+                if (filters.dateFrom) params.set('dateFrom', filters.dateFrom);
+                if (filters.dateTo) params.set('dateTo', filters.dateTo);
+                if (filters.sort) params.set('sort', filters.sort);
+                return '/admin/bookings?' + params.toString();
+              };
+            %>
+            <div class="d-flex justify-content-between align-items-center pt-3 mt-3" style="border-top: 1px solid var(--gf-border);">
+              <span class="small text-muted-gf">
+                Showing page <strong><%= pagination.currentPage %></strong> of <strong><%= pagination.totalPages %></strong> (<%= pagination.total %> total bookings)
+              </span>
+              <div class="d-flex gap-2">
+                <% if (pagination.hasPrevPage) { %>
+                  <a href="<%= pageUrl(pagination.currentPage - 1) %>" class="btn-header-action">Previous</a>
+                <% } %>
+                <% if (pagination.hasNextPage) { %>
+                  <a href="<%= pageUrl(pagination.currentPage + 1) %>" class="btn-header-action">Next</a>
+                <% } %>
+              </div>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Booking Details Modal -->
+  <div class="modal fade" id="bookingDetailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <h5 class="modal-title fw-bold mb-0">
+              <i class="fa-solid fa-ticket me-2" style="color: var(--gf-gold);"></i>
+              Booking Details <span id="mdlBookingRef" class="font-monospace ms-1" style="color: var(--gf-gold);"></span>
+            </h5>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div id="mdlLoading" class="text-center py-4">
+            <div class="spinner-border text-warning"></div>
+          </div>
+          <div id="mdlError" class="alert alert-danger d-none mb-0 small"></div>
+          <div id="mdlContent" class="d-none">
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <div class="detail-box">
+                  <div class="detail-box-title">Customer Information</div>
+                  <div class="detail-row"><span class="lbl">Name</span><span class="val" id="mdlCustName"></span></div>
+                  <div class="detail-row"><span class="lbl">Email</span><span class="val" id="mdlCustEmail"></span></div>
+                  <div class="detail-row"><span class="lbl">Phone</span><span class="val" id="mdlCustPhone"></span></div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="detail-box">
+                  <div class="detail-box-title">Booking &amp; Payment Status</div>
+                  <div class="detail-row"><span class="lbl">Booking Status</span><span class="val" id="mdlBookingStatus"></span></div>
+                  <div class="detail-row"><span class="lbl">Payment Status</span><span class="val" id="mdlPaymentStatus"></span></div>
+                  <div class="detail-row"><span class="lbl">Booking Date</span><span class="val" id="mdlBookedAt"></span></div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="detail-box">
+                  <div class="detail-box-title">Movie &amp; Show Details</div>
+                  <div class="detail-row"><span class="lbl">Movie</span><span class="val" id="mdlMovieTitle"></span></div>
+                  <div class="detail-row"><span class="lbl">Show Date</span><span class="val" id="mdlShowDate"></span></div>
+                  <div class="detail-row"><span class="lbl">Show Time</span><span class="val" id="mdlShowTime"></span></div>
+                  <div class="detail-row"><span class="lbl">Screen</span><span class="val" id="mdlScreenName"></span></div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="detail-box">
+                  <div class="detail-box-title">Theater &amp; Manager</div>
+                  <div class="detail-row"><span class="lbl">Theater</span><span class="val" id="mdlTheaterName"></span></div>
+                  <div class="detail-row"><span class="lbl">Location</span><span class="val" id="mdlTheaterLoc"></span></div>
+                  <div class="detail-row"><span class="lbl">Manager</span><span class="val" id="mdlManagerName"></span></div>
+                  <div class="detail-row"><span class="lbl">Manager Contact</span><span class="val" id="mdlManagerContact"></span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="detail-box mb-3">
+              <div class="detail-box-title">Booked Seats</div>
+              <div id="mdlSeatsList" class="d-flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="detail-box">
+                  <div class="detail-box-title">Price Breakdown</div>
+                  <div class="detail-row"><span class="lbl">Ticket Subtotal</span><span class="val" id="mdlSubtotal"></span></div>
+                  <div class="detail-row"><span class="lbl">Discount</span><span class="val val-green" id="mdlDiscount"></span></div>
+                  <div class="detail-row"><span class="lbl">Convenience Fee</span><span class="val" id="mdlConvFee"></span></div>
+                  <div class="detail-row pt-2 mt-1" style="border-top: 1px solid var(--gf-border);">
+                    <span class="lbl fw-bold text-dark">Total Amount</span>
+                    <span class="val fs-6" id="mdlTotalAmount"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="detail-box">
+                  <div class="detail-box-title">Payment Details</div>
+                  <div class="detail-row"><span class="lbl">Method</span><span class="val text-capitalize" id="mdlPayMethod"></span></div>
+                  <div class="detail-row"><span class="lbl">Transaction ID</span><span class="val font-monospace small" id="mdlTxnId"></span></div>
+                  <div class="detail-row"><span class="lbl">Paid At</span><span class="val" id="mdlPaidAt"></span></div>
+                  <div class="detail-row d-none" id="mdlCancelRow">
+                    <span class="lbl">Cancellation</span>
+                    <span class="val val-red" id="mdlCancelInfo"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-header-action" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function () {
+      const fmt = (amt) => "₹" + Number(amt || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      // Dynamic Manager -> Theater filter
+      const filterForm = document.getElementById("bookingFilterForm");
+      const managerSelect = document.getElementById("filterManagerSelect");
+      const theaterSelect = document.getElementById("filterTheaterSelect");
+
+      if (filterForm && managerSelect && theaterSelect) {
+        managerSelect.addEventListener("change", async () => {
+          const managerId = managerSelect.value || "";
+          theaterSelect.value = "";
+          theaterSelect.disabled = true;
+          try {
+            const res = await fetch(`/admin/bookings/api/theaters-by-manager?managerId=${encodeURIComponent(managerId)}`);
+            const data = await res.json();
+            if (res.ok && data.success) {
+              theaterSelect.innerHTML = '<option value="">All Theaters</option>';
+              (data.theaters || []).forEach((t) => {
+                const opt = document.createElement("option");
+                opt.value = t._id;
+                opt.textContent = t.name;
+                theaterSelect.appendChild(opt);
+              });
+            }
+          } catch (err) {
+            console.error("Failed to fetch theaters:", err);
+          } finally {
+            theaterSelect.disabled = false;
+            filterForm.submit();
+          }
+        });
+
+        theaterSelect.addEventListener("change", () => {
+          filterForm.submit();
+        });
+      }
+
+      // Booking Details Modal
+      const modalEl = document.getElementById("bookingDetailsModal");
+      const modal = modalEl && window.bootstrap ? new bootstrap.Modal(modalEl) : null;
+
+      function badgeHtml(status, isPayment) {
+        const map = isPayment
+          ? { completed: "green", pending: "amber", failed: "red", refunded: "blue" }
+          : { confirmed: "green", pending: "amber", cancelled: "red", expired: "neutral" };
+        const cls = map[status] || "neutral";
+        return `<span class="status-badge ${cls}">${status || "—"}</span>`;
+      }
+
+      async function openBookingDetails(bookingId) {
+        if (!bookingId || !modal) return;
+        document.getElementById("mdlBookingRef").textContent = "";
+        document.getElementById("mdlLoading").classList.remove("d-none");
+        document.getElementById("mdlContent").classList.add("d-none");
+        document.getElementById("mdlError").classList.add("d-none");
+        modal.show();
+
+        try {
+          const res = await fetch(`/admin/bookings/api/${encodeURIComponent(bookingId)}`);
+          const data = await res.json();
+          if (!res.ok || !data.success) throw new Error(data.message || "Failed to load booking details");
+
+          const b = data.booking;
+          document.getElementById("mdlBookingRef").textContent = b.bookingReference || "";
+          document.getElementById("mdlCustName").textContent = b.user ? b.user.name : "—";
+          document.getElementById("mdlCustEmail").textContent = b.user ? b.user.email : "—";
+          document.getElementById("mdlCustPhone").textContent = (b.user && b.user.phone) ? b.user.phone : "—";
+
+          document.getElementById("mdlBookingStatus").innerHTML = badgeHtml(b.bookingStatus, false);
+          document.getElementById("mdlPaymentStatus").innerHTML = badgeHtml(b.paymentStatus, true);
+          document.getElementById("mdlBookedAt").textContent = b.createdAt ? new Date(b.createdAt).toLocaleString("en-IN") : "—";
+
+          document.getElementById("mdlMovieTitle").textContent = b.show && b.show.movie ? b.show.movie.title : "—";
+          document.getElementById("mdlShowDate").textContent = b.show && b.show.showDate ? new Date(b.show.showDate).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "—";
+          document.getElementById("mdlShowTime").textContent = b.show ? `${b.show.startTime || ""}${b.show.endTime ? " - " + b.show.endTime : ""}` : "—";
+          document.getElementById("mdlScreenName").textContent = b.screen ? `${b.screen.name}${b.screen.screenType ? " (" + b.screen.screenType + ")" : ""}` : "—";
+
+          document.getElementById("mdlTheaterName").textContent = b.theater ? b.theater.name : "—";
+          document.getElementById("mdlTheaterLoc").textContent = b.theater ? [b.theater.address, b.theater.city].filter(Boolean).join(", ") : "—";
+          const mgr = b.theater && b.theater.managerId ? b.theater.managerId : null;
+          document.getElementById("mdlManagerName").textContent = mgr ? mgr.name : "—";
+          document.getElementById("mdlManagerContact").textContent = mgr ? (mgr.email || mgr.phone || "—") : "—";
+
+          const seatsList = document.getElementById("mdlSeatsList");
+          seatsList.innerHTML = (b.seats || []).map((s) => `
+            <span class="seat-chip">
+              <span>${s.seatId}</span>
+              <span class="text-muted-gf text-capitalize">(${s.category || "standard"})</span>
+              <span>${fmt(s.price)}</span>
+            </span>
+          `).join("");
+
+          document.getElementById("mdlSubtotal").textContent = fmt(b.subtotal);
+          const discText = b.discount > 0
+            ? `-${fmt(b.discount)}${b.offer && b.offer.title ? " (" + b.offer.title + ")" : ""}`
+            : fmt(0);
+          document.getElementById("mdlDiscount").textContent = discText;
+          document.getElementById("mdlConvFee").textContent = fmt(b.convenienceFee);
+          document.getElementById("mdlTotalAmount").textContent = fmt(b.totalAmount);
+
+          const pd = b.paymentDetails || {};
+          document.getElementById("mdlPayMethod").textContent = pd.paymentMethod || "—";
+          const txn = pd.transactionId || (pd.razorpay && pd.razorpay.paymentId) || (pd.razorpay && pd.razorpay.orderId) || "—";
+          document.getElementById("mdlTxnId").textContent = txn;
+          document.getElementById("mdlPaidAt").textContent = pd.paidAt ? new Date(pd.paidAt).toLocaleString("en-IN") : "—";
+
+          const cancelRow = document.getElementById("mdlCancelRow");
+          if (b.bookingStatus === "cancelled") {
+            cancelRow.classList.remove("d-none");
+            document.getElementById("mdlCancelInfo").textContent =
+              b.cancellationReason || (b.cancelledAt ? new Date(b.cancelledAt).toLocaleString("en-IN") : "Cancelled");
+          } else {
+            cancelRow.classList.add("d-none");
+          }
+
+          document.getElementById("mdlLoading").classList.add("d-none");
+          document.getElementById("mdlContent").classList.remove("d-none");
+        } catch (err) {
+          document.getElementById("mdlLoading").classList.add("d-none");
+          const errEl = document.getElementById("mdlError");
+          errEl.textContent = err.message;
+          errEl.classList.remove("d-none");
+        }
+      }
+
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest(".btn-view-booking");
+        if (btn) {
+          e.stopPropagation();
+          openBookingDetails(btn.dataset.bookingId);
+          return;
+        }
+        const row = e.target.closest(".booking-row");
+        if (row) {
+          openBookingDetails(row.dataset.bookingId);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

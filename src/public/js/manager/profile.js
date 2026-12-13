@@ -17,13 +17,11 @@ const displayName = document.getElementById("display-name");
 
 const infoFullname = document.getElementById("info-fullname");
 const infoPhone = document.getElementById("info-phone");
-const infoGender = document.getElementById("info-gender");
 
 const secEmailDisplay = document.getElementById("sec-email-display");
 
 const editFullname = document.getElementById("edit-fullname");
 const editPhone = document.getElementById("edit-phone");
-const editGender = document.getElementById("edit-gender");
 
 const newEmailInput = document.getElementById("new-email");
 const emailOtpSection = document.getElementById("email-otp-section");
@@ -105,10 +103,7 @@ if (photoInput) {
       if (profileAvatarImg) {
         profileAvatarImg.src = data.profileImage;
       }
-      const navAvatar = document.getElementById("navbar-avatar-img");
-      if (navAvatar) {
-        navAvatar.src = data.profileImage;
-      }
+
       
       // Remove placeholder div if present and show image
       const placeholder = document.getElementById("profile-avatar-placeholder");

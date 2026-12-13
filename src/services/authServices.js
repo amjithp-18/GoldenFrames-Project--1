@@ -1,8 +1,8 @@
 const bcrypt = require("bcrypt");
 const User = require("../models/user");
-const { sendOTP } = require("./emailServices");
 const emailServices = require("./emailServices");
-// const { updateProfile } = require("../controllers/authController");
+const MESSAGES = require("../constants/messages");
+// const { resendOtp } = require("../controllers/authController");
 
 const register = async (userData) => {
   const existingUser = await User.findOne({
@@ -12,7 +12,7 @@ const register = async (userData) => {
   if (existingUser) {
     return {
       success: false,
-      message: "Email already exists !",
+      message: MESSAGES.AUTH.EMAIL_EXISTS,
     };
   }
 
@@ -23,22 +23,20 @@ const register = async (userData) => {
   if (!passwordRegex.test(userData.password)) {
     return {
       success: false,
-      message:
-        "Password must be at least 8 characters and include uppercase, lowercase, a number, and a special character (@$!%*?&^#).",
+      message: MESSAGES.AUTH.PASSWORD_REQUIREMENTS,
     };
   }
 
   const hashedPassword = await bcrypt.hash(userData.password, 10);
 
-  // Generate OTP
   const otp = Math.floor(100000 + Math.random() * 900000);
-  await sendOTP(userData.email, otp);
+  await emailServices.sendOTP(userData.email, otp);
 
   console.log("Generated OTP:", otp);
 
   return {
     success: true,
-    message: "OTP Sent",
+    message: MESSAGES.AUTH.OTP_SENT,
     otp,
     userData: {
       name: userData.name,
@@ -53,15 +51,15 @@ const login = async (loginData) => {
     email: loginData.email,
   });
 
-  if (user.isBlocked) {
-    throw new Error("Your account has been blocked. Please contact support.");
-  }
-
   if (!user) {
     return {
       success: false,
-      message: "Invalid email or password",
+      message: MESSAGES.AUTH.INVALID_CREDENTIALS,
     };
+  }
+
+  if (user.isBlocked) {
+    throw new Error(MESSAGES.AUTH.USER_BLOCKED);
   }
 
   const isPasswordMatch = await bcrypt.compare(
@@ -72,7 +70,7 @@ const login = async (loginData) => {
   if (!isPasswordMatch) {
     return {
       success: false,
-      message: "Invalid email or password",
+      message: MESSAGES.AUTH.INVALID_CREDENTIALS,
     };
   }
 
@@ -82,13 +80,15 @@ const login = async (loginData) => {
   };
 };
 
+
+
 const forgotPassword = async (email) => {
   const user = await User.findOne({ email });
 
   if (!user) {
     return {
       success: false,
-      message: "Email not found",
+      message: MESSAGES.AUTH.EMAIL_NOT_FOUND,
     };
   }
 
@@ -96,7 +96,7 @@ const forgotPassword = async (email) => {
   const otp = Math.floor(100000 + Math.random() * 900000);
 
   // Send OTP
-  await sendOTP(email, otp);
+  await emailServices.sendOTP(email, otp);
 
   return {
     success: true,
@@ -135,22 +135,20 @@ const sendChangeEmailOtp = async (session, email) => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   if (!emailRegex.test(email)) {
-    throw new Error("Please enter a valid email.");
+    throw new Error(MESSAGES.AUTH.INVALID_EMAIL);
   }
 
   const existingUser = await User.findOne({ email });
 
   if (existingUser) {
-    throw new Error("Email already exists.");
+    throw new Error(MESSAGES.AUTH.EMAIL_EXISTS);
   }
 
   const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
   session.changeEmail = {
     email,
-
     otp,
-
     expiresAt: Date.now() + 5 * 60 * 1000,
   };
 
@@ -158,41 +156,35 @@ const sendChangeEmailOtp = async (session, email) => {
 
   return {
     success: true,
-
-    message: "OTP sent successfully.",
+    message: MESSAGES.AUTH.OTP_SENT,
   };
-
-  // 6. Return success
 };
 
 const verifyChangeEmailOtp = async (session, userId, enteredOtp) => {
   // Check if OTP session exists
   if (!session.changeEmail) {
-    throw new Error("OTP expired. Please request a new OTP.");
+    throw new Error(MESSAGES.AUTH.OTP_EXPIRED);
   }
 
   // Check OTP expiry
   if (Date.now() > session.changeEmail.expiresAt) {
     delete session.changeEmail;
-
-    throw new Error("OTP has expired. Please request a new OTP.");
+    throw new Error(MESSAGES.AUTH.OTP_EXPIRED);
   }
 
   // Verify OTP
   if (String(session.changeEmail.otp) !== String(enteredOtp)) {
-    throw new Error("Invalid OTP. Please enter the correct OTP.");
+    throw new Error(MESSAGES.AUTH.INVALID_OTP);
   }
 
   // Update user's email
   const updatedUser = await User.findByIdAndUpdate(
     userId,
-
     {
       $set: {
         email: session.changeEmail.email,
       },
     },
-
     {
       returnDocument: "after",
       runValidators: true,
@@ -200,7 +192,7 @@ const verifyChangeEmailOtp = async (session, userId, enteredOtp) => {
   );
 
   if (!updatedUser) {
-    throw new Error("User not found.");
+    throw new Error(MESSAGES.AUTH.USER_NOT_FOUND);
   }
 
   // Clear OTP session
@@ -208,23 +200,22 @@ const verifyChangeEmailOtp = async (session, userId, enteredOtp) => {
 
   return {
     success: true,
-
-    message: "Email updated successfully.",
-
+    message: MESSAGES.AUTH.EMAIL_UPDATED,
     user: updatedUser,
   };
 };
+
 const changePassword = async (userId, data) => {
   const { currentPassword, newPassword, confirmPassword } = data;
 
   // Required field validation
   if (!currentPassword || !newPassword || !confirmPassword) {
-    throw new Error("All password fields are required.");
+    throw new Error(MESSAGES.AUTH.PASSWORDS_REQUIRED);
   }
 
   // New password and confirm password
   if (newPassword !== confirmPassword) {
-    throw new Error("New password and confirm password do not match.");
+    throw new Error(MESSAGES.AUTH.PASSWORD_MISMATCH);
   }
 
   // Password strength validation
@@ -232,87 +223,90 @@ const changePassword = async (userId, data) => {
     /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&^#])[A-Za-z\d@$!%*?&^#]{8,}$/;
 
   if (!passwordRegex.test(newPassword)) {
-    throw new Error(
-      "Password must be at least 8 characters long and contain uppercase, lowercase, number and special character.",
-    );
+    throw new Error(MESSAGES.AUTH.PASSWORD_REQUIREMENTS);
   }
 
   // Find user
   const user = await User.findById(userId);
 
   if (!user) {
-    throw new Error("User not found.");
+    throw new Error(MESSAGES.AUTH.USER_NOT_FOUND);
   }
 
   // Verify current password
   const isPasswordMatch = await bcrypt.compare(
     currentPassword,
-
     user.password,
   );
 
   if (!isPasswordMatch) {
-    throw new Error("Current password is incorrect.");
+    throw new Error(MESSAGES.AUTH.CURRENT_PASSWORD_INCORRECT);
   }
 
   // Prevent using the same password
   const isSamePassword = await bcrypt.compare(
     newPassword,
-
     user.password,
   );
 
   if (isSamePassword) {
-    throw new Error("New password cannot be the same as the current password.");
+    throw new Error(MESSAGES.AUTH.SAME_PASSWORD);
   }
 
-  // Hash new password
   const hashedPassword = await bcrypt.hash(
     newPassword,
-
     10,
   );
 
-  // Save password
   user.password = hashedPassword;
-
   await user.save();
 
   return {
     success: true,
-
-    message: "Password updated successfully.",
+    message: MESSAGES.AUTH.PASSWORD_UPDATED,
   };
 };
 
 const uploadProfileImage = async (userId, file) => {
   if (!file) {
-    throw new Error("Please select an image.");
+    throw new Error(MESSAGES.AUTH.SELECT_IMAGE);
   }
 
   const user = await User.findById(userId);
 
   if (!user) {
-    throw new Error("User not found.");
+    throw new Error(MESSAGES.AUTH.USER_NOT_FOUND);
   }
 
   user.profileImage = "/uploads/profiles/" + file.filename;
-
   await user.save();
 
   return {
     success: true,
-
-    message: "Profile picture updated successfully.",
-
+    message: MESSAGES.AUTH.PROFILE_IMAGE_UPDATED,
     profileImage: user.profileImage,
   };
 };
+
+const resendOTP = async (email) => {
+    const otp = Math.floor(100000 + Math.random() * 900000);
+
+    await emailServices.sendOTP(email, otp);
+
+    return {
+        success: true,
+        otp,
+    };
+};
+
+
+
 
 module.exports = {
   register,
   login,
   forgotPassword,
+  resendOTP,
   getProfile,
   updateProfile,
   sendChangeEmailOtp,
@@ -320,5 +314,3 @@ module.exports = {
   changePassword,
   uploadProfileImage,
 };
-
-

@@ -1,5 +1,4 @@
 const nodemailer = require("nodemailer");
-const { verifyResetOtp } = require("../controllers/authController");
 
 const transporter = nodemailer.createTransport({
     service: "gmail",
@@ -7,11 +6,9 @@ const transporter = nodemailer.createTransport({
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS
     }
-
-})
+});
 
 const sendOTP = async (email, otp) => {
-
     console.log("Sending email to:", email);
     console.log("OTP:", otp);
     
@@ -28,51 +25,90 @@ const sendOTP = async (email, otp) => {
     });
 };
 
- exports. verifyResetOtp = async (req, res) => {
+
+const sendShowCancellationNotification = async ({
+    to,
+    customerName,
+    movieTitle,
+    theaterName,
+    screenName,
+    showDate,
+    startTime,
+    bookingReference,
+    cancellationReason,
+    refundReference,
+    refundAmountRupees,
+    refundStatus = "pending",
+}) => {
+    if (!to || !process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+        return { sent: false, skipped: true };
+    }
     try {
-        
-        const enteredOtp =
-            req.body.otp1 +
-            req.body.otp2 +
-            req.body.otp3 +
-            req.body.otp4 +
-            req.body.otp5 +
-            req.body.otp6;
+        const formattedDate = showDate
+            ? new Date(showDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+            : "";
+        const refundLine = refundReference
+            ? `<p>A refund request (<strong>${refundReference}</strong>) for <strong>₹${Number(refundAmountRupees || 0).toFixed(2)}</strong> has been created and is currently <strong>${refundStatus}</strong> for administrator review.</p>`
+            : `<p>Your unpaid/pending reservation has been released with no charge.</p>`;
 
-        console.log("Entered OTP:", enteredOtp);
-        console.log("Session OTP:", req.session.resetOtp);
-
-        
-        if (!req.session.resetOtp) {
-            return res.render("user/reset-otp", {
-                error: "OTP expired. Please request a new OTP."
-            });
-        }
-
-        // Compare OTP values
-        if (String(enteredOtp) !== String(req.session.resetOtp)) {
-            return res.render("user/reset-otp", {
-                error: "Invalid OTP. Please enter the correct code."
-            });
-        }
-
-        // Mark OTP as verified
-        req.session.resetOtpVerified = true;
-
-        // Remove OTP after successful verification
-        delete req.session.resetOtp;
-
-        return res.redirect("/reset-password");
-
-    } catch (error) {
-        console.error("Reset OTP verification error:", error);
-
-        return res.render("user/reset-otp", {
-            error: "Something went wrong. Please try again."
+        await transporter.sendMail({
+            from: process.env.EMAIL_USER,
+            to,
+            subject: `Show Cancelled: ${movieTitle || "Movie"} (${bookingReference}) — GoldenFrames`,
+            html: `
+                <h2>Show Cancellation Notice</h2>
+                <p>Hi ${customerName || "Customer"},</p>
+                <p>We regret to inform you that the scheduled show for <strong>${movieTitle || "your movie"}</strong> at <strong>${theaterName || "Theater"}</strong> (${screenName || "Screen"}) on <strong>${formattedDate} ${startTime || ""}</strong> has been cancelled.</p>
+                <p><strong>Booking Reference:</strong> ${bookingReference}</p>
+                ${cancellationReason ? `<p><strong>Reason:</strong> ${cancellationReason}</p>` : ""}
+                ${refundLine}
+                <p>Thank you for your patience,<br>GoldenFrames Team</p>
+            `,
         });
+        return { sent: true };
+    } catch (err) {
+        console.error("Show cancellation email error:", err.message);
+        return { sent: false, error: err.message };
+    }
+};
+
+const sendRefundStatusNotification = async ({
+    to,
+    customerName,
+    bookingReference,
+    refundReference,
+    refundAmountRupees,
+    status,
+    refundMethod,
+    reason,
+}) => {
+    if (!to || !process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+        return { sent: false, skipped: true };
+    }
+    try {
+        await transporter.sendMail({
+            from: process.env.EMAIL_USER,
+            to,
+            subject: `Refund ${String(status || "updated").toUpperCase()}: ${refundReference} — GoldenFrames`,
+            html: `
+                <h2>Refund Status Update</h2>
+                <p>Hi ${customerName || "Customer"},</p>
+                <p>Your refund request <strong>${refundReference}</strong> for booking <strong>${bookingReference}</strong> is now <strong>${status}</strong>.</p>
+                <p><strong>Refund Amount:</strong> ₹${Number(refundAmountRupees || 0).toFixed(2)}</p>
+                ${refundMethod ? `<p><strong>Refund Method:</strong> ${refundMethod}</p>` : ""}
+                ${reason ? `<p><strong>Note:</strong> ${reason}</p>` : ""}
+                <p>GoldenFrames Team</p>
+            `,
+        });
+        return { sent: true };
+    } catch (err) {
+        console.error("Refund status email error:", err.message);
+        return { sent: false, error: err.message };
     }
 };
 
 module.exports = {
     sendOTP,
+    sendShowCancellationNotification,
+    sendRefundStatusNotification,
 };

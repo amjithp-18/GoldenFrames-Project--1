@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Theater Management — GoldenFrames Admin</title>
+  <meta name="description" content="Approve or reject theater submissions from managers on GoldenFrames.">
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --gf-navy:        #0d1120;
+      --gf-navy-2:      #10141f;
+      --gf-gold:        #f2b544;
+      --gf-gold-dark:   #d99e2b;
+      --gf-bg:          #f4f5f7;
+      --gf-card:        #ffffff;
+      --gf-border:      #e7e8ec;
+      --gf-text:        #1b1e27;
+      --gf-muted:       #8b8f9a;
+      --gf-green:       #2fa860;
+      --gf-green-bg:    #e9f7ee;
+      --gf-amber:       #f59e0b;
+      --gf-amber-bg:    #fef3c7;
+      --gf-red:         #e0574c;
+      --gf-red-bg:      #fdeceb;
+      --gf-blue:        #3b6fe0;
+      --gf-blue-bg:     #e8f0fe;
+    }
+
+    * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+    h1,h2,h3,h4,h5,.brand { font-family: 'Poppins', sans-serif; }
+    html, body { height: 100%; background-color: var(--gf-bg); color: var(--gf-text); margin: 0; }
+
+    .app-shell { display: flex; min-height: 100vh; }
+    .main-content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+    /* Topbar */
+    .topbar {
+      background: var(--gf-card);
+      border-bottom: 1px solid var(--gf-border);
+      padding: 1rem 1.75rem;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .topbar h4 { font-weight: 600; font-size: 1.1rem; margin: 0; }
+    .topbar-right { display: flex; align-items: center; gap: 1rem; }
+    .topbar-date { color: var(--gf-muted); font-size: 0.82rem; }
+    .avatar-circle {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--gf-navy); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 600;
+    }
+
+    .content-scroll { flex: 1; padding: 1.75rem; }
+
+    .page-header {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem;
+    }
+    .page-title { font-weight: 700; font-size: 1.35rem; margin: 0; }
+    .page-sub { color: var(--gf-muted); font-size: 0.83rem; margin-top: 0.2rem; }
+
+    /* Summary Strip */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.85rem; margin-bottom: 1.5rem;
+    }
+    .summary-card {
+      background: var(--gf-card); border: 1px solid var(--gf-border);
+      border-radius: 12px; padding: 0.9rem 1rem;
+      display: flex; align-items: center; gap: 0.7rem;
+    }
+    .summary-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem; flex-shrink: 0;
+    }
+    .summary-icon.total    { background: var(--gf-blue-bg);  color: var(--gf-blue); }
+    .summary-icon.pending  { background: var(--gf-amber-bg); color: var(--gf-amber); }
+    .summary-icon.approved { background: var(--gf-green-bg); color: var(--gf-green); }
+    .summary-icon.rejected { background: var(--gf-red-bg);   color: var(--gf-red); }
+    .summary-label { font-size: 0.73rem; color: var(--gf-muted); }
+    .summary-value { font-size: 1.3rem; font-weight: 700; line-height: 1.2; }
+
+    /* Filter Tabs */
+    .filter-tabs {
+      display: flex; gap: 0.4rem; flex-wrap: wrap;
+      background: var(--gf-card); border: 1px solid var(--gf-border);
+      border-radius: 12px; padding: 0.35rem; margin-bottom: 1.5rem;
+    }
+    .filter-tab {
+      display: flex; align-items: center; gap: 0.45rem;
+      padding: 0.5rem 1rem; border-radius: 8px;
+      font-size: 0.82rem; font-weight: 500;
+      color: var(--gf-muted); text-decoration: none;
+      transition: background 0.18s, color 0.18s;
+      border: 1px solid transparent;
+    }
+    .filter-tab:hover { background: var(--gf-bg); color: var(--gf-text); }
+    .filter-tab.active { background: var(--gf-navy); color: #fff; font-weight: 600; }
+    .filter-tab .tab-count {
+      font-size: 0.7rem; font-weight: 700; padding: 0.1rem 0.45rem;
+      border-radius: 999px; background: rgba(255,255,255,0.15);
+    }
+    .filter-tab:not(.active) .tab-count { background: var(--gf-bg); color: var(--gf-text); }
+    .filter-tab.tab-pending.active  { background: #78350f; }
+    .filter-tab.tab-approved.active { background: #14532d; }
+    .filter-tab.tab-rejected.active { background: #7f1d1d; }
+
+    /* Theater Grid */
+    .theater-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1.1rem;
+    }
+
+    /* Theater Card */
+    .th-card {
+      background: var(--gf-card); border: 1px solid var(--gf-border);
+      border-radius: 14px; overflow: hidden;
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+      display: flex; flex-direction: column;
+    }
+    .th-card:hover { box-shadow: 0 8px 28px rgba(0,0,0,0.1); transform: translateY(-2px); }
+
+    .th-banner { position: relative; height: 155px; overflow: hidden; background: #0d1120; }
+    .th-banner img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+    .th-card:hover .th-banner img { transform: scale(1.04); }
+
+    .th-status-pill {
+      position: absolute; top: 10px; right: 10px;
+      font-size: 0.67rem; font-weight: 700; letter-spacing: 0.06em;
+      padding: 0.22rem 0.65rem; border-radius: 999px; text-transform: uppercase;
+    }
+    .status-pill-pending  { background: var(--gf-amber-bg); color: #92400e; border: 1px solid #fde68a; }
+    .status-pill-approved { background: var(--gf-green-bg); color: #14532d; border: 1px solid #86efac; }
+    .status-pill-rejected { background: var(--gf-red-bg);   color: #7f1d1d; border: 1px solid #fca5a5; }
+
+    .th-license-badge {
+      position: absolute; bottom: 10px; left: 10px;
+      background: rgba(13,17,32,0.85); color: #f2b544;
+      font-size: 0.68rem; font-weight: 600;
+      padding: 0.2rem 0.6rem; border-radius: 6px;
+      display: flex; align-items: center; gap: 0.3rem;
+      text-decoration: none; backdrop-filter: blur(4px);
+      transition: background 0.18s;
+    }
+    .th-license-badge:hover { background: rgba(242,181,68,0.9); color: #0d1120; }
+
+    .th-body { padding: 1rem; flex: 1; display: flex; flex-direction: column; gap: 0.6rem; }
+    .th-name { font-weight: 700; font-size: 0.98rem; margin: 0; }
+    .th-location { display: flex; align-items: center; gap: 0.35rem; font-size: 0.79rem; color: var(--gf-muted); }
+
+    .th-manager-row {
+      display: flex; align-items: center; gap: 0.6rem;
+      background: var(--gf-bg); border-radius: 8px; padding: 0.5rem 0.7rem;
+    }
+    .th-mgr-avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--gf-navy); color: #f2b544;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.65rem; font-weight: 700; flex-shrink: 0;
+    }
+    .th-mgr-name  { font-size: 0.79rem; font-weight: 600; }
+    .th-mgr-email { font-size: 0.71rem; color: var(--gf-muted); }
+
+    .th-facilities { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+    .th-tag {
+      font-size: 0.65rem; font-weight: 600; padding: 0.18rem 0.5rem;
+      border-radius: 5px; background: var(--gf-bg); color: var(--gf-muted);
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+
+    .th-rejection-reason {
+      display: flex; gap: 0.45rem; align-items: flex-start;
+      background: var(--gf-red-bg); border: 1px solid #fca5a5;
+      border-radius: 8px; padding: 0.55rem 0.75rem;
+      font-size: 0.78rem; color: #7f1d1d;
+    }
+    .th-rejection-reason i { margin-top: 0.15rem; flex-shrink: 0; }
+
+    .th-actions {
+      display: flex; gap: 0.5rem; margin-top: auto;
+      padding-top: 0.5rem; border-top: 1px solid var(--gf-border);
+    }
+    .btn-view-details {
+      flex: 1; background: var(--gf-navy); color: #fff;
+      border: none; border-radius: 8px; padding: 0.5rem 0.75rem;
+      font-size: 0.8rem; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 0.35rem;
+      transition: background 0.18s;
+    }
+    .btn-view-details:hover { background: #1a2238; }
+
+    .btn-approve {
+      flex: 1; background: var(--gf-green); color: #fff;
+      border: none; border-radius: 8px; padding: 0.5rem 0.75rem;
+      font-size: 0.8rem; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 0.35rem;
+      transition: background 0.18s;
+    }
+    .btn-approve:hover { background: #259a55; }
+    .btn-approve:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-reject {
+      flex: 1; background: transparent; color: var(--gf-red);
+      border: 1px solid var(--gf-red); border-radius: 8px; padding: 0.5rem 0.75rem;
+      font-size: 0.8rem; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 0.35rem;
+      transition: background 0.18s, color 0.18s;
+    }
+    .btn-reject:hover { background: var(--gf-red); color: #fff; }
+    .btn-reject:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ─── Theater Details Modal ───────────────────────────────────────────────── */
+    #theaterDetailsModal .modal-content { border-radius: 18px; border: none; overflow: hidden; }
+    #theaterDetailsModal .modal-header {
+      background: var(--gf-navy); color: #fff; padding: 1.1rem 1.5rem; border-bottom: none;
+    }
+    #theaterDetailsModal .modal-header .btn-close { filter: invert(1) brightness(2); }
+    #theaterDetailsModal .modal-body { padding: 0; max-height: 78vh; overflow-y: auto; }
+    #theaterDetailsModal .modal-footer { border-top: 1px solid var(--gf-border); padding: 1rem 1.5rem; gap: 0.5rem; }
+
+    .td-banner-wrap { position: relative; height: 210px; overflow: hidden; background: #0d1120; cursor: pointer; }
+    .td-banner-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; }
+    .td-banner-wrap:hover img { transform: scale(1.03); }
+    .td-banner-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(0deg, rgba(13,17,32,0.8) 0%, transparent 60%);
+      display: flex; align-items: flex-end; padding: 1rem 1.25rem;
+    }
+    .td-theater-name { font-family: 'Poppins',sans-serif; font-size: 1.35rem; font-weight: 700; color: #fff; margin: 0; text-shadow: 0 2px 8px rgba(0,0,0,0.5); }
+    .td-status-badge {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em;
+      padding: 0.22rem 0.7rem; border-radius: 999px; text-transform: uppercase; margin-left: 0.75rem;
+    }
+    .td-banner-no-image {
+      height: 210px; background: linear-gradient(135deg, #0d1120 0%, #1a2238 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: var(--gf-muted); gap: 0.5rem;
+    }
+    .td-banner-no-image i { font-size: 2.5rem; opacity: 0.3; }
+    .td-banner-zoom-hint {
+      position: absolute; top: 10px; right: 10px;
+      background: rgba(13,17,32,0.7); color: #f2b544;
+      font-size: 0.7rem; padding: 0.2rem 0.55rem; border-radius: 6px; backdrop-filter: blur(4px);
+    }
+    .td-sections { padding: 1.15rem 1.4rem; display: flex; flex-direction: column; gap: 1.1rem; }
+    .td-section { background: var(--gf-bg); border-radius: 12px; border: 1px solid var(--gf-border); overflow: hidden; }
+    .td-section-header {
+      display: flex; align-items: center; gap: 0.55rem; padding: 0.65rem 1rem;
+      background: #fff; border-bottom: 1px solid var(--gf-border);
+      font-weight: 600; font-size: 0.83rem; color: var(--gf-navy);
+    }
+    .td-section-header i { color: var(--gf-gold); font-size: 0.9rem; }
+    .td-section-body { padding: 0.85rem 1rem; }
+    .td-info-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.75rem; }
+    .td-info-item { display: flex; flex-direction: column; gap: 0.15rem; }
+    .td-info-label { font-size: 0.7rem; font-weight: 600; color: var(--gf-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .td-info-value { font-size: 0.85rem; font-weight: 500; color: var(--gf-text); word-break: break-word; }
+    .td-info-value.empty { color: var(--gf-muted); font-style: italic; font-weight: 400; }
+    .td-coords { font-family: 'Courier New',monospace; font-size: 0.78rem; background: #f0f0f5; border-radius: 6px; padding: 0.3rem 0.6rem; display: inline-block; color: var(--gf-navy); }
+    .td-facilities { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .td-facility-tag { font-size: 0.72rem; font-weight: 600; padding: 0.25rem 0.65rem; border-radius: 999px; background: var(--gf-navy); color: var(--gf-gold); text-transform: uppercase; letter-spacing: 0.04em; }
+    .td-manager-card { display: flex; align-items: center; gap: 0.85rem; padding: 0.75rem 1rem; background: #fff; border-radius: 10px; border: 1px solid var(--gf-border); }
+    .td-mgr-avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--gf-navy); color: var(--gf-gold); display: flex; align-items: center; justify-content: center; font-size: 1.05rem; font-weight: 700; flex-shrink: 0; }
+    .td-mgr-name { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.1rem; }
+    .td-mgr-meta { font-size: 0.77rem; color: var(--gf-muted); display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .td-mgr-meta span { display: flex; align-items: center; gap: 0.3rem; }
+    .td-doc-item { display: flex; align-items: center; justify-content: space-between; padding: 0.7rem 1rem; background: #fff; border-radius: 10px; border: 1px solid var(--gf-border); gap: 0.75rem; }
+    .td-doc-info { display: flex; align-items: center; gap: 0.65rem; }
+    .td-doc-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; flex-shrink: 0; }
+    .td-doc-icon.pdf { background: #fee2e2; color: #dc2626; }
+    .td-doc-icon.img { background: #e0f2fe; color: #0284c7; }
+    .td-doc-label { font-weight: 600; font-size: 0.84rem; }
+    .td-doc-type { font-size: 0.7rem; color: var(--gf-muted); }
+    .td-doc-actions { display: flex; gap: 0.4rem; flex-shrink: 0; }
+    .btn-doc-view { font-size: 0.75rem; font-weight: 600; padding: 0.3rem 0.75rem; border-radius: 7px; border: none; cursor: pointer; display: flex; align-items: center; gap: 0.3rem; text-decoration: none; }
+    .btn-doc-view.btn-pdf { background: #fee2e2; color: #dc2626; }
+    .btn-doc-view.btn-pdf:hover { background: #fca5a5; }
+    .btn-doc-view.btn-img { background: #e0f2fe; color: #0284c7; }
+    .btn-doc-view.btn-img:hover { background: #bae6fd; }
+    .td-license-img-preview { margin-top: 0.65rem; border-radius: 10px; overflow: hidden; border: 1px solid var(--gf-border); max-height: 180px; cursor: pointer; }
+    .td-license-img-preview img { width: 100%; max-height: 180px; object-fit: cover; transition: transform 0.3s; }
+    .td-license-img-preview:hover img { transform: scale(1.02); }
+    .td-rejection-box { background: var(--gf-red-bg); border: 1px solid #fca5a5; border-radius: 10px; padding: 0.75rem 1rem; display: flex; gap: 0.55rem; align-items: flex-start; font-size: 0.83rem; color: #7f1d1d; }
+    .td-loading { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem 2rem; gap: 1rem; color: var(--gf-muted); font-size: 0.85rem; }
+    .td-error { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3rem 2rem; gap: 0.75rem; color: var(--gf-red); font-size: 0.85rem; text-align: center; }
+    .td-error i { font-size: 2.5rem; opacity: 0.5; }
+    .btn-modal-approve { background: var(--gf-green); color: #fff; border: none; border-radius: 9px; padding: 0.6rem 1.3rem; font-weight: 600; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; transition: background 0.18s; }
+    .btn-modal-approve:hover { background: #259a55; }
+    .btn-modal-approve:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-modal-reject { background: transparent; color: var(--gf-red); border: 1.5px solid var(--gf-red); border-radius: 9px; padding: 0.6rem 1.3rem; font-weight: 600; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; transition: background 0.18s, color 0.18s; }
+    .btn-modal-reject:hover { background: var(--gf-red); color: #fff; }
+    .btn-modal-reject:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-confirm-approve { background: var(--gf-green); color: #fff; border: none; border-radius: 9px; padding: 0.55rem 1.2rem; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: background 0.18s; }
+    .btn-confirm-approve:hover { background: #259a55; }
+    .btn-confirm-approve:disabled { opacity: 0.5; cursor: not-allowed; }
+    /* Lightbox */
+    .gf-lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 10000; display: none; align-items: center; justify-content: center; cursor: zoom-out; opacity: 0; transition: opacity 0.25s; }
+    .gf-lightbox.visible { display: flex; opacity: 1; }
+    .gf-lightbox img { max-width: 92vw; max-height: 92vh; border-radius: 10px; object-fit: contain; }
+    .gf-lightbox-close { position: absolute; top: 1.25rem; right: 1.5rem; font-size: 1.5rem; color: #fff; cursor: pointer; line-height: 1; background: rgba(255,255,255,0.15); border: none; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; transition: background 0.18s; }
+    .gf-lightbox-close:hover { background: rgba(255,255,255,0.3); }
+
+    /* Empty State */
+    .empty-state { grid-column: 1 / -1; text-align: center; padding: 4rem 2rem; color: var(--gf-muted); }
+    .empty-state i { font-size: 3rem; margin-bottom: 1rem; opacity: 0.3; display: block; }
+    .empty-state h5 { font-weight: 600; color: var(--gf-text); margin-bottom: 0.4rem; }
+
+    /* Pagination */
+    .pagination-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem;
+    }
+    .pagination-info { font-size: 0.8rem; color: var(--gf-muted); }
+    .pagination-controls { display: flex; gap: 0.35rem; }
+    .page-btn {
+      min-width: 34px; height: 34px; border-radius: 8px;
+      border: 1px solid var(--gf-border); background: var(--gf-card); color: var(--gf-text);
+      font-size: 0.8rem; font-weight: 500; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      text-decoration: none; transition: background 0.18s, border-color 0.18s;
+    }
+    .page-btn:hover:not([aria-disabled="true"]) { background: var(--gf-bg); }
+    .page-btn.active { background: var(--gf-navy); color: #fff; border-color: var(--gf-navy); }
+    .page-btn[aria-disabled="true"] { opacity: 0.35; cursor: not-allowed; pointer-events: none; }
+
+    /* Reject Modal */
+    .modal-content { border-radius: 16px; border: none; }
+    .modal-header  { border-bottom: 1px solid var(--gf-border); }
+    .modal-footer  { border-top: 1px solid var(--gf-border); }
+    #rejectReasonInput {
+      border-radius: 10px; border: 1.5px solid var(--gf-border);
+      font-size: 0.85rem; padding: 0.65rem 0.85rem; resize: vertical; min-height: 90px;
+    }
+    #rejectReasonInput:focus {
+      border-color: var(--gf-red); box-shadow: 0 0 0 3px rgba(224,87,76,0.12); outline: none;
+    }
+    .btn-confirm-reject {
+      background: var(--gf-red); color: #fff; border: none;
+      border-radius: 9px; padding: 0.55rem 1.2rem;
+      font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: background 0.18s;
+    }
+    .btn-confirm-reject:hover { background: #c94840; }
+    .btn-confirm-reject:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Toast */
+    .gf-toast-container {
+      position: fixed; top: 1.2rem; right: 1.2rem;
+      z-index: 9999; display: flex; flex-direction: column; gap: 0.5rem;
+      pointer-events: none;
+    }
+    .gf-toast {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.75rem 1.1rem; border-radius: 10px;
+      font-size: 0.83rem; font-weight: 500; min-width: 260px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+      pointer-events: all;
+      animation: toastIn 0.3s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(40px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    .gf-toast.success { background: #1a7a45; color: #fff; }
+    .gf-toast.error   { background: var(--gf-red); color: #fff; }
+
+    @media (max-width: 991.98px) {
+      .theater-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+
+    <%- include("partials/sidebar", { currentPage: 'theaters', pendingCount: pendingCount }) %>
+
+    <div class="main-content">
+
+      <!-- Topbar -->
+      <div class="topbar">
+        <div class="d-flex align-items-center gap-3">
+          <h4>Theater Management</h4>
+        </div>
+        <div class="topbar-right">
+          <span class="topbar-date" id="topbarDate"></span>
+          <div class="avatar-circle">GF</div>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="content-scroll">
+
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Theater Approvals</h1>
+            <p class="page-sub">Review, approve, or reject theater submissions from managers.</p>
+          </div>
+          <a href="#theaterListingSection" class="btn-view-details" style="flex:0 0 auto; text-decoration:none; padding: 0.55rem 1rem;" onclick="document.getElementById('theaterListingSection').scrollIntoView({ behavior: 'smooth' }); return false;">
+            <i class="fa-solid fa-building"></i> View Theaters
+          </a>
+        </div>
+
+        <% if (typeof error !== 'undefined' && error) { %>
+          <div class="alert alert-danger rounded-3 mb-4" role="alert">
+            <i class="fa-solid fa-circle-exclamation me-2"></i><%= error %>
+          </div>
+        <% } %>
+
+        <!-- Summary Strip -->
+        <div class="summary-strip">
+          <div class="summary-card">
+            <div class="summary-icon total"><i class="fa-solid fa-masks-theater"></i></div>
+            <div>
+              <div class="summary-label">Total Theaters</div>
+              <div class="summary-value"><%= counts.all %></div>
+            </div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-icon pending"><i class="fa-solid fa-clock"></i></div>
+            <div>
+              <div class="summary-label">Pending</div>
+              <div class="summary-value"><%= counts.pending %></div>
+            </div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-icon approved"><i class="fa-solid fa-circle-check"></i></div>
+            <div>
+              <div class="summary-label">Approved</div>
+              <div class="summary-value"><%= counts.approved %></div>
+            </div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-icon rejected"><i class="fa-solid fa-circle-xmark"></i></div>
+            <div>
+              <div class="summary-label">Rejected</div>
+              <div class="summary-value"><%= counts.rejected %></div>
+            </div>
+          </div>
+        </div>
+
+        <%
+          const buildTheaterQs = (overrides = {}) => {
+            const p = new URLSearchParams({
+              status: overrides.status !== undefined ? overrides.status : (filters.status || 'all'),
+              page: String(overrides.page !== undefined ? overrides.page : (pagination.currentPage || 1)),
+              limit: String(filters.limit || 8),
+            });
+            const mgr = overrides.manager !== undefined ? overrides.manager : (filters.manager || '');
+            const srch = overrides.search !== undefined ? overrides.search : (filters.search || '');
+            if (mgr) p.set('manager', mgr);
+            if (srch) p.set('search', srch);
+            return p.toString();
+          };
+        %>
+
+        <!-- Filter Tabs & Manager Filter -->
+        <div id="theaterListingSection">
+          <div class="filter-tabs">
+            <a href="/admin/theaters?<%= buildTheaterQs({ status: 'all', page: 1 }) %>"
+               class="filter-tab <%= filters.status === 'all' ? 'active' : '' %>">
+              <i class="fa-solid fa-border-all"></i> All
+              <span class="tab-count"><%= counts.all %></span>
+            </a>
+            <a href="/admin/theaters?<%= buildTheaterQs({ status: 'pending', page: 1 }) %>"
+               class="filter-tab tab-pending <%= filters.status === 'pending' ? 'active' : '' %>">
+              <i class="fa-solid fa-hourglass-half"></i> Pending
+              <span class="tab-count"><%= counts.pending %></span>
+            </a>
+            <a href="/admin/theaters?<%= buildTheaterQs({ status: 'approved', page: 1 }) %>"
+               class="filter-tab tab-approved <%= filters.status === 'approved' ? 'active' : '' %>">
+              <i class="fa-solid fa-circle-check"></i> Approved
+              <span class="tab-count"><%= counts.approved %></span>
+            </a>
+            <a href="/admin/theaters?<%= buildTheaterQs({ status: 'rejected', page: 1 }) %>"
+               class="filter-tab tab-rejected <%= filters.status === 'rejected' ? 'active' : '' %>">
+              <i class="fa-solid fa-circle-xmark"></i> Rejected
+              <span class="tab-count"><%= counts.rejected %></span>
+            </a>
+          </div>
+
+          <form method="GET" action="/admin/theaters" id="theaterFilterForm" class="d-flex flex-wrap align-items-end gap-2 mb-4 p-3 bg-white border rounded-3">
+            <input type="hidden" name="status" value="<%= filters.status || 'all' %>">
+            <input type="hidden" name="page" value="1">
+            <input type="hidden" name="limit" value="<%= filters.limit || 8 %>">
+
+            <div style="flex: 1 1 200px;">
+              <label class="form-label small fw-semibold text-muted mb-1">Search Theater</label>
+              <input type="text" name="search" class="form-control form-control-sm" placeholder="Theater name, city..." value="<%= filters.search || '' %>">
+            </div>
+
+            <div style="flex: 1 1 260px;">
+              <label class="form-label small fw-semibold text-muted mb-1">Filter by Manager</label>
+              <div class="d-flex gap-1">
+                <input type="text" id="managerSearchInput" class="form-control form-control-sm" style="max-width: 125px;" placeholder="Find manager...">
+                <select name="manager" id="managerFilterSelect" class="form-select form-select-sm" onchange="this.form.submit()">
+                  <option value="">All Managers</option>
+                  <% (typeof managers !== 'undefined' && managers ? managers : []).forEach(m => { %>
+                    <option value="<%= m._id %>" data-label="<%= (m.name + ' ' + m.email).toLowerCase() %>" <%= filters.manager === String(m._id) ? 'selected' : '' %>>
+                      <%= m.name %> (<%= m.email %>)
+                    </option>
+                  <% }); %>
+                </select>
+              </div>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-dark btn-sm px-3">Apply</button>
+              <a href="/admin/theaters" class="btn btn-outline-secondary btn-sm px-3">Clear Filters</a>
+            </div>
+          </form>
+        </div>
+
+        <!-- Theater Cards Grid -->
+        <div class="theater-grid" id="theaterGrid">
+          <% if (theaters && theaters.length > 0) { %>
+            <% theaters.forEach(theater => { %>
+              <div class="th-card" id="card-<%= theater._id %>">
+
+                <div class="th-banner">
+                  <img
+                    src="/uploads/<%= theater.banner || 'default.jpg' %>"
+                    alt="<%= theater.name %>"
+                    onerror="this.src='https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?q=80&w=600&h=200&fit=crop'"
+                  >
+                  <span class="th-status-pill status-pill-<%= (theater.status === 'approved' && theater.isActive === false) ? 'rejected' : theater.status %>">
+                    <% if (theater.status === 'pending') { %>
+                      <i class="fa-solid fa-clock me-1"></i>Pending
+                    <% } else if (theater.status === 'approved' && theater.isActive === false) { %>
+                      <i class="fa-solid fa-ban me-1"></i>Blocked
+                    <% } else if (theater.status === 'approved') { %>
+                      <i class="fa-solid fa-check me-1"></i>Approved
+                    <% } else { %>
+                      <i class="fa-solid fa-xmark me-1"></i>Rejected
+                    <% } %>
+                  </span>
+                  <% if (theater.license) { %>
+                    <a href="/uploads/<%= theater.license %>" target="_blank" class="th-license-badge" title="View License">
+                      <i class="fa-solid fa-file-pdf"></i> License
+                    </a>
+                  <% } %>
+                </div>
+
+                <div class="th-body">
+                  <div>
+                    <h2 class="th-name"><%= theater.name %></h2>
+                    <div class="th-location">
+                      <i class="fa-solid fa-location-dot" style="color:var(--gf-gold);"></i>
+                      <span>
+                        <%= theater.address ? theater.address + ', ' : '' %><%= theater.city %><%= theater.state ? ', ' + theater.state : '' %>
+                      </span>
+                    </div>
+                  </div>
+
+                  <% if (theater.managerId) { %>
+                    <div class="th-manager-row">
+                      <div class="th-mgr-avatar">
+                        <%= theater.managerId.name ? theater.managerId.name.charAt(0).toUpperCase() : 'M' %>
+                      </div>
+                      <div>
+                        <div class="th-mgr-name"><%= theater.managerId.name || 'Unknown Manager' %></div>
+                        <div class="th-mgr-email"><%= theater.managerId.email || '' %></div>
+                      </div>
+                    </div>
+                  <% } %>
+
+                  <% if (theater.facilities && theater.facilities.length > 0) { %>
+                    <div class="th-facilities">
+                      <% theater.facilities.forEach(f => { %>
+                        <span class="th-tag"><%= f %></span>
+                      <% }) %>
+                    </div>
+                  <% } %>
+
+                  <% if (theater.status === 'rejected' && theater.rejectionReason) { %>
+                    <div class="th-rejection-reason">
+                      <i class="fa-solid fa-triangle-exclamation"></i>
+                      <div>
+                        <strong>Rejection Reason:</strong><br>
+                        <%= theater.rejectionReason %>
+                      </div>
+                    </div>
+                  <% } %>
+
+                  <div class="th-actions">
+                    <!-- View Details -->
+                    <button class="btn-view-details" onclick="openDetailsModal('<%= theater._id %>')">
+                      <i class="fa-solid fa-eye"></i> Details
+                    </button>
+
+                    <% if (theater.status === 'pending') { %>
+                      <button class="btn-approve" id="approve-<%= theater._id %>"
+                        onclick="confirmApprove('<%= theater._id %>')">
+                        <i class="fa-solid fa-circle-check"></i> Approve
+                      </button>
+                      <button class="btn-reject" id="reject-<%= theater._id %>"
+                        onclick="openRejectModal('<%= theater._id %>')">
+                        <i class="fa-solid fa-circle-xmark"></i> Reject
+                      </button>
+                    <% } else if (theater.status === 'approved' && theater.isActive === false) { %>
+                      <button class="btn-reject" disabled>
+                        <i class="fa-solid fa-ban"></i> Blocked
+                      </button>
+                    <% } else if (theater.status === 'approved') { %>
+                      <button class="btn-approve" disabled>
+                        <i class="fa-solid fa-circle-check"></i> Approved
+                      </button>
+                    <% } else { %>
+                      <button class="btn-reject" disabled>
+                        <i class="fa-solid fa-circle-xmark"></i> Rejected
+                      </button>
+                    <% } %>
+                  </div>
+                </div>
+
+              </div>
+            <% }) %>
+
+          <% } else { %>
+            <div class="empty-state">
+              <i class="fa-solid fa-masks-theater"></i>
+              <h5>No theaters found</h5>
+              <p style="font-size:0.83rem;" class="mb-0">
+                <% if (filters.status === 'pending') { %>
+                  There are no theaters awaiting approval right now.
+                <% } else if (filters.status === 'approved') { %>
+                  No theaters have been approved yet.
+                <% } else if (filters.status === 'rejected') { %>
+                  No theaters have been rejected.
+                <% } else { %>
+                  No theaters have been submitted yet.
+                <% } %>
+              </p>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- Pagination -->
+        <% if (pagination.total > 0) { %>
+          <div class="pagination-bar">
+            <div class="pagination-info">
+              Page <%= pagination.currentPage %> of <%= pagination.totalPages %>
+              &nbsp;·&nbsp; <%= pagination.total %> total theater(s)
+            </div>
+            <% if (pagination.totalPages > 1) { %>
+              <div class="pagination-controls">
+                <a href="/admin/theaters?<%= buildTheaterQs({ page: Math.max(1, pagination.currentPage - 1) }) %>"
+                   class="page-btn" <%= pagination.currentPage <= 1 ? 'aria-disabled="true" style="pointer-events:none;opacity:0.45;"' : '' %>>
+                  <i class="fa-solid fa-chevron-left"></i>
+                </a>
+                <% for (let p = 1; p <= pagination.totalPages; p++) { %>
+                  <a href="/admin/theaters?<%= buildTheaterQs({ page: p }) %>"
+                     class="page-btn <%= p === pagination.currentPage ? 'active' : '' %>">
+                    <%= p %>
+                  </a>
+                <% } %>
+                <a href="/admin/theaters?<%= buildTheaterQs({ page: Math.min(pagination.totalPages, pagination.currentPage + 1) }) %>"
+                   class="page-btn" <%= pagination.currentPage >= pagination.totalPages ? 'aria-disabled="true" style="pointer-events:none;opacity:0.45;"' : '' %>>
+                  <i class="fa-solid fa-chevron-right"></i>
+                </a>
+              </div>
+            <% } %>
+          </div>
+        <% } %>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Theater Details Modal ─────────────────────────────────────────────── -->
+  <div class="modal fade" id="theaterDetailsModal" tabindex="-1" aria-labelledby="theaterDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="theaterDetailsModalLabel">
+            <i class="fa-solid fa-masks-theater me-2" style="color:var(--gf-gold);"></i> Theater Details
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="theaterDetailsBody">
+          <!-- Injected by JS -->
+        </div>
+        <div class="modal-footer" id="theaterDetailsFooter" style="display:none;">
+          <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">
+            <i class="fa-solid fa-xmark me-1"></i> Close
+          </button>
+          <button type="button" class="btn-modal-reject" id="modalRejectBtn" style="display:none;">
+            <i class="fa-solid fa-circle-xmark"></i> Reject
+          </button>
+          <button type="button" class="btn-modal-approve" id="modalApproveBtn" style="display:none;">
+            <i class="fa-solid fa-circle-check"></i> Approve
+          </button>
+          <button type="button" class="btn-modal-reject" id="modalBlockBtn" style="display:none;">
+            <i class="fa-solid fa-ban"></i> Block Theater
+          </button>
+          <button type="button" class="btn-modal-approve" id="modalUnblockBtn" style="display:none;">
+            <i class="fa-solid fa-unlock"></i> Unblock Theater
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Reject Modal ───────────────────────────────────────────────────────── -->
+  <div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="rejectModalLabel">
+            <i class="fa-solid fa-circle-xmark me-2 text-danger"></i>Reject Theater
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p style="font-size:0.85rem; color:var(--gf-muted);" class="mb-3">
+            Provide a clear reason for rejection. The manager will see this in their dashboard.
+          </p>
+          <label for="rejectReasonInput" class="form-label fw-semibold" style="font-size:0.84rem;">
+            Rejection Reason <span class="text-danger">*</span>
+          </label>
+          <textarea id="rejectReasonInput" class="form-control"
+            placeholder="e.g. License document is expired or unreadable..."></textarea>
+          <div id="rejectReasonError" class="text-danger mt-1" style="font-size:0.78rem; display:none;">
+            Please enter a rejection reason.
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn-confirm-reject" id="confirmRejectBtn" onclick="handleReject()">
+            <i class="fa-solid fa-circle-xmark me-1"></i> Confirm Rejection
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Approve Confirmation Modal ────────────────────────────────────────── -->
+  <div class="modal fade" id="approveConfirmModal" tabindex="-1" aria-labelledby="approveConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="approveConfirmModalLabel">
+            <i class="fa-solid fa-circle-check me-2" style="color:var(--gf-green);"></i>Approve Theater?
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p style="font-size:0.86rem; color:var(--gf-muted);" class="mb-0">
+            This theater will become <strong style="color:var(--gf-green);">active</strong> and visible to users on the
+            platform. The manager will be notified of the approval.
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn-confirm-approve" id="confirmApproveBtn" onclick="handleApprove()">
+            <i class="fa-solid fa-circle-check me-1"></i> Approve Theater
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Block Theater Confirmation Modal ──────────────────────────────────── -->
+  <div class="modal fade" id="blockTheaterModal" tabindex="-1" aria-labelledby="blockTheaterModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="blockTheaterModalLabel">
+            <i class="fa-solid fa-ban me-2 text-danger"></i>Block Theater?
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p style="font-size:0.85rem; color:var(--gf-muted);" class="mb-3">
+            Blocking this theater will prevent new bookings, show scheduling, and seat layout changes for this theater while preserving existing bookings and records.
+          </p>
+          <label for="blockReasonInput" class="form-label fw-semibold" style="font-size:0.82rem;">Reason (Optional)</label>
+          <textarea id="blockReasonInput" class="form-control" rows="3" maxlength="300" placeholder="Enter reason for blocking this theater..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-danger rounded-3 px-3 fw-semibold" id="confirmBlockBtn" onclick="handleBlock()">
+            <i class="fa-solid fa-ban me-1"></i> Confirm Block
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Unblock Theater Confirmation Modal ────────────────────────────────── -->
+  <div class="modal fade" id="unblockTheaterModal" tabindex="-1" aria-labelledby="unblockTheaterModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="unblockTheaterModalLabel">
+            <i class="fa-solid fa-unlock me-2" style="color:var(--gf-green);"></i>Unblock Theater?
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p style="font-size:0.86rem; color:var(--gf-muted);" class="mb-0">
+            This theater will be restored to <strong style="color:var(--gf-green);">approved and active</strong> status, allowing the manager to resume operations.
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn-confirm-approve" id="confirmUnblockBtn" onclick="handleUnblock()">
+            <i class="fa-solid fa-unlock me-1"></i> Confirm Unblock
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox -->
+  <div class="gf-lightbox" id="gfLightbox" onclick="closeLightbox()">
+    <button class="gf-lightbox-close" onclick="event.stopPropagation(); closeLightbox()" aria-label="Close">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+    <img id="gfLightboxImg" src="" alt="Full size preview" onclick="event.stopPropagation()">
+  </div>
+
+  <!-- Toast Container -->
+  <div class="gf-toast-container" id="toastContainer"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+  <script>
+    document.getElementById('topbarDate').textContent = new Date().toLocaleDateString('en-US', {
+      year: 'numeric', month: 'short', day: 'numeric'
+    });
+
+    let pendingTheaterId    = null;
+    let detailsTheaterId    = null;
+    const detailsModal        = new bootstrap.Modal(document.getElementById('theaterDetailsModal'));
+    const rejectModal         = new bootstrap.Modal(document.getElementById('rejectModal'));
+    const approveConfirmModal = new bootstrap.Modal(document.getElementById('approveConfirmModal'));
+    const blockTheaterModal   = new bootstrap.Modal(document.getElementById('blockTheaterModal'));
+    const unblockTheaterModal = new bootstrap.Modal(document.getElementById('unblockTheaterModal'));
+
+    // ─── Lightbox ───────────────────────────────────────────────────────────────
+    function openLightbox(src) {
+      const lb  = document.getElementById('gfLightbox');
+      const img = document.getElementById('gfLightboxImg');
+      img.src = src;
+      lb.classList.add('visible');
+    }
+    function closeLightbox() {
+      document.getElementById('gfLightbox').classList.remove('visible');
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+    // ─── Helpers ────────────────────────────────────────────────────────────────
+    function val(v) { return (v !== undefined && v !== null && v !== '') ? v : '—'; }
+    function statusHtml(status, isActive = true) {
+      if (status === 'approved' && isActive === false) {
+        return `<span class="td-status-badge status-pill-rejected"><i class="fa-solid fa-ban me-1"></i>Blocked</span>`;
+      }
+      const cfg = {
+        pending:  { cls:'status-pill-pending',  icon:'fa-clock',        label:'Pending Approval' },
+        approved: { cls:'status-pill-approved', icon:'fa-circle-check', label:'Approved' },
+        rejected: { cls:'status-pill-rejected', icon:'fa-circle-xmark', label:'Rejected' },
+      };
+      const c = cfg[status] || cfg.pending;
+      return `<span class="td-status-badge ${c.cls}"><i class="fa-solid ${c.icon} me-1"></i>${c.label}</span>`;
+    }
+    function fmtDate(iso) {
+      if (!iso) return '—';
+      return new Date(iso).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+    }
+
+    // ─── Theater Details Modal ──────────────────────────────────────────────────
+    async function openDetailsModal(theaterId) {
+      detailsTheaterId = theaterId;
+      const footer     = document.getElementById('theaterDetailsFooter');
+      const approveBtn = document.getElementById('modalApproveBtn');
+      const rejectBtn  = document.getElementById('modalRejectBtn');
+      const blockBtn   = document.getElementById('modalBlockBtn');
+      const unblockBtn = document.getElementById('modalUnblockBtn');
+      footer.style.display = 'none';
+      approveBtn.style.display = 'none';
+      rejectBtn.style.display  = 'none';
+      blockBtn.style.display   = 'none';
+      unblockBtn.style.display = 'none';
+
+      document.getElementById('theaterDetailsBody').innerHTML = `
+        <div class="td-loading">
+          <div class="spinner-border text-secondary" role="status" style="width:2.5rem;height:2.5rem;"></div>
+          <span>Loading theater details...</span>
+        </div>`;
+      detailsModal.show();
+
+      try {
+        const res  = await fetch(`/admin/theaters/${encodeURIComponent(theaterId)}/details?t=${Date.now()}`, {
+          headers: { 'Accept': 'application/json' },
+          cache: 'no-store'
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message || 'Request failed');
+        renderDetails(data.theater);
+      } catch (err) {
+        document.getElementById('theaterDetailsBody').innerHTML = `
+          <div class="td-error">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <strong>Unable to load theater details</strong>
+            <span style="color:var(--gf-muted);">${err.message}</span>
+            <button class="btn btn-sm btn-outline-secondary mt-1" onclick="openDetailsModal('${theaterId}')">
+              <i class="fa-solid fa-rotate-right me-1"></i> Retry
+            </button>
+          </div>`;
+      }
+    }
+
+    function renderDetails(t) {
+      // Coordinates
+      let coordsHtml = '<span class="td-info-value empty">Not set</span>';
+      if (t.location && t.location.coordinates && (t.location.coordinates[0]!==0 || t.location.coordinates[1]!==0)) {
+        const [lng, lat] = t.location.coordinates;
+        coordsHtml = `<span class="td-coords">Lat ${lat.toFixed(6)}, Lng ${lng.toFixed(6)}</span>`;
+      }
+
+      // Banner
+      let bannerHtml;
+      if (t.bannerUrl) {
+        bannerHtml = `
+          <div class="td-banner-wrap" onclick="openLightbox('${t.bannerUrl}')">
+            <img src="${t.bannerUrl}" alt="${t.name}" onerror="this.src='https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?q=80&w=900&h=280&fit=crop'">
+            <div class="td-banner-overlay">
+              <div><p class="td-theater-name">${t.name}</p>${statusHtml(t.status, t.isActive)}</div>
+            </div>
+            <span class="td-banner-zoom-hint"><i class="fa-solid fa-magnifying-glass-plus me-1"></i>Click to enlarge</span>
+          </div>`;
+      } else {
+        bannerHtml = `
+          <div class="td-banner-no-image">
+            <i class="fa-solid fa-image"></i><span>No theater banner uploaded</span>
+          </div>
+          <div style="padding:1rem 1.5rem 0;">
+            <p class="td-theater-name" style="font-size:1.3rem;color:var(--gf-navy);">${t.name}</p>
+            ${statusHtml(t.status)}
+          </div>`;
+      }
+
+      // Rejection reason
+      let rejHtml = '';
+      if (t.status === 'rejected' && t.rejectionReason) {
+        rejHtml = `<div class="td-rejection-box"><i class="fa-solid fa-triangle-exclamation" style="margin-top:.15rem;flex-shrink:0;"></i><div><strong>Rejection Reason:</strong><br>${t.rejectionReason}</div></div>`;
+      }
+
+      // Facilities
+      let facHtml = t.facilities && t.facilities.length
+        ? `<div class="td-facilities">${t.facilities.map(f=>`<span class="td-facility-tag">${f}</span>`).join('')}</div>`
+        : '<span class="td-info-value empty">No facilities specified</span>';
+
+      // Manager
+      let mgrHtml;
+      if (t.manager) {
+        const ini = t.manager.name ? t.manager.name.charAt(0).toUpperCase() : 'M';
+        mgrHtml = `<div class="td-manager-card">
+          <div class="td-mgr-avatar">${ini}</div>
+          <div>
+            <div class="td-mgr-name">${t.manager.name||'—'}</div>
+            <div class="td-mgr-meta">
+              <span><i class="fa-solid fa-envelope"></i> ${t.manager.email||'—'}</span>
+              ${t.manager.phone?`<span><i class="fa-solid fa-phone"></i> ${t.manager.phone}</span>`:''}
+            </div>
+          </div>
+        </div>`;
+      } else {
+        mgrHtml = '<span class="td-info-value empty">Manager information unavailable</span>';
+      }
+
+      // License
+      let licHtml;
+      if (t.licenseUrl) {
+        const isImg    = t.licenseIsImage;
+        const iconCls  = isImg ? 'img'      : 'pdf';
+        const iconFa   = isImg ? 'fa-image' : 'fa-file-pdf';
+        const btnCls   = isImg ? 'btn-img'  : 'btn-pdf';
+        const typeLabel = isImg ? 'Image File' : 'PDF Document';
+        licHtml = `
+          <div class="td-doc-item">
+            <div class="td-doc-info">
+              <div class="td-doc-icon ${iconCls}"><i class="fa-solid ${iconFa}"></i></div>
+              <div><div class="td-doc-label">Theater License</div><div class="td-doc-type">${typeLabel}</div></div>
+            </div>
+            <div class="td-doc-actions">
+              ${isImg ? `<button class="btn-doc-view ${btnCls}" onclick="openLightbox('${t.licenseUrl}')"><i class="fa-solid fa-eye"></i> Preview</button>` : ''}
+              <a class="btn-doc-view ${btnCls}" href="${t.licenseUrl}" target="_blank" rel="noopener">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> Open
+              </a>
+            </div>
+          </div>
+          ${isImg ? `<div class="td-license-img-preview" onclick="openLightbox('${t.licenseUrl}')"><img src="${t.licenseUrl}" alt="License preview" onerror="this.parentElement.style.display='none'"></div>` : ''}`;
+      } else {
+        licHtml = '<span class="td-info-value empty">No license document uploaded</span>';
+      }
+
+      document.getElementById('theaterDetailsBody').innerHTML = `
+        ${bannerHtml}
+        <div class="td-sections">
+          ${rejHtml}
+          <div class="td-section">
+            <div class="td-section-header"><i class="fa-solid fa-location-dot"></i> Location Details</div>
+            <div class="td-section-body">
+              <div class="td-info-grid">
+                <div class="td-info-item"><span class="td-info-label">Street Address</span><span class="td-info-value">${val(t.address)}</span></div>
+                <div class="td-info-item"><span class="td-info-label">City</span><span class="td-info-value">${val(t.city)}</span></div>
+                <div class="td-info-item"><span class="td-info-label">District</span><span class="td-info-value">${val(t.district)}</span></div>
+                <div class="td-info-item"><span class="td-info-label">State</span><span class="td-info-value">${val(t.state)}</span></div>
+                <div class="td-info-item"><span class="td-info-label">Country</span><span class="td-info-value">${val(t.country)}</span></div>
+                <div class="td-info-item"><span class="td-info-label">Pincode</span><span class="td-info-value">${val(t.pincode)}</span></div>
+                <div class="td-info-item" style="grid-column:1/-1;"><span class="td-info-label">GPS Coordinates</span>${coordsHtml}</div>
+              </div>
+            </div>
+          </div>
+          <div class="td-section">
+            <div class="td-section-header"><i class="fa-solid fa-phone"></i> Contact Information</div>
+            <div class="td-section-body">
+              <div class="td-info-grid">
+                <div class="td-info-item"><span class="td-info-label">Phone</span><span class="td-info-value">${val(t.phone)}</span></div>
+                <div class="td-info-item"><span class="td-info-label">Email</span><span class="td-info-value">${val(t.email)}</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="td-section">
+            <div class="td-section-header"><i class="fa-solid fa-star"></i> Facilities</div>
+            <div class="td-section-body">${facHtml}</div>
+          </div>
+          <div class="td-section">
+            <div class="td-section-header"><i class="fa-solid fa-user-tie"></i> Manager Information</div>
+            <div class="td-section-body">${mgrHtml}</div>
+          </div>
+          <div class="td-section">
+            <div class="td-section-header"><i class="fa-solid fa-folder-open"></i> Uploaded Documents</div>
+            <div class="td-section-body" style="display:flex;flex-direction:column;gap:.6rem;">${licHtml}</div>
+          </div>
+          <div class="td-section">
+            <div class="td-section-header"><i class="fa-solid fa-calendar-days"></i> Submission &amp; Status Info</div>
+            <div class="td-section-body">
+              <div class="td-info-grid">
+                <div class="td-info-item"><span class="td-info-label">Submitted On</span><span class="td-info-value">${fmtDate(t.createdAt)}</span></div>
+                <div class="td-info-item"><span class="td-info-label">Last Updated</span><span class="td-info-value">${fmtDate(t.updatedAt)}</span></div>
+                ${t.resubmittedAt ? `<div class="td-info-item"><span class="td-info-label">Resubmitted On</span><span class="td-info-value" style="color:var(--gf-blue);font-weight:600;"><i class="fa-solid fa-rotate-right me-1"></i>${fmtDate(t.resubmittedAt)}</span></div>` : ''}
+                ${t.rejectedAt ? `<div class="td-info-item"><span class="td-info-label">Rejected On</span><span class="td-info-value text-danger"><i class="fa-solid fa-circle-xmark me-1"></i>${fmtDate(t.rejectedAt)}</span></div>` : ''}
+                ${t.approvedAt ? `<div class="td-info-item"><span class="td-info-label">Approved On</span><span class="td-info-value text-success"><i class="fa-solid fa-circle-check me-1"></i>${fmtDate(t.approvedAt)}</span></div>` : ''}
+                ${t.isActive === false && t.blockedAt ? `<div class="td-info-item"><span class="td-info-label">Blocked On</span><span class="td-info-value text-danger"><i class="fa-solid fa-ban me-1"></i>${fmtDate(t.blockedAt)}</span></div>` : ''}
+                ${t.isActive === false && t.blockReason ? `<div class="td-info-item" style="grid-column:1/-1;"><span class="td-info-label">Block Reason</span><span class="td-info-value text-danger">${t.blockReason}</span></div>` : ''}
+                <div class="td-info-item"><span class="td-info-label">Theater ID</span><span class="td-info-value" style="font-size:.75rem;font-family:monospace;">${t._id}</span></div>
+              </div>
+            </div>
+          </div>
+        </div>`;
+
+      // Show footer action buttons
+      const footer     = document.getElementById('theaterDetailsFooter');
+      const approveBtn = document.getElementById('modalApproveBtn');
+      const rejectBtn  = document.getElementById('modalRejectBtn');
+      const blockBtn   = document.getElementById('modalBlockBtn');
+      const unblockBtn = document.getElementById('modalUnblockBtn');
+      footer.style.display = '';
+      approveBtn.style.display = 'none';
+      rejectBtn.style.display  = 'none';
+      blockBtn.style.display   = 'none';
+      unblockBtn.style.display = 'none';
+
+      if (t.status === 'pending') {
+        approveBtn.style.display = 'flex'; approveBtn.disabled = false;
+        approveBtn.onclick = () => { detailsModal.hide(); confirmApprove(t._id); };
+        rejectBtn.style.display = 'flex'; rejectBtn.disabled = false;
+        rejectBtn.onclick = () => { detailsModal.hide(); openRejectModal(t._id); };
+      } else if (t.status === 'approved' && t.isActive === false) {
+        unblockBtn.style.display = 'flex'; unblockBtn.disabled = false;
+        unblockBtn.onclick = () => { detailsModal.hide(); openUnblockModal(t._id); };
+      } else if (t.status === 'approved') {
+        blockBtn.style.display = 'flex'; blockBtn.disabled = false;
+        blockBtn.onclick = () => { detailsModal.hide(); openBlockModal(t._id); };
+      }
+    }
+
+    // ─── Block / Unblock Flow ──────────────────────────────────────────────────
+    function openBlockModal(theaterId) {
+      pendingTheaterId = theaterId;
+      document.getElementById('blockReasonInput').value = '';
+      const btn = document.getElementById('confirmBlockBtn');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-ban me-1"></i> Confirm Block';
+      blockTheaterModal.show();
+    }
+
+    async function handleBlock() {
+      if (!pendingTheaterId) return;
+      const reason = document.getElementById('blockReasonInput').value.trim();
+      const btn = document.getElementById('confirmBlockBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Blocking...';
+      try {
+        const res = await fetch(`/admin/theaters/${encodeURIComponent(pendingTheaterId)}/block`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reason }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          blockTheaterModal.hide();
+          updateCard(pendingTheaterId, 'blocked');
+          showToast('Theater blocked successfully.', 'success');
+          openDetailsModal(pendingTheaterId);
+        } else {
+          showToast(data.message || 'Failed to block theater.', 'error');
+        }
+      } catch (e) {
+        showToast('Network error occurred.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-ban me-1"></i> Confirm Block';
+      }
+    }
+
+    function openUnblockModal(theaterId) {
+      pendingTheaterId = theaterId;
+      const btn = document.getElementById('confirmUnblockBtn');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-unlock me-1"></i> Confirm Unblock';
+      unblockTheaterModal.show();
+    }
+
+    async function handleUnblock() {
+      if (!pendingTheaterId) return;
+      const btn = document.getElementById('confirmUnblockBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Unblocking...';
+      try {
+        const res = await fetch(`/admin/theaters/${encodeURIComponent(pendingTheaterId)}/unblock`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+        });
+        const data = await res.json();
+        if (data.success) {
+          unblockTheaterModal.hide();
+          updateCard(pendingTheaterId, 'approved');
+          showToast('Theater unblocked and restored to active status.', 'success');
+          openDetailsModal(pendingTheaterId);
+        } else {
+          showToast(data.message || 'Failed to unblock theater.', 'error');
+        }
+      } catch (e) {
+        showToast('Network error occurred.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-unlock me-1"></i> Confirm Unblock';
+      }
+    }
+
+    // ─── Approve Flow (with confirm modal) ─────────────────────────────────────
+    function confirmApprove(theaterId) {
+      pendingTheaterId = theaterId;
+      const btn = document.getElementById('confirmApproveBtn');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-circle-check me-1"></i> Approve Theater';
+      approveConfirmModal.show();
+    }
+
+    async function handleApprove() {
+      const theaterId = pendingTheaterId;
+      const btn = document.getElementById('confirmApproveBtn');
+      const card = document.getElementById('card-' + theaterId);
+      const wasOriginallyPending = card && card.querySelector('.status-pill-pending');
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Approving...';
+      try {
+        const res  = await fetch(`/admin/theaters/${theaterId}/approve`, { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+        const data = await res.json();
+        if (data.success) {
+          approveConfirmModal.hide();
+          updateCard(theaterId, 'approved');
+          showToast('Theater approved successfully!', 'success');
+          if (wasOriginallyPending) updateSidebarBadge(-1);
+        } else {
+          showToast(data.message || 'Failed to approve theater.', 'error');
+        }
+      } catch {
+        showToast('Network error. Please try again.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-circle-check me-1"></i> Approve Theater';
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `gf-toast ${type}`;
+      toast.innerHTML = `
+        <i class="fa-solid ${type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation'}"></i>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(40px)';
+        setTimeout(() => toast.remove(), 350);
+      }, 3500);
+    }
+
+    function updateCard(theaterId, newStatus, reason = '') {
+      const card = document.getElementById('card-' + theaterId);
+      if (!card) return;
+
+      const pill = card.querySelector('.th-status-pill');
+      if (pill) {
+        const pillCls = newStatus === 'blocked' ? 'rejected' : newStatus;
+        pill.className = `th-status-pill status-pill-${pillCls}`;
+        const icons = { approved: 'fa-check', rejected: 'fa-xmark', pending: 'fa-clock', blocked: 'fa-ban' };
+        const labels = { approved: 'Approved', rejected: 'Rejected', pending: 'Pending', blocked: 'Blocked' };
+        pill.innerHTML = `<i class="fa-solid ${icons[newStatus] || 'fa-clock'} me-1"></i>${labels[newStatus] || newStatus}`;
+      }
+
+      const actionsEl = card.querySelector('.th-actions');
+      const approveBtn = card.querySelector('.btn-approve');
+      const rejectBtn  = card.querySelector('.btn-reject');
+
+      if (newStatus === 'approved') {
+        if (approveBtn) {
+          approveBtn.disabled = true;
+          approveBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Approved';
+          approveBtn.removeAttribute('onclick');
+        } else if (actionsEl) {
+          const b = document.createElement('button');
+          b.className = 'btn-approve';
+          b.disabled = true;
+          b.innerHTML = '<i class="fa-solid fa-circle-check"></i> Approved';
+          actionsEl.appendChild(b);
+        }
+        if (rejectBtn) rejectBtn.remove();
+      } else if (newStatus === 'blocked') {
+        if (approveBtn) approveBtn.remove();
+        if (rejectBtn) {
+          rejectBtn.disabled = true;
+          rejectBtn.innerHTML = '<i class="fa-solid fa-ban"></i> Blocked';
+          rejectBtn.removeAttribute('onclick');
+        } else if (actionsEl) {
+          const b = document.createElement('button');
+          b.className = 'btn-reject';
+          b.disabled = true;
+          b.innerHTML = '<i class="fa-solid fa-ban"></i> Blocked';
+          actionsEl.appendChild(b);
+        }
+      } else if (newStatus === 'rejected') {
+        if (approveBtn) approveBtn.remove();
+        if (rejectBtn) {
+          rejectBtn.disabled = true;
+          rejectBtn.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Rejected';
+          rejectBtn.removeAttribute('onclick');
+        }
+      }
+
+      // Rejection reason box
+      const existing = card.querySelector('.th-rejection-reason');
+      if (existing) existing.remove();
+      if (newStatus === 'rejected' && reason) {
+        const actions = card.querySelector('.th-actions');
+        const reasonEl = document.createElement('div');
+        reasonEl.className = 'th-rejection-reason';
+        reasonEl.innerHTML = `
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <div><strong>Rejection Reason:</strong><br>${reason}</div>
+        `;
+        actions.parentNode.insertBefore(reasonEl, actions);
+      }
+    }
+
+    function updateSidebarBadge(delta) {
+      const badge = document.getElementById('sidebarPendingBadge');
+      if (!badge) return;
+      const next = Math.max(0, (parseInt(badge.textContent) || 0) + delta);
+      badge.textContent = next;
+      badge.style.display = next === 0 ? 'none' : '';
+    }
+
+    function openRejectModal(theaterId) {
+      pendingTheaterId = theaterId;
+      document.getElementById('rejectReasonInput').value = '';
+      document.getElementById('rejectReasonError').style.display = 'none';
+      rejectModal.show();
+    }
+
+    async function handleReject() {
+      const reason = document.getElementById('rejectReasonInput').value.trim();
+      const errEl  = document.getElementById('rejectReasonError');
+      if (!reason) { errEl.style.display = 'block'; return; }
+      errEl.style.display = 'none';
+
+      const confirmBtn = document.getElementById('confirmRejectBtn');
+      confirmBtn.disabled = true;
+      confirmBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Rejecting...';
+
+      try {
+        const res  = await fetch(`/admin/theaters/${pendingTheaterId}/reject`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reason })
+        });
+        const data = await res.json();
+        if (data.success) {
+          rejectModal.hide();
+          updateCard(pendingTheaterId, 'rejected', reason);
+          showToast('Theater has been rejected.', 'error');
+          updateSidebarBadge(-1);
+        } else {
+          showToast(data.message || 'Failed to reject', 'error');
+        }
+      } catch {
+        showToast('Network error. Please try again.', 'error');
+      } finally {
+        confirmBtn.disabled = false;
+        confirmBtn.innerHTML = '<i class="fa-solid fa-circle-xmark me-1"></i> Confirm Rejection';
+      }
+    }
+
+    // Searchable Manager Dropdown
+    const mgrSearchInput = document.getElementById('managerSearchInput');
+    const mgrSelectEl = document.getElementById('managerFilterSelect');
+    if (mgrSearchInput && mgrSelectEl) {
+      mgrSearchInput.addEventListener('input', () => {
+        const q = mgrSearchInput.value.trim().toLowerCase();
+        Array.from(mgrSelectEl.options).forEach((opt) => {
+          if (!opt.value) { opt.hidden = false; return; }
+          const lbl = opt.dataset.label || opt.textContent.toLowerCase();
+          opt.hidden = q.length > 0 && !lbl.includes(q);
+        });
+      });
+    }
+  </script>
+</body>
+</html>

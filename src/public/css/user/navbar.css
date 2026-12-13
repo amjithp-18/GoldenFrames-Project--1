@@ -2,7 +2,10 @@
    GoldenFrames Navbar
 =========================================================== */
 
+@import url('./location-modal.css');
+
 :root{
+
 
     --primary:#f5c84c;
     --primary-hover:#ffd86e;
@@ -79,9 +82,20 @@
 
 }
 
-/* ===================== LOGO ===================== */
+/* ===================== LOGO & LEFT GROUP ===================== */
+
+.gf-left-group{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:18px;
+
+}
 
 .gf-logo{
+
 
     display:flex;
 
@@ -228,6 +242,195 @@
 .gf-search input::placeholder{
 
     color:#c9d1d9;
+
+}
+
+.gf-search-wrap{
+
+    position:relative;
+
+}
+
+.gf-search-wrap .d-none{
+
+    display:none !important;
+
+}
+
+.gf-search-clear{
+
+    border:none;
+    background:rgba(255,255,255,.12);
+    color:var(--text-muted);
+    width:24px;
+    height:24px;
+    border-radius:50%;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+    cursor:pointer;
+    transition:background .2s ease, color .2s ease;
+
+}
+
+.gf-search-clear:hover{
+
+    background:rgba(255,255,255,.22);
+    color:#fff;
+
+}
+
+.gf-search-dropdown{
+
+    position:absolute;
+    top:calc(100% + 10px);
+    right:0;
+    width:min(380px, calc(100vw - 24px));
+    max-height:min(420px, calc(100vh - 96px));
+    overflow-y:auto;
+    overflow-x:hidden;
+    z-index:1050;
+    background:rgba(15, 20, 30, 0.96);
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:16px;
+    box-shadow:0 20px 50px rgba(0,0,0,.55);
+    padding:8px;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(245,200,76,.4) transparent;
+
+}
+
+.gf-search-dropdown::-webkit-scrollbar{
+
+    width:6px;
+
+}
+
+.gf-search-dropdown::-webkit-scrollbar-thumb{
+
+    background:rgba(245,200,76,.35);
+    border-radius:999px;
+
+}
+
+.gf-sd-item{
+
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:8px 10px;
+    border-radius:10px;
+    cursor:pointer;
+    transition:background .18s ease;
+
+}
+
+.gf-sd-item:hover,
+.gf-sd-item.active{
+
+    background:rgba(255,255,255,.08);
+
+}
+
+.gf-sd-poster{
+
+    width:40px;
+    height:56px;
+    object-fit:cover;
+    border-radius:6px;
+    flex-shrink:0;
+    background:rgba(255,255,255,.06);
+
+}
+
+.gf-sd-info{
+
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+    min-width:0;
+    flex:1;
+
+}
+
+.gf-sd-title{
+
+    color:#fff;
+    font-size:14px;
+    font-weight:600;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+
+}
+
+.gf-sd-title mark{
+
+    background:rgba(245,200,76,.28);
+    color:var(--primary);
+    padding:0 2px;
+    border-radius:3px;
+
+}
+
+.gf-sd-meta{
+
+    color:var(--text-muted);
+    font-size:12px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+
+}
+
+.gf-sd-rating{
+
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    font-size:12px;
+    font-weight:600;
+    color:var(--primary);
+    flex-shrink:0;
+
+}
+
+.gf-sd-state{
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    padding:18px 12px;
+    color:var(--text-muted);
+    font-size:13.5px;
+    text-align:center;
+
+}
+
+.gf-sd-state.gf-sd-error{
+
+    color:#f87171;
+
+}
+
+.gf-sd-spinner{
+
+    width:16px;
+    height:16px;
+    border:2px solid rgba(255,255,255,.2);
+    border-top-color:var(--primary);
+    border-radius:50%;
+    animation:gf-sd-spin .7s linear infinite;
+
+}
+
+@keyframes gf-sd-spin{
+
+    to{ transform:rotate(360deg); }
 
 }
 
@@ -402,6 +605,20 @@
 
     }
 
+    .gf-location-btn{
+
+        padding: 6px 12px;
+
+        font-size: 13px;
+
+    }
+
+    .gf-loc-text{
+
+        max-width: 85px;
+
+    }
+
 }
 
 @media(max-width:576px){
@@ -413,4 +630,10 @@
 
     }
 
-}
+    .gf-logo span{
+
+        font-size: 22px;
+
+    }
+
+}

@@ -1,8 +1,16 @@
 /**
  * User Management Admin JavaScript
- * Handles three-dot action popup with View Details and Block / Unblock per user.
- * Bulk selection and delete actions have been removed.
+ * Handles three-dot action popup with View Details and custom GoldenFrames Confirmation Modal
  */
+
+// ---------------------------------------------------------------------------
+// Modal & Global State
+// ---------------------------------------------------------------------------
+let selectedUserIdForAction = null;
+let currentActionForUser = "block";
+let isSubmittingAction = false;
+let popupMenu = null;
+let activeBtn = null;
 
 // ---------------------------------------------------------------------------
 // Action Handlers
@@ -63,97 +71,258 @@ function showUserDetails(userId, row) {
   }
 }
 
-// function toggleBlockUser(userId, currentlyBlocked) {
-//   const action = currentlyBlocked ? 'unblock' : 'block';
-//   const label  = currentlyBlocked ? 'Unblock' : 'Block';
+// ---------------------------------------------------------------------------
+// GoldenFrames Custom Confirmation Modal
+// ---------------------------------------------------------------------------
 
-//   if (!confirm(`Are you sure you want to ${action} this user?`)) return;
+/**
+ * Opens custom confirmation modal for blocking/unblocking user
+ * @param {string} userId - User ID
+ * @param {'block' | 'unblock'} actionType - Action to perform
+ */
+function openConfirmModal(userId, actionType = "block") {
+  if (!userId) return;
 
-//   fetch(`/admin/users/${userId}/toggle-block`, { method: 'POST' })
-//     .then(res => res.json())
-//     .then(data => {
-//       if (data.success) {
-//         location.reload();
-//       } else {
-//         alert(data.message || `Failed to ${action} user.`);
-//       }
-//     })
-//     .catch(() => {
-//       alert(`Network error. Please try again.`);
-//     });
-// }
+  selectedUserIdForAction = userId;
+  currentActionForUser = actionType || "block";
+  isSubmittingAction = false;
 
-function toggleBlockUser(userId, currentlyBlocked) {
-  const action = currentlyBlocked ? "unblock" : "block";
+  const modalOverlay = document.getElementById("gfConfirmModal");
+  const modalTitle = document.getElementById("gfModalTitle");
+  const modalMessage = document.getElementById("gfModalMessage");
+  const modalIconBadge = document.getElementById("gfModalIconBadge");
+  const confirmBtn = document.getElementById("gfModalConfirmBtn");
+  const cancelBtn = document.getElementById("gfModalCancelBtn");
 
-  if (!confirm(`Are you sure you want to ${action} this user?`)) return;
+  const row = document.querySelector(`tr[data-id="${userId}"]`);
+  const userName = row ? row.querySelector(".user-name-text")?.textContent?.trim() : "";
+  const displayName = userName || "this user";
 
-  fetch(`/admin/users/${userId}/toggle-block`, {
-    method: "POST",
+  if (modalTitle) {
+    modalTitle.textContent = currentActionForUser === "unblock" ? "Unblock User" : "Block User";
+  }
+  if (modalMessage) {
+    modalMessage.textContent = currentActionForUser === "unblock"
+      ? `Are you sure you want to unblock ${displayName}?`
+      : `Are you sure you want to block ${displayName}?`;
+  }
+  if (modalIconBadge) {
+    modalIconBadge.innerHTML = currentActionForUser === "unblock"
+      ? '<i class="fa-solid fa-circle-check" style="color: var(--gf-green, #2fa860);"></i>'
+      : '<i class="fa-solid fa-ban" style="color: var(--gf-red, #e0574c);"></i>';
+  }
+
+  if (confirmBtn) {
+    confirmBtn.disabled = false;
+    confirmBtn.innerHTML = `<span class="btn-text">${currentActionForUser === "unblock" ? "Unblock User" : "Block User"}</span>`;
+  }
+  if (cancelBtn) {
+    cancelBtn.disabled = false;
+  }
+
+  if (modalOverlay) {
+    modalOverlay.classList.add("active");
+    modalOverlay.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+}
+
+/**
+ * Closes the custom confirmation modal
+ */
+function closeModal() {
+  if (isSubmittingAction) return;
+
+  const modalOverlay = document.getElementById("gfConfirmModal");
+  if (modalOverlay) {
+    modalOverlay.classList.remove("active");
+    modalOverlay.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+  selectedUserIdForAction = null;
+  currentActionForUser = "block";
+}
+
+/**
+ * Handles confirmation CTA click
+ * Sends request to backend and shows success/error toast
+ */
+function handleConfirm() {
+  if (!selectedUserIdForAction || isSubmittingAction) return;
+
+  const userId = selectedUserIdForAction;
+  const action = currentActionForUser || "block";
+  isSubmittingAction = true;
+
+  const confirmBtn = document.getElementById("gfModalConfirmBtn");
+  const cancelBtn = document.getElementById("gfModalCancelBtn");
+
+  if (confirmBtn) {
+    confirmBtn.disabled = true;
+    confirmBtn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> <span>${action === "unblock" ? "Unblocking..." : "Blocking..."}</span>`;
+  }
+  if (cancelBtn) {
+    cancelBtn.disabled = true;
+  }
+
+  const row = document.querySelector(`tr[data-id="${userId}"]`);
+  const userName = row ? row.querySelector(".user-name-text")?.textContent?.trim() : "";
+  const personName = userName || "User";
+
+  const endpoint = action === "block"
+    ? `/admin/block-user/${userId}`
+    : `/admin/users/${userId}/toggle-block`;
+  const method = action === "block" ? "PATCH" : "POST";
+
+  fetch(endpoint, {
+    method: method,
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+    },
   })
-    .then((res) => res.json())
-    .then((data) => {
-      if (data.success) {
-        const row = document.querySelector(`tr[data-id="${userId}"]`);
-
-        // Determine the current active tab from the URL
-        const urlParams = new URLSearchParams(window.location.search);
-        const currentTab = urlParams.get("status") || "all";
-
-        if (row) {
-          // If we blocked a user and we're on 'all' or 'active' tab — remove the row
-          // If we unblocked a user and we're on 'blocked' tab — remove the row
-          const shouldRemove =
-            (data.isBlocked && (currentTab === "all" || currentTab === "active")) ||
-            (!data.isBlocked && currentTab === "blocked");
-
-          if (shouldRemove) {
-            // Smooth fade-out then remove
-            row.style.transition = "opacity 0.35s ease, transform 0.35s ease";
-            row.style.opacity = "0";
-            row.style.transform = "translateX(20px)";
-            setTimeout(() => {
-              row.remove();
-              // If the table body is now empty, show the empty state
-              const tbody = document.querySelector("#usersTable tbody");
-              if (tbody && tbody.querySelectorAll("tr").length === 0) {
-                tbody.innerHTML = `
-                  <tr>
-                    <td colspan="6">
-                      <div class="empty-state">
-                        <div class="empty-state-icon"><i class="fa-solid fa-users-slash"></i></div>
-                        <h6>No users found</h6>
-                        <p>Try adjusting your search or filter criteria.</p>
-                      </div>
-                    </td>
-                  </tr>
-                `;
-              }
-            }, 380);
-          } else {
-            // Just update the badge in place (e.g. unblocked — stays visible in 'all' tab)
-            row.setAttribute("data-blocked", data.isBlocked);
-            const badge = row.querySelector(".status-badge");
-            if (badge) {
-              badge.textContent = data.isBlocked ? "Blocked" : "Active";
-              badge.className = data.isBlocked
-                ? "status-badge blocked"
-                : "status-badge active";
-            }
+    .then((res) => {
+      if (!res.ok && res.status === 404 && action === "block") {
+        // Fallback to POST /admin/users/:id/toggle-block if route not found
+        return fetch(`/admin/users/${userId}/toggle-block`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+          },
+        }).then((fallbackRes) => {
+          if (!fallbackRes.ok) {
+            return fallbackRes.json().then(errData => Promise.reject(errData));
           }
+          return fallbackRes.json();
+        });
+      }
+      if (!res.ok) {
+        return res.json().then(errData => Promise.reject(errData)).catch(err => {
+          if (err && err.message) throw err;
+          throw new Error(`HTTP error ${res.status}`);
+        });
+      }
+      return res.json();
+    })
+    .then((data) => {
+      isSubmittingAction = false;
+      if (data && data.success) {
+        // Close modal
+        closeModal();
+
+        // Dynamically update UI
+        const isBlocked = typeof data.isBlocked !== "undefined" ? data.isBlocked : (action === "block");
+        updateUserRowState(userId, isBlocked);
+
+        // Show success toast with backend-confirmed message
+        const fallbackMsg = isBlocked
+          ? `${personName} has been blocked successfully.`
+          : `${personName} has been unblocked successfully.`;
+        if (typeof window.showToast === "function") {
+          window.showToast(data.message || fallbackMsg, "success");
         }
       } else {
-        alert(data.message);
+        const fallbackError = `Failed to ${action} ${personName}. Please try again.`;
+        const errorMsg = (data && data.message && data.message.startsWith("Failed"))
+          ? data.message
+          : fallbackError;
+        if (typeof window.showToast === "function") {
+          window.showToast(errorMsg, "error");
+        }
+        if (confirmBtn) {
+          confirmBtn.disabled = false;
+          confirmBtn.innerHTML = `<span class="btn-text">${action === "unblock" ? "Unblock User" : "Block User"}</span>`;
+        }
+        if (cancelBtn) {
+          cancelBtn.disabled = false;
+        }
+      }
+    })
+    .catch((err) => {
+      console.error("User action error:", err);
+      isSubmittingAction = false;
+      const errorMsg = (err && err.message && !err.message.startsWith("HTTP error"))
+        ? err.message
+        : `Failed to ${action} ${personName}. Please try again.`;
+      if (typeof window.showToast === "function") {
+        window.showToast(errorMsg, "error");
+      }
+      if (confirmBtn) {
+        confirmBtn.disabled = false;
+        confirmBtn.innerHTML = `<span class="btn-text">${action === "unblock" ? "Unblock User" : "Block User"}</span>`;
+      }
+      if (cancelBtn) {
+        cancelBtn.disabled = false;
       }
     });
+}
+
+/**
+ * Handles unblocking or direct toggle
+ */
+function toggleBlockUser(userId, currentlyBlocked) {
+  if (!currentlyBlocked) {
+    openConfirmModal(userId, "block");
+    return;
+  }
+  openConfirmModal(userId, "unblock");
+}
+
+/**
+ * Helper to update user row in DOM after status change
+ */
+function updateUserRowState(userId, isBlocked) {
+  const row = document.querySelector(`tr[data-id="${userId}"]`);
+  const urlParams = new URLSearchParams(window.location.search);
+  const currentTab = urlParams.get("status") || "all";
+
+  if (row) {
+    const shouldRemove =
+      (isBlocked && currentTab === "active") ||
+      (!isBlocked && currentTab === "blocked");
+
+    if (shouldRemove) {
+      row.style.transition = "opacity 0.35s ease, transform 0.35s ease";
+      row.style.opacity = "0";
+      row.style.transform = "translateX(20px)";
+      setTimeout(() => {
+        row.remove();
+        const tbody = document.querySelector("#usersTable tbody");
+        if (tbody && tbody.querySelectorAll("tr").length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6">
+                <div class="empty-state">
+                  <div class="empty-state-icon"><i class="fa-solid fa-users-slash"></i></div>
+                  <h6>No users found</h6>
+                  <p>Try adjusting your search or filter criteria.</p>
+                </div>
+              </td>
+            </tr>
+          `;
+        }
+      }, 380);
+    } else {
+      row.setAttribute("data-blocked", isBlocked ? "true" : "false");
+      const badge = row.querySelector(".status-badge");
+      if (badge) {
+        badge.textContent = isBlocked ? "Blocked" : "Active";
+        badge.className = isBlocked ? "status-badge blocked" : "status-badge active";
+      }
+      const actionBtn = row.querySelector(".action-btn");
+      if (actionBtn) {
+        actionBtn.setAttribute("data-blocked", isBlocked ? "true" : "false");
+      }
+    }
+  } else {
+    window.location.reload();
+  }
 }
 
 // ---------------------------------------------------------------------------
 // Popup Engine
 // ---------------------------------------------------------------------------
-
-let popupMenu = null;
-let activeBtn = null;
 
 function closePopup() {
   if (popupMenu) {
@@ -186,7 +355,6 @@ function openPopup(btn, userId, isBlocked) {
   activeBtn = btn;
   activeBtn.classList.add("active");
 
-  // Render only View Details + Block/Unblock (no Delete)
   popupMenu.innerHTML = `
     <div class="action-popup-header">QUICK ACTIONS</div>
 
@@ -278,7 +446,11 @@ function toggleUserActionMenu(e, btn) {
   openPopup(btn, userId, isBlocked);
 }
 
-// Expose globally for inline onclick attributes
+// Expose globally
+window.openConfirmModal = openConfirmModal;
+window.closeModal = closeModal;
+window.handleConfirm = handleConfirm;
+window.toggleBlockUser = toggleBlockUser;
 window.toggleUserActionMenu = toggleUserActionMenu;
 window.closeUserActionMenu = closePopup;
 
@@ -296,23 +468,28 @@ function setupUserManagement() {
   }
 
   document.addEventListener("click", function (e) {
-    // Popup menu item click
+    // 1. Popup menu item click
     const menuItem = e.target.closest(".action-menu-item");
     if (menuItem) {
       const action = menuItem.getAttribute("data-action");
       const userId = menuItem.getAttribute("data-id");
       const row = document.querySelector(`tr[data-id="${userId}"]`);
-      const blocked = row ? row.getAttribute("data-blocked") === "true" : false;
 
       closePopup();
 
       if (action === "view") showUserDetails(userId, row);
-      if (action === "block") toggleBlockUser(userId, false);
-      if (action === "unblock") toggleBlockUser(userId, true);
+      if (action === "block") openConfirmModal(userId, "block");
+      if (action === "unblock") openConfirmModal(userId, "unblock");
       return;
     }
 
-    // Click outside action button and popup — close popup
+    // 2. Click outside confirmation modal content -> close modal
+    const modalOverlay = document.getElementById("gfConfirmModal");
+    if (modalOverlay && modalOverlay.classList.contains("active") && e.target === modalOverlay) {
+      closeModal();
+    }
+
+    // 3. Click outside action popup button & menu -> close popup
     if (
       popupMenu &&
       !popupMenu.contains(e.target) &&
@@ -322,8 +499,15 @@ function setupUserManagement() {
     }
   });
 
+  // ESC key handler for modal & popup
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closePopup();
+    if (e.key === "Escape") {
+      const modalOverlay = document.getElementById("gfConfirmModal");
+      if (modalOverlay && modalOverlay.classList.contains("active")) {
+        closeModal();
+      }
+      closePopup();
+    }
   });
 
   window.addEventListener("resize", closePopup);

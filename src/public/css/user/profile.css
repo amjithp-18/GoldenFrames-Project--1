@@ -1391,3 +1391,72 @@ input[type="date"].gf-form-control::-webkit-calendar-picker-indicator {
         font-size: 1rem;
     }
 }
+
+/* Account Navigation Menu */
+.account-nav-card {
+    border-radius: var(--radius);
+}
+
+.account-nav-card a:hover {
+    background: rgba(245, 197, 66, 0.08) !important;
+    color: var(--gold) !important;
+}
+
+/* ── Wallet Card & Modal Components ── */
+#wallet-account-card {
+    animation-delay: 0.28s;
+}
+
+.chip-amount-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #e2e8f0;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.chip-amount-btn:hover {
+    background: var(--gold-dim);
+    border-color: var(--gold);
+    color: var(--gold);
+}
+
+.gf-input-group {
+    display: flex;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 6px 16px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gf-input-group:focus-within {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(245, 197, 66, 0.15);
+}
+
+.gf-currency-prefix {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--gold);
+    margin-right: 8px;
+    user-select: none;
+}
+
+.gf-amount-input {
+    background: transparent !important;
+    border: none !important;
+    outline: none !important;
+    font-size: 1.5rem !important;
+    font-weight: 700 !important;
+    color: #ffffff !important;
+    padding: 4px 0 !important;
+    box-shadow: none !important;
+    width: 100%;
+}
+

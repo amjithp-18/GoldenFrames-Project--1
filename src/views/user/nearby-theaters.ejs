@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= (typeof selectedMovie !== 'undefined' && selectedMovie) ? selectedMovie.title + ' — Showtimes' : (typeof selectedTheater !== 'undefined' && selectedTheater) ? selectedTheater.name + ' — Movies & Showtimes' : 'Nearby Theaters' %> | GoldenFrames</title>
+    <meta name="description" content="<%= (typeof selectedMovie !== 'undefined' && selectedMovie) ? 'Book tickets for ' + selectedMovie.title + '. Find theaters and showtimes near you on GoldenFrames.' : (typeof selectedTheater !== 'undefined' && selectedTheater) ? 'Browse movies and showtimes at ' + selectedTheater.name + ' on GoldenFrames.' : 'Discover cinemas near you. Explore the best movie theaters around you with GoldenFrames.' %>">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Navbar CSS -->
+    <link rel="stylesheet" href="/css/user/navbar.css">
+    <!-- Nearby Theaters CSS (redesigned) -->
+    <link rel="stylesheet" href="/css/user/nearby-theaters.css">
+</head>
+<body>
+
+    <%- include("./partials/navbar") %>
+
+    <% if (typeof selectedMovie !== 'undefined' && selectedMovie) { %>
+    <!-- ========== MOVIE HERO SECTION ========== -->
+    <section class="nt-movie-hero" id="ntMovieHero" aria-label="Selected Movie Details">
+        <div class="nt-container">
+            <div class="nt-movie-hero-card" id="movieHeroCard">
+                <!-- Poster -->
+                <div class="nt-hero-poster-wrap">
+                    <img src="<%= selectedMovie.poster || '/images/hero-banner.png' %>"
+                         alt="<%= selectedMovie.title %> poster"
+                         class="nt-hero-poster"
+                         id="heroMoviePoster"
+                         onerror="this.onerror=null; this.src='/images/hero-banner.png';">
+                </div>
+
+                <!-- Movie Info -->
+                <div class="nt-hero-info">
+                    <h1 class="nt-hero-movie-title" id="heroMovieTitle"><%= selectedMovie.title %></h1>
+
+                    <div class="nt-hero-meta">
+                        <% if (selectedMovie.rating) { %>
+                        <span class="nt-hero-rating">
+                            <i class="bi bi-star-fill"></i>
+                            <%= Number(selectedMovie.rating).toFixed(1) %>/10
+                        </span>
+                        <span class="nt-hero-dot">&bull;</span>
+                        <% } %>
+                        <% if (selectedMovie.runtime) { %>
+                        <span><i class="bi bi-clock me-1"></i><%= Math.floor(selectedMovie.runtime / 60) %>h <%= selectedMovie.runtime % 60 %>m</span>
+                        <span class="nt-hero-dot">&bull;</span>
+                        <% } %>
+                        <% if (selectedMovie.language) { %>
+                        <span><%= selectedMovie.language %></span>
+                        <span class="nt-hero-dot">&bull;</span>
+                        <% } %>
+                        <% if (selectedMovie.releaseDate) { %>
+                        <span><%= new Date(selectedMovie.releaseDate).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' }) %></span>
+                        <% } %>
+                    </div>
+
+                    <% if (Array.isArray(selectedMovie.genres) && selectedMovie.genres.length > 0) { %>
+                    <div class="nt-hero-genres">
+                        <% selectedMovie.genres.slice(0, 5).forEach(function(genre) { %>
+                        <span class="nt-hero-genre-tag"><%= genre %></span>
+                        <% }); %>
+                    </div>
+                    <% } %>
+
+                    <% if (selectedMovie.overview) { %>
+                    <p class="nt-hero-overview"><%= selectedMovie.overview %></p>
+                    <% } %>
+                </div>
+
+                <!-- Action -->
+                <div class="nt-hero-action">
+                    <a href="/theaters" class="nt-hero-clear-btn" id="clearMovieFilterBtn" title="View all theaters">
+                        <i class="bi bi-x-circle"></i> View All Theaters
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <% } else if (typeof selectedTheater !== 'undefined' && selectedTheater) { %>
+    <!-- ========== THEATER HERO SECTION ========== -->
+    <section class="nt-movie-hero" id="ntTheaterHero" aria-label="Selected Theater Details">
+        <div class="nt-container">
+            <div class="nt-movie-hero-card" id="theaterHeroCard">
+                <!-- Theater Icon Badge -->
+                <div class="nt-hero-theater-icon" aria-hidden="true">
+                    <i class="bi bi-building"></i>
+                </div>
+
+                <!-- Theater Info -->
+                <div class="nt-hero-info">
+                    <h1 class="nt-hero-movie-title" id="heroTheaterName"><%= selectedTheater.name %></h1>
+
+                    <div class="nt-hero-meta" id="heroTheaterAddress">
+                        <span>
+                            <i class="bi bi-geo-alt-fill text-warning me-1"></i>
+                            <%= [selectedTheater.address, selectedTheater.city, selectedTheater.state].filter(Boolean).join(', ') %>
+                        </span>
+                        <% if (selectedTheater.phone) { %>
+                        <span class="nt-hero-dot">&bull;</span>
+                        <span><i class="bi bi-telephone-fill me-1"></i><%= selectedTheater.phone %></span>
+                        <% } %>
+                    </div>
+
+                    <% if (Array.isArray(selectedTheater.facilities) && selectedTheater.facilities.length > 0) { %>
+                    <div class="nt-hero-genres">
+                        <% selectedTheater.facilities.slice(0, 6).forEach(function(facility) { %>
+                        <span class="nt-hero-genre-tag"><%= facility %></span>
+                        <% }); %>
+                    </div>
+                    <% } %>
+                </div>
+
+                <!-- Action -->
+                <div class="nt-hero-action">
+                    <a href="/theaters" class="nt-hero-clear-btn" id="clearTheaterFilterBtn" title="View all theaters">
+                        <i class="bi bi-arrow-left-circle"></i> All Theaters
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <% } else { %>
+    <!-- ========== GENERAL HERO (No Movie Selected) ========== -->
+    <section class="nt-hero" id="nt-hero" aria-label="Nearby Theaters Hero">
+        <div class="nt-hero-bg"></div>
+        <div class="nt-hero-overlay"></div>
+        <div class="nt-hero-content">
+            <div class="nt-hero-badge">
+                <i class="bi bi-geo-alt-fill"></i>
+                <span id="heroBadgeText">Find Cinemas Near You</span>
+            </div>
+            <h1 class="nt-hero-title">Theaters in <span class="nt-gold" id="heroCityName"><%= (typeof initialCity !== 'undefined' && initialCity) || 'Your City' %></span></h1>
+            <p class="nt-hero-subtitle" id="heroSubtitle">
+                Discover cinemas in <span id="heroCitySub"><%= (typeof initialCity !== 'undefined' && initialCity) || 'your area' %></span>. Showing premium movie theaters playing your favourite films right now.
+            </p>
+            <button class="nt-detect-btn" id="detectLocationBtn" aria-label="Detect my location">
+                <span class="nt-detect-icon">
+                    <i class="bi bi-crosshair2" id="detectIcon"></i>
+                </span>
+                <span id="detectBtnText">Detect My Location</span>
+            </button>
+            <p class="nt-location-hint" id="locationStatus"></p>
+        </div>
+    </section>
+    <% } %>
+
+    <!-- ========== THEATERS SECTION ========== -->
+    <main class="nt-main" id="nt-main"
+          data-initial-city="<%= (typeof initialCity !== 'undefined' && initialCity) || '' %>"
+          data-selected-movie-id="<%= (typeof selectedMovie !== 'undefined' && selectedMovie) ? selectedMovie._id : '' %>"
+          data-selected-movie-title="<%= (typeof selectedMovie !== 'undefined' && selectedMovie) ? selectedMovie.title : '' %>"
+          data-selected-theater-id="<%= (typeof selectedTheater !== 'undefined' && selectedTheater) ? selectedTheater._id : '' %>">
+        <div class="nt-container">
+
+            <!-- Date Selector (populated by JS when movie selected) -->
+            <div class="nt-date-selector" id="ntDateSelector" style="display:none;" aria-label="Select date"></div>
+
+            <!-- Section Header -->
+            <div class="nt-section-header" id="sectionHeader" style="display:none;">
+                <div class="nt-section-title-group">
+                    <h2 class="nt-section-title">
+                        <i class="bi bi-camera-reels-fill nt-section-icon"></i>
+                        <span id="sectionTitleText">Available Theaters</span>
+                    </h2>
+                    <p class="nt-section-subtitle" id="resultSummary"></p>
+                </div>
+                <div class="nt-controls-bar">
+                    <div class="nt-search-wrap">
+                        <i class="bi bi-search nt-search-icon"></i>
+                        <input type="text" class="nt-theater-search" id="theaterSearchInput" placeholder="Search theaters..." aria-label="Search theaters">
+                    </div>
+                    <div class="nt-sort-group">
+                        <label class="nt-sort-label" for="sortSelect">Sort:</label>
+                        <select class="nt-sort-select" id="sortSelect" aria-label="Sort theaters">
+                            <option value="name">Name A-Z</option>
+                            <option value="nearest">Nearest First</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Skeleton Loader -->
+            <div class="nt-skeleton-list" id="ntSkeleton" style="display:none;" aria-label="Loading theaters">
+                <div class="nt-skeleton-card">
+                    <div class="nt-skeleton-left">
+                        <div class="nt-skel-line w-60" style="height:18px;"></div>
+                        <div class="nt-skel-line w-80"></div>
+                        <div class="nt-skel-line w-40"></div>
+                    </div>
+                    <div class="nt-skeleton-middle">
+                        <div class="nt-skel-pill"></div>
+                        <div class="nt-skel-pill"></div>
+                        <div class="nt-skel-pill"></div>
+                        <div class="nt-skel-pill"></div>
+                    </div>
+                    <div class="nt-skeleton-right">
+                        <div class="nt-skel-btn"></div>
+                    </div>
+                </div>
+                <div class="nt-skeleton-card">
+                    <div class="nt-skeleton-left">
+                        <div class="nt-skel-line w-60" style="height:18px;"></div>
+                        <div class="nt-skel-line w-80"></div>
+                        <div class="nt-skel-line w-30"></div>
+                    </div>
+                    <div class="nt-skeleton-middle">
+                        <div class="nt-skel-pill"></div>
+                        <div class="nt-skel-pill"></div>
+                        <div class="nt-skel-pill"></div>
+                    </div>
+                    <div class="nt-skeleton-right">
+                        <div class="nt-skel-btn"></div>
+                    </div>
+                </div>
+                <div class="nt-skeleton-card">
+                    <div class="nt-skeleton-left">
+                        <div class="nt-skel-line w-60" style="height:18px;"></div>
+                        <div class="nt-skel-line w-80"></div>
+                    </div>
+                    <div class="nt-skeleton-middle">
+                        <div class="nt-skel-pill"></div>
+                        <div class="nt-skel-pill"></div>
+                    </div>
+                    <div class="nt-skeleton-right">
+                        <div class="nt-skel-btn"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error State -->
+            <div class="nt-state-box nt-error-box" id="ntError" style="display:none;" role="alert">
+                <div class="nt-state-icon">
+                    <i class="bi bi-wifi-off"></i>
+                </div>
+                <h3 class="nt-state-title">Unable to Load Theaters</h3>
+                <p class="nt-state-msg" id="errorMessage">Something went wrong while fetching theaters. Please try again.</p>
+                <button class="nt-retry-btn" id="retryBtn" aria-label="Retry fetching theaters">
+                    <i class="bi bi-arrow-clockwise me-2"></i>Try Again
+                </button>
+            </div>
+
+            <!-- Empty State -->
+            <div class="nt-state-box nt-empty-box" id="ntEmpty" style="display:none;">
+                <div class="nt-state-icon">
+                    <i class="bi bi-calendar-x"></i>
+                </div>
+                <h3 class="nt-state-title" id="emptyStateTitle">No Showtimes Available</h3>
+                <p class="nt-state-msg" id="emptyStateMsg">There are currently no scheduled shows for this movie in this city. Try another date or change your location.</p>
+                <div class="nt-empty-actions" id="emptyActions" style="display:none;">
+                    <button type="button" class="btn btn-outline-warning btn-sm" id="emptyChangeCityBtn">
+                        <i class="bi bi-geo-alt me-1"></i> Change Location
+                    </button>
+                    <a href="/#now-showing" class="btn btn-warning btn-sm text-dark fw-bold" id="emptyBrowseMoviesBtn">
+                        <i class="bi bi-film me-1"></i> Browse Movies
+                    </a>
+                </div>
+            </div>
+
+            <!-- Theater Cards List -->
+            <div class="nt-theater-list" id="ntTheaterList" role="list" aria-label="Available theaters"></div>
+
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/user/nearby-theaters.js" defer></script>
+</body>
+</html>

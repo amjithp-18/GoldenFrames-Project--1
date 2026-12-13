@@ -1,0 +1,150 @@
+/* ==========================================================================
+   GoldenFrames Enterprise Admin Toast Notification System
+   ========================================================================== */
+
+.gf-toast-container {
+  position: fixed;
+  top: 4.5rem;
+  right: 1.5rem;
+  z-index: 12000;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  pointer-events: none;
+  max-width: 380px;
+  width: calc(100% - 2rem);
+}
+
+.gf-toast {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  background-color: #10141f;
+  background: linear-gradient(145deg, #161c2c 0%, #0f131e 100%);
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 0.85rem 1.15rem;
+  font-size: 0.84rem;
+  font-weight: 500;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 0 1px 1px rgba(242, 181, 68, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left-width: 4px;
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateX(40px);
+  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+.gf-toast.show {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.gf-toast.hiding {
+  opacity: 0;
+  transform: translateX(40px);
+}
+
+/* Success style with green accent & check-circle icon */
+.gf-toast.success {
+  border-left-color: var(--gf-green, #2fa860);
+}
+
+.gf-toast.success .gf-toast-icon {
+  color: #2fa860;
+  background: rgba(47, 168, 96, 0.15);
+  border: 1px solid rgba(47, 168, 96, 0.3);
+}
+
+/* Error style with red accent & error icon */
+.gf-toast.error {
+  border-left-color: var(--gf-red, #e0574c);
+}
+
+.gf-toast.error .gf-toast-icon {
+  color: #e0574c;
+  background: rgba(224, 87, 76, 0.15);
+  border: 1px solid rgba(224, 87, 76, 0.3);
+}
+
+/* Warning style with gold/yellow accent & warning icon */
+.gf-toast.warning {
+  border-left-color: var(--gf-gold, #f2b544);
+}
+
+.gf-toast.warning .gf-toast-icon {
+  color: #f2b544;
+  background: rgba(242, 181, 68, 0.15);
+  border: 1px solid rgba(242, 181, 68, 0.35);
+}
+
+/* Info style with blue/cyan accent & info icon */
+.gf-toast.info,
+.gf-toast.information {
+  border-left-color: #3b82f6;
+}
+
+.gf-toast.info .gf-toast-icon,
+.gf-toast.information .gf-toast-icon {
+  color: #3b82f6;
+  background: rgba(59, 130, 246, 0.15);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.gf-toast-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.gf-toast-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.gf-toast-message {
+  color: #f8fafc;
+  font-size: 0.83rem;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.gf-toast-close {
+  background: transparent;
+  border: none;
+  color: #8b8f9a;
+  padding: 0.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+  margin-left: 0.25rem;
+}
+
+.gf-toast-close:hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+@media (max-width: 576px) {
+  .gf-toast-container {
+    top: 4.2rem;
+    right: 1rem;
+    left: 1rem;
+    max-width: none;
+    width: auto;
+  }
+}

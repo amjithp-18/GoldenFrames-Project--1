@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Authorize Scanner Device — GoldenFrames</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: #070a13;
+      color: #ffffff;
+      font-family: 'Inter', 'Poppins', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: #0f1626;
+      border: 1px solid rgba(245, 197, 66, 0.25);
+      border-radius: 18px;
+      padding: 2rem 1.75rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(245, 197, 66, 0.14);
+      border: 1px solid rgba(245, 197, 66, 0.35);
+      color: #f5c542;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+    .form-control {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 0.7rem 0.95rem;
+    }
+    .form-control:focus {
+      background: rgba(0, 0, 0, 0.45);
+      border-color: #f5c542;
+      color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(245, 197, 66, 0.16);
+    }
+    .btn-gold {
+      background: #f5c542;
+      color: #0a0f1e;
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 0.75rem;
+      border: none;
+    }
+    .btn-gold:hover {
+      background: #ffd86e;
+      color: #0a0f1e;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-card">
+    <div class="text-center mb-3">
+      <div class="brand-pill">
+        <i class="bi bi-qr-code-scan"></i> GoldenFrames Gate Scanner
+      </div>
+      <h1 class="h4 fw-bold text-white mb-1">Device Authorization</h1>
+      <p class="text-secondary small mb-0">Pair this device with your theater manager's authorization QR code.</p>
+    </div>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-danger py-2 px-3 small rounded-3 mb-3" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-1"></i> <%= error %>
+      </div>
+    <% } %>
+
+    <form method="POST" action="/scanner/authorize">
+      <div class="mb-3">
+        <label for="deviceName" class="form-label small text-secondary fw-semibold">Device Name</label>
+        <input
+          type="text"
+          class="form-control"
+          id="deviceName"
+          name="deviceName"
+          placeholder="e.g., Main Gate iPhone"
+          maxlength="60"
+          required
+        >
+      </div>
+
+      <div class="mb-4">
+        <label for="token" class="form-label small text-secondary fw-semibold">Authorization Token</label>
+        <input
+          type="text"
+          class="form-control font-monospace small"
+          id="token"
+          name="token"
+          value="<%= typeof token !== 'undefined' ? token : '' %>"
+          placeholder="Scan manager QR or paste token"
+          required
+        >
+      </div>
+
+      <button type="submit" class="btn btn-gold w-100">
+        <i class="bi bi-shield-check me-1"></i> Activate Scanner Session
+      </button>
+    </form>
+  </div>
+</body>
+</html>

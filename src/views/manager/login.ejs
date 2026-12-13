@@ -431,19 +431,23 @@
             <p class="form-subheading">Please enter your details to access your dashboard.</p>
 
             <!-- DYNAMIC ALERTS (ERROR & SUCCESS) -->
-            <% if (typeof error !=='undefined' && error) { %>
-              <div class="alert alert-danger py-2.5 px-3 fs-7 border-0 rounded-3 mb-3">
-                <i class="fa-solid fa-circle-exclamation me-2"></i>
-                <%= error %>
+            <% if (typeof error !== 'undefined' && error) { %>
+              <div class="alert alert-danger py-2.5 px-3 fs-7 border-0 rounded-3 mb-3 d-flex align-items-start gap-2 shadow-sm" style="background-color: #fef2f2; border: 1px solid #fee2e2 !important; color: #991b1b;" role="alert">
+                <i class="fa-solid fa-circle-exclamation mt-1 text-danger fs-6 flex-shrink-0"></i>
+                <div class="flex-grow-1" style="line-height: 1.45;">
+                  <%= error %>
+                </div>
               </div>
-              <% } %>
+            <% } %>
 
-                <% if (typeof success !=='undefined' && success) { %>
-                  <div class="alert alert-success py-2.5 px-3 fs-7 border-0 rounded-3 mb-3">
-                    <i class="fa-solid fa-circle-check me-2"></i>
-                    <%= success %>
-                  </div>
-                  <% } %>
+            <% if (typeof success !== 'undefined' && success) { %>
+              <div class="alert alert-success py-2.5 px-3 fs-7 border-0 rounded-3 mb-3 d-flex align-items-start gap-2 shadow-sm" style="background-color: #f0fdf4; border: 1px solid #dcfce7 !important; color: #166534;" role="alert">
+                <i class="fa-solid fa-circle-check mt-1 text-success fs-6 flex-shrink-0"></i>
+                <div class="flex-grow-1" style="line-height: 1.45;">
+                  <%= success %>
+                </div>
+              </div>
+            <% } %>
 
                     <form id="loginForm" action="/manager/login" method="POST" novalidate>
 

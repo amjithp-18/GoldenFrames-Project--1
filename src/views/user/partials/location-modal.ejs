@@ -1,0 +1,289 @@
+<!-- ============================================================
+     GoldenFrames Location Selection Modal
+     Theme: Dark Blue (#0B1A2F), Black, White & Minimal Gold (#D4AF37)
+============================================================ -->
+<div class="modal fade gf-loc-modal-backdrop" id="gfLocationModal" tabindex="-1" aria-labelledby="gfLocationModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered gf-loc-modal-dialog">
+        <div class="modal-content gf-loc-modal-content">
+            
+            <!-- Modal Header -->
+            <div class="gf-loc-modal-header">
+                <div class="gf-loc-header-text">
+                    <h2 class="modal-title gf-loc-modal-title" id="gfLocationModalLabel">
+                        Choose Your <span class="gf-loc-gold-text">City</span>
+                    </h2>
+                    <p class="gf-loc-modal-subtitle">
+                        Select your location to discover cinemas near you
+                    </p>
+                </div>
+                <button type="button" class="gf-loc-close-btn" id="gfLocCloseBtn" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="modal-body gf-loc-modal-body custom-scrollbar">
+                
+                <!-- TOP SECTION: Search & Auto Detect -->
+                <div class="gf-loc-search-section">
+                    
+                    <!-- Search Input Box with Dynamic Dropdown Container -->
+                    <div class="gf-loc-search-wrapper">
+                        <div class="gf-loc-search-box" id="gfLocSearchBox">
+                            <i class="bi bi-search gf-loc-search-icon" aria-hidden="true"></i>
+                            <input type="text" 
+                                   id="gfLocSearchInput" 
+                                   class="gf-loc-search-input" 
+                                   placeholder="Search for your city" 
+                                   autocomplete="off"
+                                   aria-label="Search for your city"
+                                   aria-expanded="false"
+                                   aria-controls="gfLocDropdownList">
+                            
+                            <!-- Search Loader Spinner -->
+                            <div class="gf-loc-search-spinner d-none" id="gfLocSearchSpinner" aria-label="Searching">
+                                <div class="spinner-border spinner-border-sm" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                            </div>
+
+                            <!-- Clear (X) button -->
+                            <button type="button" class="gf-loc-clear-btn d-none" id="gfLocClearSearch" aria-label="Clear search">
+                                <i class="bi bi-x-circle-fill"></i>
+                            </button>
+                        </div>
+
+                        <!-- Dynamic Dropdown List for Search Suggestions (5-8 items) -->
+                        <div class="gf-loc-dropdown-list d-none" id="gfLocDropdownList" role="listbox">
+                            <!-- Populated dynamically via API: /api/location/search?q={city} -->
+                        </div>
+                    </div>
+
+                    <!-- Detect Location Action Button -->
+                    <div class="gf-loc-detect-wrap">
+                        <button type="button" class="gf-loc-detect-btn" id="gfLocDetectBtn" aria-label="Detect my location">
+                            <span class="gf-loc-detect-icon-box">
+                                <i class="bi bi-crosshair2 gf-loc-detect-icon" id="gfLocDetectIcon"></i>
+                            </span>
+                            <span class="gf-loc-detect-text" id="gfLocDetectText">Detect My Location</span>
+                            <span class="gf-loc-detect-tag"><i class="bi bi-geo-alt-fill"></i> GPS</span>
+                        </button>
+                    </div>
+
+                    <!-- Detected Location Badge (Green Highlight) -->
+                    <div class="gf-detected-badge-container d-none" id="gfDetectedBadgeContainer">
+                        <div class="gf-detected-badge">
+                            <div class="gf-detected-badge-left">
+                                <span class="gf-detected-dot"></span>
+                                <span class="gf-detected-label">Detected Location:</span>
+                                <strong class="gf-detected-city-name" id="gfDetectedCityName">--</strong>
+                                <span class="gf-detected-meta" id="gfDetectedMeta"></span>
+                            </div>
+                            <button type="button" class="gf-detected-use-btn" id="gfDetectedUseBtn">
+                                Select This <i class="bi bi-check2"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Error Message Display -->
+                    <div class="gf-loc-error-text d-none" id="gfLocErrorText" role="alert"></div>
+
+                </div>
+
+                <div class="gf-loc-divider"></div>
+
+                <!-- POPULAR CITIES SECTION -->
+                <div class="gf-loc-section" id="gfPopularCitiesSection">
+                    <div class="gf-loc-section-head">
+                        <h3 class="gf-loc-section-title">
+                            <i class="bi bi-stars gf-loc-gold-icon"></i> Popular Cities
+                        </h3>
+                    </div>
+
+                    <div class="gf-popular-cities-grid" id="gfPopularCitiesGrid">
+                        
+                        <!-- 1. Mumbai -->
+                        <button type="button" class="gf-city-card" data-city="Mumbai" data-state="Maharashtra" data-country="India" aria-label="Select Mumbai">
+                            <div class="gf-city-icon-wrapper">
+                                <svg class="gf-landmark-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M6 42H42" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                                    <path d="M10 42V18H14V42" stroke="currentColor" stroke-width="2"/>
+                                    <path d="M34 42V18H38V42" stroke="currentColor" stroke-width="2"/>
+                                    <path d="M10 18L14 12H34L38 18" stroke="currentColor" stroke-width="2"/>
+                                    <path d="M14 26C14 20.4772 18.4772 16 24 16C29.5228 16 34 20.4772 34 26V42H14V26Z" stroke="currentColor" stroke-width="2"/>
+                                    <path d="M19 28C19 25.2386 21.2386 23 24 23C26.7614 23 29 25.2386 29 28V42H19V28Z" stroke="currentColor" stroke-width="1.8"/>
+                                    <path d="M19 8C19 6.5 24 5 24 5C24 5 29 6.5 29 8V12H19V8Z" stroke="currentColor" stroke-width="1.8"/>
+                                </svg>
+                                <span class="gf-active-check"><i class="bi bi-check-lg"></i></span>
+                            </div>
+                            <span class="gf-city-name">Mumbai</span>
+                        </button>
+
+                        <!-- 2. Delhi-NCR -->
+                        <button type="button" class="gf-city-card" data-city="Delhi-NCR" data-state="Delhi" data-country="India" aria-label="Select Delhi-NCR">
+                            <div class="gf-city-icon-wrapper">
+                                <svg class="gf-landmark-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M6 42H42" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                                    <path d="M11 42V14H37V42" stroke="currentColor" stroke-width="2"/>
+                                    <path d="M8 14H40V10H8V14Z" stroke="currentColor" stroke-width="2"/>
+                                    <path d="M13 10L16 6H32L35 10" stroke="currentColor" stroke-width="2"/>
+                                    <path d="M18 42V26C18 22.6863 20.6863 20 24 20C27.3137 20 30 22.6863 30 26V42" stroke="currentColor" stroke-width="2"/>
+                                    <path d="M22 17H26" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                                <span class="gf-active-check"><i class="bi bi-check-lg"></i></span>
+                            </div>
+                            <span class="gf-city-name">Delhi-NCR</span>
+                        </button>
+
+                        <!-- 3. Bengaluru -->
+                        <button type="button" class="gf-city-card" data-city="Bengaluru" data-state="Karnataka" data-country="India" aria-label="Select Bengaluru">
+                            <div class="gf-city-icon-wrapper">
+                                <svg class="gf-landmark-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M4 42H44" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                                    <path d="M8 42V22H40V42" stroke="currentColor" stroke-width="2"/>
+                                    <path d="M6 22H42" stroke="currentColor" stroke-width="2"/>
+                                    <path d="M24 6C20 12 18 16 18 22H30C30 16 28 12 24 6Z" stroke="currentColor" stroke-width="2"/>
+                                    <path d="M24 4V6" stroke="currentColor" stroke-width="2"/>
+                                    <path d="M14 28V36M20 28V36M28 28V36M34 28V36" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                                    <path d="M22 42V34H26V42" stroke="currentColor" stroke-width="2"/>
+                                </svg>
+                                <span class="gf-active-check"><i class="bi bi-check-lg"></i></span>
+                            </div>
+                            <span class="gf-city-name">Bengaluru</span>
+                        </button>
+
+                        <!-- 4. Kochi -->
+                        <button type="button" class="gf-city-card" data-city="Kochi" data-state="Kerala" data-country="India" aria-label="Select Kochi">
+                            <div class="gf-city-icon-wrapper">
+                                <svg class="gf-landmark-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M4 42C12 40 18 43 24 41C30 39 36 43 44 41" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                    <path d="M10 40L24 14L38 40" stroke="currentColor" stroke-width="2"/>
+                                    <path d="M14 30L34 30" stroke="currentColor" stroke-width="1.5"/>
+                                    <path d="M24 14V8" stroke="currentColor" stroke-width="2"/>
+                                    <path d="M16 12L32 12" stroke="currentColor" stroke-width="1.8"/>
+                                    <path d="M24 8L36 6" stroke="currentColor" stroke-width="2"/>
+                                    <circle cx="38" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/>
+                                </svg>
+                                <span class="gf-active-check"><i class="bi bi-check-lg"></i></span>
+                            </div>
+                            <span class="gf-city-name">Kochi</span>
+                        </button>
+
+                        <!-- 5. Chennai -->
+                        <button type="button" class="gf-city-card" data-city="Chennai" data-state="Tamil Nadu" data-country="India" aria-label="Select Chennai">
+                            <div class="gf-city-icon-wrapper">
+                                <svg class="gf-landmark-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M6 42H42" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                                    <path d="M10 42L14 14H34L38 42" stroke="currentColor" stroke-width="2"/>
+                                    <path d="M12 34H36" stroke="currentColor" stroke-width="1.8"/>
+                                    <path d="M14 24H34" stroke="currentColor" stroke-width="1.8"/>
+                                    <path d="M18 14L20 8H28L30 14" stroke="currentColor" stroke-width="2"/>
+                                    <path d="M24 5V8" stroke="currentColor" stroke-width="2"/>
+                                    <path d="M21 42V36H27V42" stroke="currentColor" stroke-width="2"/>
+                                </svg>
+                                <span class="gf-active-check"><i class="bi bi-check-lg"></i></span>
+                            </div>
+                            <span class="gf-city-name">Chennai</span>
+                        </button>
+
+                        <!-- 6. Hyderabad -->
+                        <button type="button" class="gf-city-card" data-city="Hyderabad" data-state="Telangana" data-country="India" aria-label="Select Hyderabad">
+                            <div class="gf-city-icon-wrapper">
+                                <svg class="gf-landmark-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M6 42H42" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                                    <path d="M8 42V10L11 6L14 10V42" stroke="currentColor" stroke-width="1.8"/>
+                                    <path d="M34 42V10L37 6L40 10V42" stroke="currentColor" stroke-width="1.8"/>
+                                    <path d="M14 22H34V42H14V22Z" stroke="currentColor" stroke-width="2"/>
+                                    <path d="M18 42V28C18 24.6863 20.6863 22 24 22C27.3137 22 30 24.6863 30 28V42" stroke="currentColor" stroke-width="2"/>
+                                    <path d="M14 18H34" stroke="currentColor" stroke-width="2"/>
+                                    <circle cx="24" cy="14" r="2" fill="currentColor"/>
+                                </svg>
+                                <span class="gf-active-check"><i class="bi bi-check-lg"></i></span>
+                            </div>
+                            <span class="gf-city-name">Hyderabad</span>
+                        </button>
+
+                        <!-- 7. Kolkata -->
+                        <button type="button" class="gf-city-card" data-city="Kolkata" data-state="West Bengal" data-country="India" aria-label="Select Kolkata">
+                            <div class="gf-city-icon-wrapper">
+                                <svg class="gf-landmark-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M4 36H44" stroke="currentColor" stroke-width="2.5"/>
+                                    <path d="M4 42C12 40 18 43 24 41C30 39 36 43 44 41" stroke="currentColor" stroke-width="1.8"/>
+                                    <path d="M10 36L14 10L18 36" stroke="currentColor" stroke-width="2"/>
+                                    <path d="M30 36L34 10L38 36" stroke="currentColor" stroke-width="2"/>
+                                    <path d="M14 10L24 20L34 10" stroke="currentColor" stroke-width="2"/>
+                                    <path d="M14 10H34" stroke="currentColor" stroke-width="2"/>
+                                    <path d="M6 24L14 10M42 24L34 10" stroke="currentColor" stroke-width="1.5"/>
+                                </svg>
+                                <span class="gf-active-check"><i class="bi bi-check-lg"></i></span>
+                            </div>
+                            <span class="gf-city-name">Kolkata</span>
+                        </button>
+
+                        <!-- 8. Ahmedabad -->
+                        <button type="button" class="gf-city-card" data-city="Ahmedabad" data-state="Gujarat" data-country="India" aria-label="Select Ahmedabad">
+                            <div class="gf-city-icon-wrapper">
+                                <svg class="gf-landmark-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M6 42H42" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                                    <path d="M10 42V16C10 16 16 8 24 8C32 8 38 16 38 16V42" stroke="currentColor" stroke-width="2"/>
+                                    <path d="M16 42V24C16 20 19.5 16 24 16C28.5 16 32 20 32 24V42" stroke="currentColor" stroke-width="1.8"/>
+                                    <path d="M24 16V42" stroke="currentColor" stroke-width="1.5"/>
+                                    <path d="M16 28H32" stroke="currentColor" stroke-width="1.5"/>
+                                </svg>
+                                <span class="gf-active-check"><i class="bi bi-check-lg"></i></span>
+                            </div>
+                            <span class="gf-city-name">Ahmedabad</span>
+                        </button>
+
+                    </div>
+                </div>
+
+                <div class="gf-loc-divider"></div>
+
+                <!-- OTHER CITIES SECTION -->
+                <div class="gf-loc-section" id="gfOtherCitiesSection">
+                    <div class="gf-loc-section-head">
+                        <h3 class="gf-loc-section-title">
+                            <i class="bi bi-geo-alt gf-loc-gold-icon"></i> Other Cities
+                        </h3>
+                    </div>
+
+                    <!-- Scrollable / Expandable Other Cities Grid -->
+                    <div class="gf-other-cities-container" id="gfOtherCitiesContainer">
+                        <div class="gf-other-cities-grid" id="gfOtherCitiesGrid">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Show More / Show Less Toggle Button -->
+                    <div class="gf-other-cities-toggle-wrap">
+                        <button type="button" class="gf-toggle-cities-btn" id="gfToggleOtherCitiesBtn">
+                            <span id="gfToggleCitiesText">View More Cities</span>
+                            <i class="bi bi-chevron-down" id="gfToggleCitiesIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- No Results State -->
+                <div class="gf-loc-no-results d-none" id="gfLocNoResults">
+                    <i class="bi bi-geo-slash gf-no-results-icon"></i>
+                    <h4>No results found</h4>
+                    <p>We couldn't find any city matching "<span id="gfSearchQueryEcho"></span>". Please try a different search or use GPS detection.</p>
+                </div>
+
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="modal-footer gf-loc-modal-footer">
+                <button type="button" class="gf-loc-skip-btn" id="gfLocSkipBtn" data-bs-dismiss="modal">
+                    Skip for now
+                </button>
+                <button type="button" class="gf-loc-confirm-btn" id="gfLocConfirmBtn" disabled>
+                    <span>Confirm Location</span>
+                    <i class="bi bi-arrow-right-short"></i>
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>

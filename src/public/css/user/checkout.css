@@ -1,0 +1,892 @@
+/* ===========================================================
+   GoldenFrames — Customer Checkout Page Styles
+   Theme: Dark Navy (#0a0f1e) / Gold (#f5c84c) / White (#ffffff)
+   =========================================================== */
+
+:root {
+  --ck-bg: #0a0f1e;
+  --ck-surface: #111827;
+  --ck-surface-card: #161f30;
+  --ck-surface-elevated: #1e293b;
+  --ck-border: rgba(255, 255, 255, 0.08);
+  --ck-border-card: rgba(245, 200, 76, 0.15);
+  --ck-gold: #f5c84c;
+  --ck-gold-hover: #e0b438;
+  --ck-gold-dim: rgba(245, 200, 76, 0.14);
+  --ck-text: #f1f5f9;
+  --ck-text-muted: #cbd5e1;
+  --ck-text-dim: #94a3b8;
+  --ck-white: #ffffff;
+  --ck-radius: 14px;
+  --ck-radius-sm: 8px;
+  --ck-transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: 'Inter', 'Poppins', sans-serif;
+}
+
+body {
+  background-color: var(--ck-bg);
+  color: var(--ck-text);
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+
+/* Override Bootstrap dark muted text inside dark-navy checkout */
+.ck-page-wrapper .text-muted {
+  color: var(--ck-text-muted) !important;
+}
+
+.ck-page-wrapper .text-secondary {
+  color: var(--ck-text-dim) !important;
+}
+
+/* Page Layout Wrapper */
+.ck-page-wrapper {
+  margin-top: 80px; /* Space for fixed navbar */
+  padding: 28px 20px 80px;
+  min-height: calc(100vh - 80px);
+}
+
+.ck-container {
+  max-width: 1140px;
+  margin: 0 auto;
+}
+
+/* ── Top Navigation & Progress Bar ── */
+.ck-top-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.ck-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ck-text-muted);
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: var(--ck-transition);
+}
+
+.ck-back-link:hover {
+  color: var(--ck-gold);
+}
+
+/* Progress Step Indicator */
+.ck-progress-steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ck-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.ck-step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+}
+
+.ck-step-done .ck-step-num {
+  background: rgba(16, 185, 129, 0.2);
+  color: #10b981;
+}
+
+.ck-step-done .ck-step-text {
+  color: #10b981;
+}
+
+.ck-step-active .ck-step-num {
+  background: var(--ck-gold);
+  color: #000;
+}
+
+.ck-step-active .ck-step-text {
+  color: var(--ck-white);
+}
+
+.ck-step-pending .ck-step-num {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ck-text-dim);
+}
+
+.ck-step-pending .ck-step-text {
+  color: var(--ck-text-dim);
+}
+
+.ck-step-divider {
+  width: 28px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.ck-step-divider.ck-step-done {
+  background: #10b981;
+}
+
+/* ── Page Header ── */
+.ck-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 28px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--ck-border);
+}
+
+.ck-title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--ck-white);
+  margin: 0 0 4px;
+  letter-spacing: -0.02em;
+}
+
+.ck-subtitle {
+  font-size: 0.92rem;
+  color: var(--ck-text-muted);
+  margin: 0;
+}
+
+.ck-ref-badge-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(245, 200, 76, 0.08);
+  border: 1px solid var(--ck-border-card);
+  padding: 6px 14px;
+  border-radius: var(--ck-radius-sm);
+}
+
+.ck-ref-label {
+  font-size: 0.8rem;
+  color: var(--ck-text-muted);
+}
+
+.ck-ref-code {
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-family: monospace;
+  color: var(--ck-gold);
+  letter-spacing: 0.06em;
+}
+
+/* ── Main Two-Column Grid ── */
+.ck-grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 24px;
+  align-items: start;
+}
+
+/* Cards Standard */
+.ck-card {
+  background: var(--ck-surface-card);
+  border: 1px solid var(--ck-border);
+  border-radius: var(--ck-radius);
+  padding: 22px;
+  margin-bottom: 20px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+}
+
+.ck-card-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ck-white);
+}
+
+.ck-card-subtitle {
+  font-size: 0.82rem;
+  color: var(--ck-text-muted);
+}
+
+.ck-card-title-sm {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ck-white);
+}
+
+/* ── Movie Card ── */
+.ck-movie-card-inner {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.ck-poster-img {
+  width: 100px;
+  height: 145px;
+  object-fit: cover;
+  border-radius: 10px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
+}
+
+.ck-movie-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ck-movie-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--ck-white);
+  line-height: 1.3;
+}
+
+.ck-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.ck-badge-format {
+  background: rgba(245, 200, 76, 0.18);
+  color: var(--ck-gold);
+  border: 1px solid rgba(245, 200, 76, 0.35);
+}
+
+.ck-badge-lang {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ck-text-muted);
+  border: 1px solid var(--ck-border);
+}
+
+.ck-meta-theater {
+  font-size: 0.92rem;
+  color: var(--ck-white);
+}
+
+.ck-meta-screen {
+  font-size: 0.85rem;
+}
+
+/* Datetime Pillbox */
+.ck-datetime-pillbox {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--ck-border);
+  padding: 8px 14px;
+  border-radius: 10px;
+  width: fit-content;
+  flex-wrap: wrap;
+}
+
+.ck-dt-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ck-dt-label {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--ck-text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ck-dt-val {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ck-white);
+}
+
+.ck-dt-divider {
+  width: 1px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* ── Selected Seats Card ── */
+.ck-seat-count-badge {
+  background: var(--ck-gold-dim);
+  color: var(--ck-gold);
+  border: 1px solid var(--ck-border-card);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.ck-seats-sequence-box {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--ck-border);
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin: 14px 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ck-seq-label {
+  font-size: 0.82rem;
+  color: var(--ck-text-muted);
+  font-weight: 600;
+}
+
+.ck-seq-value {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ck-gold);
+  letter-spacing: 0.06em;
+}
+
+.ck-seats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ck-seat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--ck-border);
+  border-radius: 8px;
+  transition: var(--ck-transition);
+}
+
+.ck-seat-row:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.ck-seat-pill-badge {
+  background: rgba(245, 200, 76, 0.15);
+  color: var(--ck-gold);
+  border: 1px solid rgba(245, 200, 76, 0.3);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-weight: 800;
+  font-size: 0.88rem;
+  letter-spacing: 0.04em;
+}
+
+.ck-seat-tier {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ck-white);
+}
+
+.ck-seat-coord {
+  font-size: 0.78rem;
+}
+
+.ck-seat-price-val {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ck-white);
+}
+
+/* ── Policy Card ── */
+.ck-policy-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ck-policy-list li {
+  font-size: 0.85rem;
+  color: var(--ck-text-muted);
+  display: flex;
+  align-items: flex-start;
+  line-height: 1.45;
+}
+
+/* ── Side Column: Hold Timer ── */
+.ck-timer-card {
+  background: linear-gradient(145deg, #182337 0%, #111a2c 100%);
+  border: 1.5px solid var(--ck-border-card);
+  position: relative;
+  overflow: hidden;
+}
+
+.ck-timer-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ck-text-muted);
+}
+
+.ck-timer-clock {
+  font-size: 2.25rem;
+  font-weight: 800;
+  font-family: 'Poppins', monospace;
+  color: var(--ck-gold);
+  letter-spacing: 0.04em;
+  text-align: center;
+  margin: 8px 0;
+  text-shadow: 0 0 15px rgba(245, 200, 76, 0.3);
+}
+
+.ck-timer-clock.ck-timer-warning {
+  color: #ef4444;
+  text-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+  animation: pulse-danger 1s infinite alternate;
+}
+
+@keyframes pulse-danger {
+  from { opacity: 1; }
+  to { opacity: 0.7; }
+}
+
+.ck-timer-progress-wrap {
+  width: 100%;
+  height: 6px;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.ck-timer-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #f5c84c 0%, #eab308 100%);
+  transition: width 1s linear;
+}
+
+.ck-timer-progress-bar.ck-progress-danger {
+  background: #ef4444;
+}
+
+.ck-timer-desc {
+  font-size: 0.78rem;
+  color: var(--ck-text-dim);
+  text-align: center;
+}
+
+/* ── Price Breakdown Card ── */
+.ck-price-card .ck-card-header {
+  border-bottom: 1px solid var(--ck-border);
+  padding-bottom: 12px;
+}
+
+.ck-price-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ck-price-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+}
+
+.ck-price-divider {
+  height: 1px;
+  background: var(--ck-border);
+  margin: 6px 0;
+}
+
+.ck-price-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 4px;
+}
+
+.ck-total-label {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ck-white);
+}
+
+.ck-total-subtext {
+  font-size: 0.72rem;
+  color: var(--ck-text-dim);
+}
+
+.ck-total-value {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--ck-gold);
+  letter-spacing: -0.01em;
+}
+
+/* ── Payment Action Card ── */
+.ck-payment-methods-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ck-pay-method-badge {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--ck-border);
+  color: var(--ck-text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.ck-pay-btn {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, #f5c84c 0%, #eab308 100%);
+  color: #0b0f19;
+  border: none;
+  border-radius: 10px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: var(--ck-transition);
+  box-shadow: 0 4px 14px rgba(245, 200, 76, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ck-pay-btn:disabled {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--ck-text-dim);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.ck-gateway-notice {
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+.ck-modify-link {
+  font-size: 0.85rem;
+  color: var(--ck-text-muted);
+  text-decoration: none;
+  transition: var(--ck-transition);
+}
+
+.ck-modify-link:hover {
+  color: var(--ck-gold);
+}
+
+/* ── Empty & Expired State Boxes ── */
+.ck-empty-state-box {
+  background: var(--ck-surface-card);
+  border: 1px solid var(--ck-border);
+  border-radius: var(--ck-radius);
+  padding: 60px 24px;
+  text-align: center;
+  max-width: 600px;
+  margin: 40px auto;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.ck-empty-icon {
+  font-size: 3.5rem;
+  margin-bottom: 16px;
+}
+
+.ck-empty-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--ck-white);
+  margin-bottom: 10px;
+}
+
+.ck-empty-desc {
+  font-size: 0.95rem;
+  color: var(--ck-text-muted);
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+/* ── Responsive Mobile & Tablet ── */
+@media (max-width: 991px) {
+  .ck-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ck-side-col {
+    order: -1; /* Display timer and price above details on mobile */
+  }
+
+  .ck-movie-card-inner {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .ck-datetime-pillbox {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .ck-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* ── Payment Method Selection Cards ── */
+.ck-payment-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ck-payment-option-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--ck-radius-sm);
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: var(--ck-transition);
+}
+
+.ck-payment-option-card:hover:not(.insufficient-funds) {
+  border-color: rgba(245, 200, 76, 0.4);
+  background: rgba(245, 200, 76, 0.03);
+}
+
+.ck-payment-option-card.selected {
+  border-color: var(--ck-gold);
+  background: rgba(245, 200, 76, 0.06);
+  box-shadow: 0 0 0 1px var(--ck-gold);
+}
+
+.ck-payment-option-card.insufficient-funds {
+  opacity: 0.85;
+  background: rgba(15, 23, 42, 0.5);
+}
+
+.ck-payment-option-label {
+  display: block;
+  cursor: pointer;
+  margin: 0;
+  width: 100%;
+}
+
+.ck-payment-method-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ck-radio-gold:checked {
+  background-color: var(--ck-gold);
+  border-color: var(--ck-gold);
+}
+
+.ck-radio-gold:focus {
+  box-shadow: 0 0 0 0.25rem rgba(245, 200, 76, 0.25);
+  border-color: var(--ck-gold);
+}
+
+.ck-wallet-deficit-box {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  padding: 10px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ── Coupon Input & Available Coupons Section ── */
+.ck-coupon-input {
+  background-color: #0d1526 !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.ck-coupon-input::placeholder {
+  color: #94a3b8 !important;
+  font-weight: 400;
+  letter-spacing: normal;
+  opacity: 1;
+}
+
+.ck-coupon-input:focus {
+  background-color: #0d1526 !important;
+  color: #ffffff !important;
+  border-color: var(--ck-gold) !important;
+  box-shadow: 0 0 0 3px rgba(245, 200, 76, 0.18) !important;
+}
+
+.ck-coupon-input:disabled {
+  background-color: rgba(15, 23, 42, 0.6) !important;
+  color: #94a3b8 !important;
+}
+
+.ck-avail-coupons-wrap {
+  margin-top: 14px;
+  margin-bottom: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ck-border);
+}
+
+.ck-avail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ck-avail-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ck-white);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ck-avail-count-badge {
+  background: var(--ck-gold-dim);
+  color: var(--ck-gold);
+  border: 1px solid rgba(245, 200, 76, 0.35);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.ck-avail-toggle-btn {
+  background: transparent;
+  border: none;
+  color: var(--ck-gold);
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+.ck-avail-toggle-btn:hover {
+  text-decoration: underline;
+}
+
+.ck-avail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 290px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.ck-coupon-card {
+  background: rgba(10, 15, 30, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 12px;
+  transition: var(--ck-transition);
+}
+
+.ck-coupon-card:hover {
+  border-color: rgba(245, 200, 76, 0.4);
+}
+
+.ck-coupon-card.applied {
+  border-color: rgba(16, 185, 129, 0.55);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.ck-coupon-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.ck-coupon-name {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ck-white);
+}
+
+.ck-coupon-offer-pill {
+  background: rgba(245, 200, 76, 0.16);
+  color: var(--ck-gold);
+  border: 1px solid rgba(245, 200, 76, 0.35);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+
+.ck-coupon-meta {
+  font-size: 0.75rem;
+  color: var(--ck-text-muted);
+  line-height: 1.45;
+  margin-bottom: 8px;
+}
+
+.ck-coupon-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ck-coupon-code-pill {
+  font-family: monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ck-gold);
+  background: rgba(245, 200, 76, 0.1);
+  border: 1px dashed rgba(245, 200, 76, 0.4);
+  padding: 3px 8px;
+  border-radius: 5px;
+  letter-spacing: 0.05em;
+}
+
+.ck-coupon-empty {
+  background: rgba(10, 15, 30, 0.55);
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 14px 12px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--ck-text-muted);
+}
+
+@media (max-width: 575.98px) {
+  .ck-page-wrapper {
+    padding: 18px 12px 64px;
+  }
+  .ck-card {
+    padding: 16px;
+  }
+  .ck-seats-sequence-box {
+    flex-wrap: wrap;
+  }
+}

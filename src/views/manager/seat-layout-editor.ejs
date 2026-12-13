@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Layout Editor — <%= screen.name %> — GoldenFrames Enterprise</title>
+
+  <!-- External Stylesheets -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <!-- Custom Manager CSS -->
+  <link rel="stylesheet" href="/css/manager/dashboard.css">
+  <link rel="stylesheet" href="/css/manager/theaters.css">
+  <link rel="stylesheet" href="/css/manager/seat-layout.css">
+</head>
+
+<body>
+  <div class="app-wrapper" id="seatEditorApp" data-theater-id="<%= theater._id %>" data-screen-id="<%= screen._id %>">
+
+    <!-- Left Navigation Sidebar -->
+    <%- include("partials/sidebar", { currentPage: 'theaters' }) %>
+
+      <!-- Main Content Area -->
+      <div class="main-content">
+
+        <!-- Top Navbar -->
+        <%- include("partials/header") %>
+
+          <!-- Container -->
+          <div class="dashboard-container p-4">
+
+            <!-- Breadcrumb Navigation -->
+            <div class="breadcrumb-nav mb-3 d-flex align-items-center gap-2 text-muted" style="font-size: 0.875rem;">
+              <a href="/manager/theaters" class="text-muted text-decoration-none">
+                <i class="fa-solid fa-masks-theater me-1"></i> Theaters
+              </a>
+              <span>/</span>
+              <a href="/manager/theaters/<%= theater._id %>/screens" class="text-muted text-decoration-none">
+                <%= theater.name %> Screens
+              </a>
+              <span>/</span>
+              <span class="text-dark fw-medium">
+                <%= screen.name %> Layout Editor
+              </span>
+            </div>
+
+            <!-- Editor Main App Layout -->
+            <div class="seat-editor-container">
+
+              <!-- Top Toolbar -->
+              <div class="seat-editor-toolbar">
+                <div class="editor-title-area">
+                  <a href="/manager/theaters/<%= theater._id %>/screens"
+                    class="btn btn-outline d-inline-flex align-items-center gap-1" id="backToScreensBtn"
+                    style="border-radius: 8px;" title="Back to <%= theater.name %> Screens">
+                    <i class="fa-solid fa-arrow-left"></i> Back to Screens
+                  </a>
+                  <h3 class="editor-screen-title">
+                    <%= screen.name %>
+                  </h3>
+                  <span class="badge <%= screen.screenType === 'IMAX' ? 'bg-warning text-dark' : 'bg-primary' %>">
+                    <%= screen.screenType %>
+                  </span>
+                  <div id="statusBadgeContainer">
+                    <!-- Populated via JavaScript dynamically -->
+                  </div>
+                </div>
+
+                <div class="editor-actions-group">
+                  <button type="button" class="btn btn-outline" id="undoBtn" disabled title="Undo last change (Ctrl+Z)"
+                    style="border-radius: 8px;">
+                    <i class="fa-solid fa-rotate-left me-1"></i> Undo
+                  </button>
+
+                  <button type="button" class="btn btn-outline" id="previewBtn" title="Preview Customer View"
+                    style="border-radius: 8px;">
+                    <i class="fa-regular fa-eye me-1"></i> Preview
+                  </button>
+
+                  <button type="button" class="btn btn-outline-dark" id="saveDraftBtn" style="border-radius: 8px;">
+                    <i class="fa-solid fa-floppy-disk me-1"></i> Save Draft
+                  </button>
+
+                  <button type="button" class="btn-primary-custom" id="publishBtn" style="border-radius: 8px;">
+                    <i class="fa-solid fa-cloud-arrow-up me-1"></i> Publish Layout
+                  </button>
+                </div>
+              </div>
+
+              <!-- Main Workspace (Center Canvas + Right Properties Panel) -->
+              <div class="editor-workspace">
+
+                <!-- Center Canvas -->
+                <div class="canvas-wrapper" id="canvasWrapper">
+
+                  <!-- Canvas Toolbar -->
+                  <div class="canvas-toolbar">
+                    <div class="canvas-zoom-controls">
+                      <button type="button" class="zoom-btn" id="zoomOutBtn" title="Zoom Out">
+                        <i class="fa-solid fa-minus"></i>
+                      </button>
+                      <span class="zoom-indicator" id="zoomIndicator">100%</span>
+                      <button type="button" class="zoom-btn" id="zoomInBtn" title="Zoom In">
+                        <i class="fa-solid fa-plus"></i>
+                      </button>
+                      <button type="button" class="zoom-btn ms-1" id="zoomResetBtn" title="Reset Zoom">
+                        <i class="fa-solid fa-compress"></i>
+                      </button>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="selection-count-pill" id="selectionCountPill">0 Selected</span>
+                      <button type="button" class="btn btn-sm btn-outline" id="selectAllBtn"
+                        style="border-radius: 6px; font-size: 0.78rem;">
+                        Select All
+                      </button>
+                      <button type="button" class="btn btn-sm btn-outline text-muted" id="clearSelectionBtn"
+                        style="border-radius: 6px; font-size: 0.78rem;">
+                        Clear
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Cinema Curved Screen -->
+                  <div class="cinema-screen-container">
+                    <div class="cinema-screen-arch"></div>
+                    <div class="cinema-screen-label">CINEMA SCREEN • ALL EYES THIS WAY</div>
+                  </div>
+
+                  <!-- Seating Grid Scroll Area -->
+                  <div class="seating-grid-scroll-area" id="seatingGridScrollArea">
+                    <div class="selection-marquee" id="selectionMarquee"></div>
+                    <div class="grid-matrix-container" id="gridMatrixContainer">
+                      <!-- Generated dynamically via seat-layout-editor.js -->
+                    </div>
+                  </div>
+
+                  <!-- Loading Overlay -->
+                  <div id="canvasLoadingOverlay"
+                    style="position: absolute; inset: 0; background: rgba(255,255,255,0.85); display: flex; align-items: center; justify-content: center; z-index: 100;">
+                    <div class="text-center">
+                      <div class="spinner-border text-primary mb-2" role="status"></div>
+                      <div class="text-muted small fw-medium">Loading Auditorium Grid...</div>
+                    </div>
+                  </div>
+
+                </div>
+
+                <!-- Right Side: Properties & Batch Tools Panel -->
+                <div class="seat-properties-panel">
+                  <div class="panel-section-title">
+                    <span id="propSelectionTitle">Seat Properties</span>
+                  </div>
+
+                  <!-- Empty State Instructions -->
+                  <div id="propEmptyState" class="text-center py-4 text-muted">
+                    <i class="fa-solid fa-arrow-pointer fa-2x mb-2 opacity-50"></i>
+                    <p class="small mb-0">Click seats, drag across a row, or click column numbers above to inspect and
+                      edit category, pricing, aisles, or status.</p>
+                  </div>
+
+                  <!-- Active Selection Panel -->
+                  <div id="propContent" style="display: none;">
+
+                    <!-- Aisle Information Callout (shown when an aisle is selected) -->
+                    <div id="propAisleCallout" class="alert alert-info py-2 px-3 small border-0 mb-3"
+                      style="display: none; background: #f0fdf4; color: #166534; border-radius: 8px;">
+                      <i class="fa-solid fa-arrows-split-up-and-left me-1"></i>
+                      <strong>Walkway / Aisle Position:</strong> Not a bookable seat. Use the controls below to
+                      configure or remove this aisle gap.
+                    </div>
+
+                    <!-- Category Painter Group -->
+                    <div class="mb-3" id="propCategorySection">
+                      <label class="form-label fw-bold small text-muted text-uppercase mb-2"
+                        style="font-size: 0.72rem; letter-spacing: 0.5px;">
+                        Assign Category
+                      </label>
+                      <div class="category-btn-grid" id="categoryPainterGroup">
+                        <!-- Category buttons rendered dynamically -->
+                      </div>
+                    </div>
+
+                    <!-- Price Override Input -->
+                    <div class="mb-3" id="propPriceSection">
+                      <label for="customPriceInput" class="form-label fw-bold small text-muted text-uppercase mb-1"
+                        style="font-size: 0.72rem; letter-spacing: 0.5px;">
+                        Price Override (₹)
+                      </label>
+                      <div class="input-group input-group-sm">
+                        <span class="input-group-text">₹</span>
+                        <input type="number" class="form-control" id="customPriceInput" placeholder="Category Default"
+                          min="0">
+                        <button class="btn btn-outline-primary" type="button" id="applyPriceBtn">Set</button>
+                        <button class="btn btn-outline-secondary" type="button" id="resetPriceBtn"
+                          title="Reset to Category Price">
+                          <i class="fa-solid fa-rotate-left"></i>
+                        </button>
+                      </div>
+                      <small class="text-muted" style="font-size: 0.72rem;">Leave empty to inherit category base
+                        price.</small>
+                    </div>
+
+                    <!-- Position Status (Blocked) -->
+                    <div class="mb-3 border-top pt-3" id="propBlockedSection">
+                      <label class="form-label fw-bold small text-muted text-uppercase mb-2"
+                        style="font-size: 0.72rem; letter-spacing: 0.5px;">
+                        Maintenance Status
+                      </label>
+                      <button type="button" class="tool-action-btn w-100" id="toggleBlockBtn">
+                        <i class="fa-solid fa-ban"></i> Toggle Blocked Seat
+                      </button>
+                    </div>
+
+                  </div>
+
+                  <!-- Dedicated Aisle Controls Section -->
+                  <div class="border-top pt-3" id="aisleControlsSection">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <label class="form-label fw-bold small text-muted text-uppercase mb-0"
+                        style="font-size: 0.72rem; letter-spacing: 0.5px;">
+                        Aisle / Walkway Controls
+                      </label>
+                      <span class="badge bg-light text-muted border" id="aisleWidthDisplayBadge">1.0x Width</span>
+                    </div>
+
+                    <!-- Aisle Width Setting -->
+                    <div class="mb-2">
+                      <label for="aisleWidthSelect" class="form-label small text-muted mb-1"
+                        style="font-size: 0.72rem;">Aisle Width</label>
+                      <select class="form-select form-select-sm" id="aisleWidthSelect">
+                        <option value="1" selected>Standard (1.0x Seat Width)</option>
+                        <option value="1.5">Wide Walkway (1.5x Seat Width)</option>
+                        <option value="2">Double Aisle (2.0x Seat Width)</option>
+                        <option value="3">Corridor (3.0x Seat Width)</option>
+                      </select>
+                    </div>
+
+                    <!-- Aisle Insertion & Removal Buttons -->
+                    <div class="d-flex flex-column gap-2">
+                      <div class="tool-btn-group">
+                        <button type="button" class="tool-action-btn" id="insertAisleBeforeBtn"
+                          title="Insert aisle gap immediately before selected seat">
+                          <i class="fa-solid fa-arrow-left"></i> Aisle Before
+                        </button>
+                        <button type="button" class="tool-action-btn" id="insertAisleAfterBtn"
+                          title="Insert aisle gap immediately after selected seat">
+                          Aisle After <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                      </div>
+
+                      <button type="button" class="tool-action-btn" id="insertColumnAisleBtn"
+                        title="Insert aisle gap across all rows at this column">
+                        <i class="fa-solid fa-arrows-split-up-and-left"></i> Aisle Across All Rows
+                      </button>
+
+                      <button type="button" id="addVerticalAisleBtn" class="tool-action-btn"
+                        title="Add horizontal aisle between rows">
+                        <i class="fas fa-arrows-alt-v"></i> Add Aisle Between Rows
+                      </button>
+
+                      <button type="button" class="tool-action-btn text-danger" id="removeAisleBtn"
+                        title="Remove selected aisle gap or adjacent aisle">
+                        <i class="fa-solid fa-trash-can"></i> Remove Aisle
+                      </button>
+
+                      <div id="aisleValidationNotice" class="text-muted small mt-1"
+                        style="font-size: 0.72rem; display: block;">
+                        <i class="fa-solid fa-circle-info text-primary me-1"></i>
+                        <span id="aisleValidationText">Select a seat or aisle to use aisle controls.</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Row & Dimension Tools -->
+                  <div class="border-top pt-3">
+                    <div class="panel-section-title">
+                      <span>Row Operations</span>
+                    </div>
+
+                    <div class="mb-2">
+                      <label for="rowSelectTarget" class="form-label small text-muted mb-1"
+                        style="font-size: 0.75rem;">Selected Row</label>
+                      <select class="form-select form-select-sm" id="rowSelectTarget">
+                        <!-- Populated dynamically -->
+                      </select>
+                    </div>
+
+                    <div class="tool-btn-group mb-2">
+                      <button type="button" class="tool-action-btn" id="addSeatToRowBtn"
+                        title="Append a seat to this row">
+                        <i class="fa-solid fa-plus"></i> Add Seat
+                      </button>
+                      <button type="button" class="tool-action-btn text-danger" id="removeSeatFromRowBtn"
+                        title="Remove the last seat in this row">
+                        <i class="fa-solid fa-minus"></i> Remove Seat
+                      </button>
+                    </div>
+
+                    <!-- Add Column: appends one seat to every row simultaneously -->
+                    <div class="tool-btn-group mb-2">
+                      <button type="button" class="tool-action-btn" id="addColumnBtn"
+                        title="Add one seat column to every row">
+                        <i class="fa-solid fa-table-columns"></i> Add Column
+                      </button>
+                      <button type="button" class="tool-action-btn text-danger" id="removeColumnBtn"
+                        title="Remove the last seat column from every row">
+                        <i class="fa-solid fa-minus"></i> Remove Column
+                      </button>
+                    </div>
+
+                    <div class="tool-btn-group">
+                      <button type="button" class="tool-action-btn" id="addRowBtn" title="Add a new row at the bottom">
+                        <i class="fa-solid fa-circle-plus"></i> Add Row
+                      </button>
+                      <button type="button" class="tool-action-btn text-danger" id="removeRowBtn"
+                        title="Remove selected row">
+                        <i class="fa-solid fa-trash-can"></i> Delete Row
+                      </button>
+                    </div>
+                  </div>
+
+                </div>
+
+              </div>
+
+              <!-- Bottom Live Statistics & Legend Bar -->
+              <div class="editor-stats-bar">
+                <div class="stats-bar-grid">
+                  <div class="stat-metric-item">
+                    <span class="stat-metric-title">Sellable Seats</span>
+                    <span class="stat-metric-val text-green" id="statActiveSeats">0</span>
+                  </div>
+                  <div class="stat-metric-item">
+                    <span class="stat-metric-title">Blocked Seats</span>
+                    <span class="stat-metric-val text-muted" id="statBlockedSeats">0</span>
+                  </div>
+                  <div class="stat-metric-item">
+                    <span class="stat-metric-title">Aisle Spaces</span>
+                    <span class="stat-metric-val text-blue" id="statAisleSpaces">0</span>
+                  </div>
+                  <div class="stat-metric-item">
+                    <span class="stat-metric-title">Total Physical Seats</span>
+                    <span class="stat-metric-val" id="statTotalSeats">0</span>
+                  </div>
+                  <div class="stat-metric-item">
+                    <span class="stat-metric-title">Est. Potential Revenue</span>
+                    <span class="stat-metric-val text-gold" id="statEstRevenue">₹0</span>
+                  </div>
+                </div>
+
+                <!-- Category Distribution Progress -->
+                <div class="category-progress-bar" id="categoryProgressBar">
+                  <!-- Rendered dynamically -->
+                </div>
+
+                <!-- Legend Chips -->
+                <div class="d-flex flex-wrap gap-2 mt-3" id="categoryLegendContainer">
+                  <!-- Rendered dynamically -->
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+      </div>
+
+  </div>
+
+  <!-- Custom Floating Tooltip for Hover on Seats -->
+  <div class="seat-tooltip" id="seatTooltip"></div>
+
+  <!-- Preview Customer View Modal -->
+  <div class="modal fade" id="previewLayoutModal" tabindex="-1" aria-labelledby="previewLayoutModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title fw-bold" id="previewLayoutModalLabel">
+            <i class="fa-regular fa-eye text-primary me-2"></i> Auditorium Preview — Customer View
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="text-muted small fw-medium" id="previewStatsText">Auditorium Seating Layout</span>
+            <span class="badge bg-dark">
+              <%= screen.screenType %> Auditorium
+            </span>
+          </div>
+
+          <div class="preview-modal-canvas">
+            <div class="preview-screen-curve"></div>
+            <div class="small text-muted mb-3" style="letter-spacing: 2px;">SCREEN</div>
+            <div class="preview-grid-wrapper" id="previewGridWrapper">
+              <!-- Generated preview rows -->
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn btn-outline" data-bs-dismiss="modal">Close Preview</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Publish Confirmation Modal -->
+  <div class="modal fade" id="publishConfirmModal" tabindex="-1" aria-labelledby="publishConfirmModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title fw-bold text-success" id="publishConfirmModalLabel">
+            <i class="fa-solid fa-cloud-arrow-up me-2"></i> Confirm Layout Publishing
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body py-4">
+          <p class="mb-2">Are you sure you want to publish this seat layout?</p>
+          <div class="alert alert-warning py-2 px-3 small border-0 mb-3" style="background: #fffbeb; color: #92400e;">
+            <i class="fa-solid fa-triangle-exclamation me-1 text-warning"></i>
+            Publishing will make this layout the live configuration for all future scheduled shows on <strong>
+              <%= screen.name %>
+            </strong>.
+          </div>
+          <p class="text-muted small mb-0" id="publishSummaryText"></p>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn btn-outline" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn-primary-custom" id="publishConfirmBtn">
+            <i class="fa-solid fa-check-circle me-1"></i> Confirm & Publish
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1080;">
+    <div id="editorToast" class="toast align-items-center text-white border-0" role="alert" aria-live="assertive"
+      aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body" id="editorToastMessage"></div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+          aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- External Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+  <!-- Layout Editor Engine -->
+  <script src="/js/manager/seat-layout-editor.js"></script>
+</body>
+
+</html>

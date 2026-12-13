@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finance &amp; Settlements — GoldenFrames Admin</title>
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --gf-navy: #10141f;
+      --gf-navy-2: #171c2b;
+      --gf-navy-border: #262c3d;
+      --gf-gold: #f2b544;
+      --gf-gold-dark: #d99e2b;
+      --gf-bg: #f4f5f7;
+      --gf-card: #ffffff;
+      --gf-border: #e7e8ec;
+      --gf-text: #1b1e27;
+      --gf-muted: #8b8f9a;
+      --gf-green: #2fa860;
+      --gf-green-bg: #e9f7ee;
+      --gf-amber: #f59e0b;
+      --gf-amber-bg: #fef3c7;
+      --gf-red: #e0574c;
+      --gf-red-bg: #fdeceb;
+      --gf-blue: #3b6fe0;
+      --gf-blue-bg: #e8f0fe;
+    }
+
+    * {
+      font-family: 'Inter', sans-serif;
+      box-sizing: border-box;
+    }
+
+    h1, h2, h3, h4, h5, .brand {
+      font-family: 'Poppins', sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--gf-bg);
+      color: var(--gf-text);
+      margin: 0;
+    }
+
+    /* ===== LAYOUT ===== */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ===== TOPBAR ===== */
+    .topbar {
+      background-color: var(--gf-card);
+      border-bottom: 1px solid var(--gf-border);
+      padding: 0.95rem 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar h4 {
+      font-weight: 600;
+      font-size: 1.15rem;
+      margin: 0;
+      color: var(--gf-text);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .avatar-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: var(--gf-navy);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .sim-mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background-color: var(--gf-amber-bg);
+      color: #92400e;
+      border: 1px solid #fde68a;
+      border-radius: 999px;
+      padding: 0.35rem 0.85rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .btn-header-action {
+      background-color: #ffffff;
+      border: 1px solid var(--gf-border);
+      color: var(--gf-text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.42rem 0.9rem;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn-header-action:hover {
+      background-color: var(--gf-bg);
+      border-color: #d0d3dc;
+      color: var(--gf-text);
+    }
+
+    .content-scroll {
+      flex: 1;
+      padding: 1.5rem 1.75rem 1.75rem;
+    }
+
+    .page-header {
+      margin-bottom: 1.25rem;
+    }
+
+    .page-title {
+      font-weight: 700;
+      font-size: 1.35rem;
+      margin: 0;
+      color: var(--gf-text);
+    }
+
+    .page-subtitle {
+      color: var(--gf-muted);
+      font-size: 0.84rem;
+      margin-top: 0.2rem;
+      margin-bottom: 0;
+    }
+
+    /* ===== STAT CARDS ===== */
+    .stat-card {
+      background-color: var(--gf-card);
+      border: 1px solid var(--gf-border);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+      height: 100%;
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+
+    .stat-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background-color: var(--gf-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gf-text);
+      font-size: 0.85rem;
+    }
+
+    .stat-icon.gold { background-color: #fdf3e2; color: var(--gf-gold-dark); }
+    .stat-icon.blue { background-color: var(--gf-blue-bg); color: var(--gf-blue); }
+    .stat-icon.green { background-color: var(--gf-green-bg); color: var(--gf-green); }
+    .stat-icon.red { background-color: var(--gf-red-bg); color: var(--gf-red); }
+
+    .stat-label {
+      color: var(--gf-muted);
+      font-size: 0.75rem;
+      font-weight: 500;
+      margin-bottom: 0.2rem;
+    }
+
+    .stat-value {
+      font-weight: 700;
+      font-size: 1.3rem;
+      color: var(--gf-text);
+      line-height: 1.25;
+    }
+
+    .val-gold { color: var(--gf-gold-dark); }
+    .val-blue { color: var(--gf-blue); }
+    .val-green { color: var(--gf-green); }
+    .val-red { color: var(--gf-red); }
+
+    /* ===== FILTER TABS ===== */
+    .filter-tabs {
+      display: inline-flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      background: var(--gf-card);
+      border: 1px solid var(--gf-border);
+      border-radius: 12px;
+      padding: 0.35rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .filter-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.48rem 1rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--gf-muted);
+      text-decoration: none;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .filter-tab:hover {
+      background-color: var(--gf-bg);
+      color: var(--gf-text);
+    }
+
+    .filter-tab.active {
+      background-color: var(--gf-navy);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    /* ===== PANELS & FORMS ===== */
+    .panel {
+      background-color: var(--gf-card);
+      border: 1px solid var(--gf-border);
+      border-radius: 12px;
+      padding: 1.25rem 1.35rem;
+    }
+
+    .panel-title {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--gf-text);
+      margin-bottom: 1rem;
+    }
+
+    .filter-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--gf-muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .form-control, .form-select {
+      background-color: #ffffff;
+      border: 1px solid var(--gf-border);
+      color: var(--gf-text);
+      border-radius: 8px;
+      font-size: 0.82rem;
+    }
+
+    .form-control:focus, .form-select:focus {
+      background-color: #ffffff;
+      color: var(--gf-text);
+      border-color: var(--gf-gold);
+      box-shadow: 0 0 0 3px rgba(242, 181, 68, 0.15);
+    }
+
+    .btn-gf-navy {
+      background-color: var(--gf-navy);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.45rem 0.95rem;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-gf-navy:hover {
+      background-color: #1c2438;
+      color: #ffffff;
+    }
+
+    .btn-gf-gold {
+      background-color: var(--gf-gold);
+      color: var(--gf-navy);
+      border: none;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.42rem 0.85rem;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-gf-gold:hover {
+      background-color: var(--gf-gold-dark);
+      color: var(--gf-navy);
+    }
+
+    .btn-gf-gold:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* ===== TABLES ===== */
+    .gf-table {
+      width: 100%;
+      margin-bottom: 0;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    .gf-table thead th {
+      background-color: #ffffff;
+      color: var(--gf-muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.75rem 0.85rem;
+      border-bottom: 1px solid var(--gf-border);
+      white-space: nowrap;
+    }
+
+    .gf-table tbody td {
+      padding: 0.85rem 0.85rem;
+      font-size: 0.82rem;
+      vertical-align: middle;
+      border-bottom: 1px solid #f0f1f4;
+      background-color: #ffffff;
+      color: var(--gf-text);
+    }
+
+    .gf-table tbody tr:hover td {
+      background-color: #fafbfc;
+    }
+
+    .gf-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .gf-table.table-sm thead th {
+      padding: 0.6rem 0.75rem;
+    }
+
+    .gf-table.table-sm tbody td {
+      padding: 0.65rem 0.75rem;
+      font-size: 0.8rem;
+    }
+
+    /* ===== BADGES ===== */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-badge.green { background-color: var(--gf-green-bg); color: var(--gf-green); }
+    .status-badge.amber { background-color: var(--gf-amber-bg); color: #92400e; }
+    .status-badge.red { background-color: var(--gf-red-bg); color: var(--gf-red); }
+    .status-badge.neutral { background-color: #f0f1f4; color: var(--gf-muted); }
+
+    .text-muted-gf { color: var(--gf-muted); }
+
+    /* ===== MODAL ===== */
+    #settlementModal .modal-content {
+      border-radius: 16px;
+      border: none;
+      overflow: hidden;
+      background-color: var(--gf-card);
+      color: var(--gf-text);
+    }
+
+    #settlementModal .modal-header {
+      background-color: var(--gf-navy);
+      color: #ffffff;
+      padding: 1.05rem 1.4rem;
+      border-bottom: none;
+    }
+
+    #settlementModal .modal-header .btn-close {
+      filter: invert(1) brightness(2);
+    }
+
+    #settlementModal .modal-footer {
+      background-color: #fafbfc;
+      border-top: 1px solid var(--gf-border);
+      padding: 0.9rem 1.4rem;
+    }
+
+    .stl-metric-box {
+      background-color: var(--gf-bg);
+      border: 1px solid var(--gf-border);
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+      height: 100%;
+    }
+
+    .stl-metric-label {
+      font-size: 0.73rem;
+      color: var(--gf-muted);
+      margin-bottom: 0.2rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <%- include("partials/sidebar", { currentPage: 'finance' }) %>
+
+    <main class="main-content">
+      <!-- Topbar -->
+      <header class="topbar">
+        <h4>Finance &amp; Theater Settlements</h4>
+        <div class="topbar-right">
+          
+          <button type="button" class="btn-header-action" id="btnSyncShows">
+            <i class="fa-solid fa-rotate"></i> Sync Completed Shows
+          </button>
+          <div class="avatar-circle" title="Admin">A</div>
+        </div>
+      </header>
+
+      <div class="content-scroll">
+        <div class="page-header">
+          <h1 class="page-title">Financial Overview</h1>
+        </div>
+
+        <div id="financeAlertBox" class="alert d-none mb-4"></div>
+        <% if (typeof error !== 'undefined' && error) { %>
+          <div class="alert alert-danger mb-4"><%= error %></div>
+        <% } %>
+
+        <% const fmt = (paise) => '₹' + (Number(paise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); %>
+
+        <!-- 6 Admin Overview Cards -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card">
+              <div class="stat-top">
+                <div class="stat-icon"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+              </div>
+              <div class="stat-label">Customer Collections</div>
+              <div class="stat-value"><%= fmt(overview.totalCollectionsPaise) %></div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card">
+              <div class="stat-top">
+                <div class="stat-icon gold"><i class="fa-solid fa-percent"></i></div>
+              </div>
+              <div class="stat-label">Platform Commission</div>
+              <div class="stat-value val-gold"><%= fmt(overview.totalCommissionPaise) %></div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card">
+              <div class="stat-top">
+                <div class="stat-icon blue"><i class="fa-solid fa-clock"></i></div>
+              </div>
+              <div class="stat-label">Pending Show Completion</div>
+              <div class="stat-value val-blue"><%= fmt(overview.pendingEarningsPaise) %></div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card">
+              <div class="stat-top">
+                <div class="stat-icon green"><i class="fa-solid fa-wallet"></i></div>
+              </div>
+              <div class="stat-label">Available for Settlement</div>
+              <div class="stat-value val-green"><%= fmt(overview.availableForSettlementPaise) %></div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card">
+              <div class="stat-top">
+                <div class="stat-icon"><i class="fa-solid fa-building-columns"></i></div>
+              </div>
+              <div class="stat-label">Total Settled</div>
+              <div class="stat-value"><%= fmt(overview.totalSettledPaise) %></div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card">
+              <div class="stat-top">
+                <div class="stat-icon red"><i class="fa-solid fa-rotate-left"></i></div>
+              </div>
+              <div class="stat-label">Total Refunds</div>
+              <div class="stat-value val-red"><%= fmt(overview.totalRefundsPaise) %></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="filter-tabs">
+          <a href="/admin/finance?tab=earnings" class="filter-tab <%= activeTab === 'earnings' ? 'active' : '' %>">
+            <i class="fa-solid fa-building"></i> Theater Earnings
+          </a>
+          <a href="/admin/finance?tab=settlements" class="filter-tab <%= activeTab === 'settlements' ? 'active' : '' %>">
+            <i class="fa-solid fa-money-bill-transfer"></i> Settlement History
+          </a>
+          <a href="/admin/finance?tab=reports" class="filter-tab <%= activeTab === 'reports' ? 'active' : '' %>">
+            <i class="fa-solid fa-chart-line"></i> Reports &amp; Audit Ledger
+          </a>
+        </div>
+
+        <% if (activeTab === 'earnings') { %>
+          <!-- Filters -->
+          <form method="GET" action="/admin/finance" class="panel mb-4" id="financeFilterForm">
+            <input type="hidden" name="tab" value="earnings">
+            <div class="d-flex flex-wrap gap-2 align-items-end">
+              <div style="flex: 1 1 160px;">
+                <label class="form-label filter-label">Search Theater / Manager</label>
+                <input type="text" name="search" class="form-control form-control-sm" placeholder="Search..." value="<%= filters.search || '' %>">
+              </div>
+              <div style="flex: 1 1 170px;">
+                <label class="form-label filter-label">Manager</label>
+                <select name="managerId" id="filterManagerSelect" class="form-select form-select-sm">
+                  <option value="">All Managers</option>
+                  <% (typeof allManagers !== 'undefined' && allManagers ? allManagers : []).forEach(m => { %>
+                    <option value="<%= m._id %>" <%= filters.managerId === m._id.toString() ? 'selected' : '' %>><%= m.name %></option>
+                  <% }); %>
+                </select>
+              </div>
+              <div style="flex: 1 1 170px;">
+                <label class="form-label filter-label">Theater</label>
+                <select name="theaterId" id="filterTheaterSelect" class="form-select form-select-sm">
+                  <option value="">All Theaters</option>
+                  <% (typeof allTheaters !== 'undefined' && allTheaters ? allTheaters : []).forEach(t => { %>
+                    <option value="<%= t._id %>" <%= filters.theaterId === t._id.toString() ? 'selected' : '' %>><%= t.name %></option>
+                  <% }); %>
+                </select>
+              </div>
+              <div style="flex: 1 1 140px;">
+                <label class="form-label filter-label">From Date</label>
+                <input type="date" name="dateFrom" class="form-control form-control-sm" value="<%= filters.dateFrom || '' %>">
+              </div>
+              <div style="flex: 1 1 140px;">
+                <label class="form-label filter-label">To Date</label>
+                <input type="date" name="dateTo" class="form-control form-control-sm" value="<%= filters.dateTo || '' %>">
+              </div>
+              <div style="flex: 1 1 165px;">
+                <label class="form-label filter-label">Sort By</label>
+                <select name="sort" class="form-select form-select-sm">
+                  <option value="available_desc" <%= filters.sort === 'available_desc' ? 'selected' : '' %>>Available (High-Low)</option>
+                  <option value="earnings_desc" <%= filters.sort === 'earnings_desc' ? 'selected' : '' %>>Total Earnings</option>
+                  <option value="settled_desc" <%= filters.sort === 'settled_desc' ? 'selected' : '' %>>Already Settled</option>
+                  <option value="name_asc" <%= filters.sort === 'name_asc' ? 'selected' : '' %>>Theater Name A-Z</option>
+                </select>
+              </div>
+              <div style="flex: 0 0 auto;">
+                <button type="submit" class="btn btn-gf-navy btn-sm px-3 py-2">Apply</button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Theater Earnings Table -->
+          <div class="panel">
+            <div class="table-responsive">
+              <table class="table gf-table align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Theater</th>
+                    <th>Manager</th>
+                    <th>Bookings</th>
+                    <th>Gross Revenue</th>
+                    <th>Discounts</th>
+                    <th>Comm. Base</th>
+                    <th>Platform Commission</th>
+                    <th>Theater Earnings</th>
+                    <th>Pending</th>
+                    <th>Available</th>
+                    <th>Settled</th>
+                    <th class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% if (!theaterEarnings || theaterEarnings.length === 0) { %>
+                    <tr>
+                      <td colspan="12" class="text-center py-5 text-muted-gf">No theater earnings found.</td>
+                    </tr>
+                  <% } else { %>
+                    <% theaterEarnings.forEach(row => { %>
+                      <tr>
+                        <td>
+                          <div class="fw-semibold"><%= row.theaterName %></div>
+                          <small class="text-muted-gf"><%= row.city %></small>
+                        </td>
+                        <td class="small"><%= row.managerName %></td>
+                        <td><%= row.totalBookings %></td>
+                        <td><%= fmt(row.grossTicketRevenuePaise) %></td>
+                        <td class="text-muted-gf"><%= fmt(row.discountsPaise) %></td>
+                        <td><%= fmt(row.commissionBasePaise) %></td>
+                        <td class="val-gold fw-semibold"><%= fmt(row.platformCommissionPaise) %></td>
+                        <td class="fw-semibold"><%= fmt(row.theaterEarningsPaise) %></td>
+                        <td class="val-blue fw-medium"><%= fmt(row.pendingSettlementPaise) %></td>
+                        <td class="val-green fw-bold"><%= fmt(row.availableForSettlementPaise) %></td>
+                        <td class="text-muted-gf"><%= fmt(row.alreadySettledPaise) %></td>
+                        <td class="text-end">
+                          <% if (row.availableForSettlementPaise > 0) { %>
+                            <button type="button" class="btn btn-gf-gold btn-sm px-3 btn-open-settle" data-theater-id="<%= row.theaterId %>">
+                              Settle
+                            </button>
+                          <% } else { %>
+                            <span class="status-badge neutral">No Balance</span>
+                          <% } %>
+                        </td>
+                      </tr>
+                    <% }); %>
+                  <% } %>
+                </tbody>
+              </table>
+            </div>
+
+            <% if (pagination && pagination.totalPages > 1) { %>
+              <%
+                const pageQs = (p) => {
+                  const params = new URLSearchParams({ tab: 'earnings', page: String(p) });
+                  if (filters.search) params.set('search', filters.search);
+                  if (filters.managerId) params.set('managerId', filters.managerId);
+                  if (filters.theaterId) params.set('theaterId', filters.theaterId);
+                  if (filters.dateFrom) params.set('dateFrom', filters.dateFrom);
+                  if (filters.dateTo) params.set('dateTo', filters.dateTo);
+                  if (filters.sort) params.set('sort', filters.sort);
+                  return '/admin/finance?' + params.toString();
+                };
+              %>
+              <div class="d-flex justify-content-between align-items-center pt-3 mt-3" style="border-top: 1px solid var(--gf-border);">
+                <span class="small text-muted-gf">Page <%= pagination.currentPage %> of <%= pagination.totalPages %></span>
+                <div class="d-flex gap-2">
+                  <% if (pagination.hasPrevPage) { %>
+                    <a href="<%= pageQs(pagination.currentPage - 1) %>" class="btn-header-action">Previous</a>
+                  <% } %>
+                  <% if (pagination.hasNextPage) { %>
+                    <a href="<%= pageQs(pagination.currentPage + 1) %>" class="btn-header-action">Next</a>
+                  <% } %>
+                </div>
+              </div>
+            <% } %>
+          </div>
+
+        <% } else if (activeTab === 'settlements') { %>
+          <!-- Settlement History -->
+          <div class="panel">
+            <h5 class="panel-title">Settlement History</h5>
+            <div class="table-responsive">
+              <table class="table gf-table align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Settlement Ref</th>
+                    <th>Theater</th>
+                    <th>Manager</th>
+                    <th>Bookings</th>
+                    <th>Gross</th>
+                    <th>Adj. Deducted</th>
+                    <th>Net Settled</th>
+                    <th>Method</th>
+                    <th>Status</th>
+                    <th>Processed At</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% if (!settlementHistory || settlementHistory.length === 0) { %>
+                    <tr><td colspan="10" class="text-center py-5 text-muted-gf">No settlements processed yet.</td></tr>
+                  <% } else { %>
+                    <% settlementHistory.forEach(s => { %>
+                      <tr>
+                        <td class="font-monospace fw-bold" style="color: var(--gf-navy);"><%= s.settlementReference %></td>
+                        <td class="fw-medium"><%= s.theater ? s.theater.name : 'Theater' %></td>
+                        <td class="small"><%= s.manager ? s.manager.name : 'Manager' %></td>
+                        <td><%= s.bookingCount %></td>
+                        <td><%= fmt(s.grossEarningsPaise) %></td>
+                        <td class="val-red"><%= fmt(s.adjustmentsDeductedPaise) %></td>
+                        <td class="val-green fw-bold"><%= fmt(s.totalAmountPaise) %></td>
+                        <td><span class="status-badge amber text-capitalize"><%= s.settlementMethod %></span></td>
+                        <td><span class="status-badge green text-capitalize"><%= s.status %></span></td>
+                        <td class="small text-muted-gf"><%= new Date(s.processedAt).toLocaleString('en-IN') %></td>
+                      </tr>
+                    <% }); %>
+                  <% } %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        <% } else { %>
+          <!-- Reports & Audit Ledger -->
+          <div class="row g-4">
+            <div class="col-lg-6">
+              <div class="panel h-100">
+                <h5 class="panel-title">Daily Collections &amp; Commission</h5>
+                <div class="table-responsive">
+                  <table class="table gf-table table-sm mb-0">
+                    <thead><tr><th>Date (IST)</th><th>Type</th><th class="text-end">Amount</th></tr></thead>
+                    <tbody>
+                      <% (reports.dailyCollections || []).forEach(r => { %>
+                        <tr>
+                          <td class="font-monospace small"><%= r._id.day %></td>
+                          <td class="small text-capitalize"><%= r._id.type.replace(/_/g, ' ') %></td>
+                          <td class="text-end fw-semibold"><%= fmt(r.totalPaise) %></td>
+                        </tr>
+                      <% }); %>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-6">
+              <div class="panel h-100">
+                <h5 class="panel-title">Monthly Summary</h5>
+                <div class="table-responsive">
+                  <table class="table gf-table table-sm mb-0">
+                    <thead><tr><th>Month (IST)</th><th>Type</th><th class="text-end">Amount</th></tr></thead>
+                    <tbody>
+                      <% (reports.monthlyCollections || []).forEach(r => { %>
+                        <tr>
+                          <td class="font-monospace small"><%= r._id.month %></td>
+                          <td class="small text-capitalize"><%= r._id.type.replace(/_/g, ' ') %></td>
+                          <td class="text-end fw-semibold"><%= fmt(r.totalPaise) %></td>
+                        </tr>
+                      <% }); %>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <div class="panel">
+                <h5 class="panel-title">Recent Financial Ledger Entries</h5>
+                <div class="table-responsive">
+                  <table class="table gf-table table-sm align-middle mb-0">
+                    <thead>
+                      <tr>
+                        <th>Time</th>
+                        <th>Booking Ref</th>
+                        <th>Theater</th>
+                        <th>Type</th>
+                        <th>Direction</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Description</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <% (reports.recentTransactions || []).forEach(tx => { %>
+                        <tr>
+                          <td class="small text-muted-gf"><%= new Date(tx.createdAt).toLocaleString('en-IN') %></td>
+                          <td class="font-monospace small fw-semibold"><%= tx.bookingReference || '—' %></td>
+                          <td class="small"><%= tx.theater ? tx.theater.name : '—' %></td>
+                          <td class="small text-capitalize"><%= tx.transactionType.replace(/_/g, ' ') %></td>
+                          <td>
+                            <span class="status-badge <%= tx.direction === 'credit' ? 'green' : 'red' %>">
+                              <%= tx.direction %>
+                            </span>
+                          </td>
+                          <td class="fw-semibold"><%= fmt(tx.amountPaise) %></td>
+                          <td class="small"><%= tx.status %></td>
+                          <td class="small text-muted-gf"><%= tx.description %></td>
+                        </tr>
+                      <% }); %>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    </main>
+  </div>
+
+  <!-- Settlement Confirmation Modal -->
+  <div class="modal fade" id="settlementModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">
+            <i class="fa-solid fa-money-bill-transfer me-2" style="color: var(--gf-gold);"></i> Confirm Settlement
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div id="settleModalLoading" class="text-center py-4">
+            <div class="spinner-border text-warning"></div>
+          </div>
+          <div id="settleModalContent" class="d-none">
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6">
+                <div class="stl-metric-box">
+                  <div class="stl-metric-label">Theater</div>
+                  <strong id="stlTheaterName" class="fs-6"></strong>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="stl-metric-box">
+                  <div class="stl-metric-label">Eligible Completed-Show Bookings</div>
+                  <strong id="stlBookingCount" class="fs-6"></strong>
+                </div>
+              </div>
+              <div class="col-sm-4">
+                <div class="stl-metric-box">
+                  <div class="stl-metric-label">Gross Eligible Earnings</div>
+                  <strong id="stlGrossAmt"></strong>
+                </div>
+              </div>
+              <div class="col-sm-4">
+                <div class="stl-metric-box">
+                  <div class="stl-metric-label">Refund Adjustments Deducted</div>
+                  <strong id="stlAdjAmt" class="val-red"></strong>
+                </div>
+              </div>
+              <div class="col-sm-4">
+                <div class="stl-metric-box">
+                  <div class="stl-metric-label">Net Settlement</div>
+                  <strong id="stlNetAmt" class="val-green fs-5"></strong>
+                </div>
+              </div>
+            </div>
+            <div class="table-responsive border rounded" style="max-height: 220px; overflow-y: auto; border-color: var(--gf-border) !important;">
+              <table class="table gf-table table-sm mb-0">
+                <thead><tr><th>Booking Ref</th><th>Type</th><th class="text-end">Amount</th></tr></thead>
+                <tbody id="stlItemsBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div id="settleModalError" class="alert alert-danger d-none mt-3 mb-0 small"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-header-action" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-gf-gold px-4" id="btnConfirmSettlement" disabled>
+            <i class="fa-solid fa-check me-1"></i> Process Settlement
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function () {
+      const fmtPaise = (p) => "₹" + (Number(p || 0) / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const modalEl = document.getElementById("settlementModal");
+      const modal = modalEl && window.bootstrap ? new bootstrap.Modal(modalEl) : null;
+      const btnConfirm = document.getElementById("btnConfirmSettlement");
+      const alertBox = document.getElementById("financeAlertBox");
+      let activeTheaterId = null;
+      let activeIdempotencyKey = null;
+
+      document.addEventListener("click", async (e) => {
+        const btn = e.target.closest(".btn-open-settle");
+        if (!btn) return;
+        activeTheaterId = btn.dataset.theaterId;
+        activeIdempotencyKey = `STL-UI-${activeTheaterId}-${Date.now()}`;
+
+        document.getElementById("settleModalLoading").classList.remove("d-none");
+        document.getElementById("settleModalContent").classList.add("d-none");
+        document.getElementById("settleModalError").classList.add("d-none");
+        btnConfirm.disabled = true;
+        if (modal) modal.show();
+
+        try {
+          const res = await fetch(`/admin/finance/api/theaters/${encodeURIComponent(activeTheaterId)}/settlement-preview`);
+          const data = await res.json();
+          if (!res.ok || !data.success) throw new Error(data.message || "Preview failed");
+
+          document.getElementById("stlTheaterName").textContent = data.theater.name;
+          document.getElementById("stlBookingCount").textContent = data.bookingCount;
+          document.getElementById("stlGrossAmt").textContent = fmtPaise(data.grossEarningsPaise);
+          document.getElementById("stlAdjAmt").textContent = fmtPaise(data.adjustmentsDeductedPaise);
+          document.getElementById("stlNetAmt").textContent = fmtPaise(data.netPayablePaise);
+
+          const tbody = document.getElementById("stlItemsBody");
+          tbody.innerHTML = (data.eligibleTransactions || []).map(tx => `
+            <tr>
+              <td class="font-monospace small fw-semibold">${tx.bookingReference || "—"}</td>
+              <td class="small text-capitalize">${tx.transactionType.replace(/_/g, " ")}</td>
+              <td class="text-end small fw-medium">${tx.direction === "debit" ? "-" : ""}${fmtPaise(tx.amountPaise)}</td>
+            </tr>
+          `).join("");
+
+          document.getElementById("settleModalLoading").classList.add("d-none");
+          document.getElementById("settleModalContent").classList.remove("d-none");
+          btnConfirm.disabled = data.netPayablePaise <= 0;
+        } catch (err) {
+          document.getElementById("settleModalLoading").classList.add("d-none");
+          const errEl = document.getElementById("settleModalError");
+          errEl.textContent = err.message;
+          errEl.classList.remove("d-none");
+        }
+      });
+
+      if (btnConfirm) {
+        btnConfirm.addEventListener("click", async () => {
+          if (!activeTheaterId) return;
+          btnConfirm.disabled = true;
+          btnConfirm.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Processing...';
+          try {
+            const res = await fetch("/admin/finance/api/settlements", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Accept: "application/json" },
+              body: JSON.stringify({ theaterId: activeTheaterId, idempotencyKey: activeIdempotencyKey })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) throw new Error(data.message || "Settlement failed");
+            if (modal) modal.hide();
+            window.location.href = "/admin/finance?tab=settlements";
+          } catch (err) {
+            const errEl = document.getElementById("settleModalError");
+            errEl.textContent = err.message;
+            errEl.classList.remove("d-none");
+            btnConfirm.disabled = false;
+            btnConfirm.innerHTML = '<i class="fa-solid fa-check me-1"></i> Process Settlement';
+          }
+        });
+      }
+
+      const btnSync = document.getElementById("btnSyncShows");
+      if (btnSync) {
+        btnSync.addEventListener("click", async () => {
+          btnSync.disabled = true;
+          try {
+            const res = await fetch("/admin/finance/api/sync-shows", { method: "POST" });
+            const data = await res.json();
+            if (data.success) {
+              alertBox.className = "alert alert-success mb-4";
+              alertBox.textContent = `Synced ${data.completedShowsCount} completed show(s) and unlocked ${data.releasedEarningsCount} earning record(s).`;
+              alertBox.classList.remove("d-none");
+              setTimeout(() => window.location.reload(), 1200);
+            }
+          } finally {
+            btnSync.disabled = false;
+          }
+        });
+      }
+
+      const filterForm = document.getElementById("financeFilterForm");
+      const managerSelect = document.getElementById("filterManagerSelect");
+      const theaterSelect = document.getElementById("filterTheaterSelect");
+      if (filterForm && managerSelect && theaterSelect) {
+        managerSelect.addEventListener("change", async () => {
+          const selectedManagerId = managerSelect.value || "";
+          theaterSelect.value = "";
+          theaterSelect.disabled = true;
+          try {
+            const res = await fetch(`/admin/finance/api/theaters-by-manager?managerId=${encodeURIComponent(selectedManagerId)}`);
+            const data = await res.json();
+            if (res.ok && data.success) {
+              theaterSelect.innerHTML = '<option value="">All Theaters</option>';
+              (data.theaters || []).forEach((t) => {
+                const opt = document.createElement("option");
+                opt.value = t._id;
+                opt.textContent = t.name;
+                theaterSelect.appendChild(opt);
+              });
+            }
+          } catch (err) {
+            console.error("Failed to load theaters for manager:", err);
+          } finally {
+            theaterSelect.disabled = false;
+            filterForm.submit();
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

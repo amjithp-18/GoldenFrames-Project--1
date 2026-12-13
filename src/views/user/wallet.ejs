@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= typeof title !== 'undefined' ? title : 'My Wallet — GoldenFrames Account' %></title>
+    <meta name="description" content="Manage your GoldenFrames wallet balance, add money, and view transaction history.">
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Navbar CSS -->
+    <link rel="stylesheet" href="/css/user/navbar.css">
+    <!-- Profile CSS -->
+    <link rel="stylesheet" href="/css/user/profile.css">
+
+    <style>
+        :root {
+            --gf-navy-950: #070a13;
+            --gf-navy-900: #0b0f19;
+            --gf-navy-800: #111827;
+            --gf-navy-700: #1b2438;
+            --gf-navy-600: #263352;
+            --gf-gold: #e5a93c;
+            --gf-gold-hover: #f5b74c;
+            --gf-gold-subtle: rgba(229, 169, 60, 0.12);
+            --gf-gold-border: rgba(229, 169, 60, 0.28);
+            --gf-text-main: #f9fafb;
+            --gf-text-muted: #9ca3af;
+            --gf-green: #10b981;
+            --gf-red: #ef4444;
+        }
+
+        /* Hero Balance Card */
+        .wallet-hero-card {
+            background: linear-gradient(135deg, #111827 0%, #17223b 100%);
+            border: 1px solid var(--gf-gold-border);
+            border-radius: 18px;
+            padding: 32px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .wallet-hero-card::after {
+            content: '';
+            position: absolute;
+            top: -60px;
+            right: -60px;
+            width: 240px;
+            height: 240px;
+            background: radial-gradient(circle, rgba(229, 169, 60, 0.18) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .wallet-balance-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--gf-text-muted);
+            margin-bottom: 6px;
+        }
+
+        .wallet-balance-amount {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: var(--gf-gold);
+            line-height: 1.1;
+        }
+
+        .wallet-badge-active {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--gf-green);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .wallet-action-btn {
+            background-color: var(--gf-gold);
+            color: #000;
+            font-weight: 600;
+            border-radius: 10px;
+            padding: 12px 26px;
+            border: none;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .wallet-action-btn:hover {
+            background-color: var(--gf-gold-hover);
+            color: #000;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(229, 169, 60, 0.3);
+        }
+
+        /* Table Styling */
+        .wallet-table {
+            color: var(--gf-text-main);
+            margin-bottom: 0;
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+        }
+
+        .wallet-table thead th {
+            background-color: rgba(255, 255, 255, 0.03);
+            color: var(--gf-text-muted);
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 12px 16px;
+        }
+
+        .wallet-table tbody tr {
+            transition: background-color 0.15s ease;
+        }
+
+        .wallet-table tbody tr:hover {
+            background-color: rgba(255, 255, 255, 0.025);
+        }
+
+        .wallet-table tbody td {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 14px 16px;
+            vertical-align: middle;
+            font-size: 0.88rem;
+        }
+
+        .amount-credit {
+            color: var(--gf-green);
+            font-weight: 600;
+        }
+
+        .amount-debit {
+            color: #f87171;
+            font-weight: 600;
+        }
+
+        .badge-type-credit {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--gf-green);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        .badge-type-debit {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        .badge-status-completed {
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--gf-green);
+            font-size: 0.72rem;
+            font-weight: 500;
+            padding: 3px 8px;
+            border-radius: 12px;
+        }
+
+        .badge-status-pending {
+            background: rgba(229, 169, 60, 0.15);
+            color: var(--gf-gold);
+            font-size: 0.72rem;
+            font-weight: 500;
+            padding: 3px 8px;
+            border-radius: 12px;
+        }
+
+        .badge-status-failed {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            font-size: 0.72rem;
+            font-weight: 500;
+            padding: 3px 8px;
+            border-radius: 12px;
+        }
+
+        .ref-pill {
+            font-family: monospace;
+            font-size: 0.75rem;
+            background: rgba(255, 255, 255, 0.06);
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: #cbd5e1;
+        }
+
+        /* Preset Chips */
+        .chip-amount-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #e2e8f0;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .chip-amount-btn:hover {
+            background: var(--gf-gold-subtle);
+            border-color: var(--gf-gold);
+            color: var(--gf-gold);
+        }
+
+        /* Modal Styles */
+        .gf-modal-content {
+            background-color: #0f1626;
+            border: 1px solid var(--gf-gold-border);
+            border-radius: 16px;
+            color: var(--gf-text-main);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        .gf-modal-header {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 20px 24px;
+        }
+
+        .gf-modal-footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 16px 24px;
+        }
+
+        .gf-input-group {
+            position: relative;
+        }
+
+        .gf-currency-prefix {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--gf-gold);
+            z-index: 5;
+        }
+
+        .gf-amount-input {
+            background: #090e19 !important;
+            border: 1px solid rgba(255, 255, 255, 0.15) !important;
+            color: #ffffff !important;
+            border-radius: 10px !important;
+            padding: 14px 16px 14px 44px !important;
+            font-size: 1.35rem !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.5px;
+        }
+
+        .gf-amount-input:focus {
+            border-color: var(--gf-gold) !important;
+            box-shadow: 0 0 0 3px rgba(229, 169, 60, 0.2) !important;
+        }
+
+        /* Pagination controls */
+        .gf-pagination {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+            margin-top: 20px;
+        }
+
+        .gf-page-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #cbd5e1;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+
+        .gf-page-btn:hover:not(:disabled) {
+            background: var(--gf-gold-subtle);
+            border-color: var(--gf-gold);
+            color: var(--gf-gold);
+        }
+
+        .gf-page-btn.active {
+            background: var(--gf-gold);
+            border-color: var(--gf-gold);
+            color: #000;
+            font-weight: 600;
+        }
+
+        .gf-page-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <%- include("./partials/navbar") %>
+
+    <!-- ===================== PAGE WRAPPER ===================== -->
+    <main class="profile-page" id="profile-page">
+        <!-- Background decorative blobs -->
+        <div class="profile-bg-blob blob-1" aria-hidden="true"></div>
+        <div class="profile-bg-blob blob-2" aria-hidden="true"></div>
+
+        <div class="container profile-container">
+            <!-- Page Heading & Breadcrumb -->
+            <div class="profile-page-header">
+                <div>
+                    <h1 class="profile-page-title">My <span>Wallet</span></h1>
+                    <p class="profile-page-subtitle">Manage your funds, add money securely via Razorpay, and track transaction history.</p>
+                </div>
+                <div class="profile-breadcrumb">
+                    <a href="/" class="breadcrumb-link">Home</a>
+                    <i class="bi bi-chevron-right"></i>
+                    <a href="/profile" class="breadcrumb-link">Account</a>
+                    <i class="bi bi-chevron-right"></i>
+                    <span>Wallet</span>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- ===========================
+                     LEFT COLUMN — Avatar + Account Navigation Menu
+                     =========================== -->
+                <div class="col-lg-4 col-md-5">
+                    <!-- Profile Picture Card -->
+                    <div class="profile-card avatar-card" id="avatar-card">
+                        <div class="avatar-glow-ring">
+                            <div class="avatar-wrapper" id="avatar-wrapper">
+                                <% if (user && user.profileImage) { %>
+                                    <img src="<%= user.profileImage %>" class="avatar-img" id="profile-avatar-img" alt="Profile Picture">
+                                <% } else { %>
+                                    <div class="avatar-placeholder" id="profile-avatar-placeholder">
+                                        <%= (user && user.name) ? user.name.charAt(0).toUpperCase() : 'U' %>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+
+                        <div class="avatar-info mt-2">
+                            <h2 class="avatar-name" id="display-name">
+                                <%= (user && user.name) ? user.name : 'Account User' %>
+                            </h2>
+                            <p class="avatar-email" id="display-email">
+                                <%= (user && user.email) ? user.email : '' %>
+                            </p>
+                            <span class="avatar-badge">
+                                <i class="bi bi-patch-check-fill"></i> Verified Member
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Account Navigation Card -->
+                    <div class="profile-card account-nav-card" style="margin-top: 16px; padding: 10px 12px; background: rgba(17, 24, 39, 0.7); border: 1px solid rgba(255, 255, 255, 0.08);">
+                        <nav class="nav flex-column gap-1">
+                            <a href="/profile" class="d-flex align-items-center gap-2 px-3 py-2 rounded text-decoration-none text-light" style="font-size: 0.88rem; transition: background 0.15s ease;">
+                                <i class="bi bi-person-fill fs-5 text-warning"></i> Personal Information
+                            </a>
+                            <a href="/profile/wallet" class="d-flex align-items-center justify-content-between px-3 py-2 rounded text-decoration-none fw-semibold" style="background: rgba(245, 197, 66, 0.15); color: #f5c542; font-size: 0.88rem;">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="bi bi-wallet2 fs-5"></i>
+                                    <span>Wallet &amp; Transactions</span>
+                                </div>
+                                <% if (wallet && wallet.isActive) { %>
+                                    <span class="badge bg-success-subtle text-success" style="font-size: 0.68rem;">Active</span>
+                                <% } %>
+                            </a>
+                            <a href="/my-bookings" class="d-flex align-items-center gap-2 px-3 py-2 rounded text-decoration-none text-light" style="font-size: 0.88rem; transition: background 0.15s ease;">
+                                <i class="bi bi-ticket-perforated-fill fs-5 text-warning"></i> My Bookings
+                            </a>
+                        </nav>
+                    </div>
+
+                    <!-- Stats Quick Bar -->
+                    <div class="profile-card stats-card" id="stats-card">
+                        <div class="stats-row">
+                            <div class="stat-item" id="stat-bookings">
+                                <span class="stat-value">0</span>
+                                <span class="stat-label">Bookings</span>
+                            </div>
+                            <div class="stat-divider" aria-hidden="true"></div>
+                            <div class="stat-item" id="stat-movies">
+                                <span class="stat-value">0</span>
+                                <span class="stat-label">Movies</span>
+                            </div>
+                            <div class="stat-divider" aria-hidden="true"></div>
+                            <div class="stat-item" id="stat-reviews">
+                                <span class="stat-value">0</span>
+                                <span class="stat-label">Reviews</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Logout Card -->
+                    <div class="profile-card logout-card" id="logout-card">
+                        <a href="/logout" class="btn-logout" id="btn-logout" aria-label="Log out of account">
+                            <i class="bi bi-box-arrow-right"></i> Log Out
+                        </a>
+                    </div>
+                </div>
+
+                <!-- ===========================
+                     RIGHT COLUMN — Wallet Dashboard
+                     =========================== -->
+                <div class="col-lg-8 col-md-7">
+                    <!-- Notification / Alert Container -->
+                    <div id="walletGlobalAlert" class="alert d-none py-3 px-3 mb-4 rounded-3" role="alert">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi fs-5" id="walletGlobalAlertIcon"></i>
+                            <span id="walletGlobalAlertMsg" class="fw-medium"></span>
+                        </div>
+                    </div>
+
+                    <!-- Hero Balance Card -->
+                    <div class="wallet-hero-card">
+                        <div class="row align-items-center">
+                            <div class="col-md-7">
+                                <div class="d-flex align-items-center gap-3 mb-2 flex-wrap">
+                                    <span class="wallet-balance-label">Total Available Balance</span>
+                                    <% if (wallet && wallet.isActive) { %>
+                                        <span class="wallet-badge-active"><i class="bi bi-shield-check"></i> Active</span>
+                                    <% } else { %>
+                                        <span class="badge bg-danger">Inactive</span>
+                                    <% } %>
+                                </div>
+                                <div class="wallet-balance-amount" id="walletBalanceText">
+                                    ₹<%= Number((wallet && wallet.balanceRupees) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %>
+                                </div>
+                                <div class="text-secondary small mt-2 mb-0 d-flex align-items-center gap-3 flex-wrap">
+                                    <span><i class="bi bi-currency-rupee"></i> Currency: <%= (wallet && wallet.currency) || 'INR' %></span>
+                                    <span>&bull;</span>
+                                    <span>
+                                        <i class="bi bi-clock-history me-1"></i> Last updated:
+                                        <span id="lastUpdatedText">
+                                            <%= (wallet && wallet.updatedAt) ? new Date(wallet.updatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Today' %>
+                                        </span>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-md-5 text-md-end mt-4 mt-md-0">
+                                <button class="wallet-action-btn" id="openTopupBtn" type="button" data-bs-toggle="modal" data-bs-target="#addMoneyModal" aria-label="Add money to wallet">
+                                    <i class="bi bi-plus-circle-fill"></i> Add Money
+                                </button>
+                                <div class="small text-muted mt-2">
+                                    <i class="bi bi-shield-lock me-1"></i> Official Razorpay Gateway
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Transactions Card -->
+                    <div class="profile-card p-4" id="transactionsContainer" style="background: var(--gf-navy-900); border: 1px solid rgba(255, 255, 255, 0.08);">
+                        <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                            <div class="d-flex align-items-center gap-2">
+                                <div style="width: 34px; height: 34px; border-radius: 8px; background: rgba(245, 197, 66, 0.15); display: flex; align-items: center; justify-content: center; color: #f5c542;">
+                                    <i class="bi bi-clock-history"></i>
+                                </div>
+                                <h2 class="card-title mb-0" style="font-size: 1.15rem;">Transaction History</h2>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-secondary text-secondary border-0 p-1" id="btnRefreshTxns" title="Refresh transactions">
+                                <i class="bi bi-arrow-clockwise fs-6"></i>
+                            </button>
+                        </div>
+
+                        <!-- Loading State -->
+                        <div id="txnsLoadingState" class="text-center py-5 d-none">
+                            <div class="spinner-border text-warning" role="status">
+                                <span class="visually-hidden">Loading transactions...</span>
+                            </div>
+                            <p class="text-secondary small mt-2">Updating transaction records...</p>
+                        </div>
+
+                        <!-- Error State -->
+                        <div id="txnsErrorState" class="alert alert-danger bg-dark border-danger text-light d-none" role="alert">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div>
+                                    <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>
+                                    <span id="txnsErrorMsg">Unable to load transactions.</span>
+                                </div>
+                                <button class="btn btn-sm btn-outline-danger" id="btnRetryTxns">Retry</button>
+                            </div>
+                        </div>
+
+                        <!-- Empty State -->
+                        <div id="txnsEmptyState" class="text-center py-5 <%= (transactions && transactions.length > 0) ? 'd-none' : '' %>">
+                            <div class="mb-3" style="width: 70px; height: 70px; border-radius: 50%; background: rgba(229, 169, 60, 0.08); display: inline-flex; align-items: center; justify-content: center;">
+                                <i class="bi bi-wallet2 text-warning fs-2"></i>
+                            </div>
+                            <h5 class="fw-semibold text-light mb-1">No Transactions Recorded</h5>
+                            <p class="text-secondary small mb-0" style="max-width: 460px; margin: 0 auto;">
+                                All your wallet top-ups, movie ticket payments, and cancellation refunds will appear here with instant timestamps and reference IDs.
+                            </p>
+                        </div>
+
+                        <!-- Transactions Table -->
+                        <div id="txnsTableWrapper" class="table-responsive <%= (!transactions || transactions.length === 0) ? 'd-none' : '' %>">
+                            <table class="wallet-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date & Time</th>
+                                        <th>Description</th>
+                                        <th>Type</th>
+                                        <th>Amount</th>
+                                        <th>Balance After</th>
+                                        <th>Status</th>
+                                        <th>Reference ID</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="txnsTableBody">
+                                    <% if (transactions && transactions.length > 0) { %>
+                                        <% transactions.forEach(function(txn) { %>
+                                            <tr>
+                                                <td class="text-nowrap text-secondary">
+                                                    <%= txn.formattedDate || (txn.createdAt ? new Date(txn.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'N/A') %>
+                                                </td>
+                                                <td>
+                                                    <div class="fw-medium text-light"><%= txn.description || 'Wallet Transaction' %></div>
+                                                    <div class="text-muted" style="font-size: 0.75rem; text-transform: capitalize;"><%= (txn.source || '').replace('_', ' ') %></div>
+                                                </td>
+                                                <td>
+                                                    <% if (txn.type === 'credit') { %>
+                                                        <span class="badge-type-credit"><i class="bi bi-arrow-down-left me-1"></i>Credit</span>
+                                                    <% } else { %>
+                                                        <span class="badge-type-debit"><i class="bi bi-arrow-up-right me-1"></i>Debit</span>
+                                                    <% } %>
+                                                </td>
+                                                <td class="<%= txn.type === 'credit' ? 'amount-credit' : 'amount-debit' %> text-nowrap">
+                                                    <%= txn.type === 'credit' ? '+' : '-' %>₹<%= Number(txn.amountRupees || (txn.amountPaise / 100) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %>
+                                                </td>
+                                                <td class="text-secondary text-nowrap">
+                                                    ₹<%= Number(txn.balanceAfterRupees || (txn.balanceAfterPaise / 100) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %>
+                                                </td>
+                                                <td>
+                                                    <% if (txn.status === 'completed') { %>
+                                                        <span class="badge-status-completed"><i class="bi bi-check2-circle me-1"></i>Completed</span>
+                                                    <% } else if (txn.status === 'pending') { %>
+                                                        <span class="badge-status-pending"><i class="bi bi-hourglass-split me-1"></i>Pending</span>
+                                                    <% } else { %>
+                                                        <span class="badge-status-failed"><i class="bi bi-x-circle me-1"></i><%= txn.status %></span>
+                                                    <% } %>
+                                                </td>
+                                                <td>
+                                                    <% if (txn.referenceId || txn.idempotencyKey) { %>
+                                                        <span class="ref-pill" title="<%= txn.referenceId || txn.idempotencyKey %>">
+                                                            <%= (txn.referenceId ? txn.referenceId.toString().slice(-8) : txn.idempotencyKey.slice(-8)) %>
+                                                        </span>
+                                                    <% } else { %>
+                                                        <span class="text-muted small">—</span>
+                                                    <% } %>
+                                                </td>
+                                            </tr>
+                                        <% }); %>
+                                    <% } %>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination Controls -->
+                        <div id="txnsPaginationWrapper" class="gf-pagination <%= (!pagination || pagination.totalPages <= 1) ? 'd-none' : '' %>">
+                            <button type="button" class="gf-page-btn" id="btnPrevPage" <%= (!pagination || pagination.page <= 1) ? 'disabled' : '' %>>
+                                <i class="bi bi-chevron-left"></i> Previous
+                            </button>
+                            <span class="text-secondary small px-2" id="pageIndicatorText">
+                                Page <%= (pagination && pagination.page) || 1 %> of <%= (pagination && pagination.totalPages) || 1 %>
+                            </span>
+                            <button type="button" class="gf-page-btn" id="btnNextPage" <%= (!pagination || pagination.page >= pagination.totalPages) ? 'disabled' : '' %>>
+                                Next <i class="bi bi-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ========================================================
+         ADD MONEY MODAL (OFFICIAL RAZORPAY INTEGRATION)
+         ======================================================== -->
+    <div class="modal fade" id="addMoneyModal" tabindex="-1" aria-labelledby="addMoneyModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content gf-modal-content">
+                <div class="modal-header gf-modal-header">
+                    <div class="d-flex align-items-center gap-2">
+                        <div style="width: 36px; height: 36px; border-radius: 9px; background: rgba(245, 197, 66, 0.15); display: flex; align-items: center; justify-content: center; color: #f5c542;">
+                            <i class="bi bi-wallet2 fs-5"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title fw-bold text-light mb-0" id="addMoneyModalLabel">
+                                Add Money to Wallet
+                            </h5>
+                            <p class="text-secondary small mb-0">Direct, secure deposit via Razorpay Gateway</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label for="topupAmountInput" class="form-label text-secondary small fw-medium">Enter Amount (INR)</label>
+                        <div class="gf-input-group">
+                            <span class="gf-currency-prefix">₹</span>
+                            <input
+                                type="number"
+                                class="form-control gf-amount-input"
+                                id="topupAmountInput"
+                                placeholder="500"
+                                min="10"
+                                max="50000"
+                                step="1"
+                                autocomplete="off"
+                                required
+                            >
+                        </div>
+                        <div class="invalid-feedback d-block text-danger small mt-2 d-none" id="amountErrorMsg"></div>
+                        <div class="text-muted small mt-1">
+                            Min: ₹10 &bull; Max: ₹50,000 per transaction
+                        </div>
+                    </div>
+
+                    <!-- Suggested Quick Chips -->
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small fw-medium d-block">Suggested Amounts</label>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button type="button" class="chip-amount-btn" data-amount="100">+ ₹100</button>
+                            <button type="button" class="chip-amount-btn" data-amount="200">+ ₹200</button>
+                            <button type="button" class="chip-amount-btn" data-amount="500">+ ₹500</button>
+                            <button type="button" class="chip-amount-btn" data-amount="1000">+ ₹1,000</button>
+                        </div>
+                    </div>
+
+                    <!-- Payment Security Note -->
+                    <div class="d-flex align-items-center gap-2 p-2 rounded" style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06);">
+                        <i class="bi bi-shield-lock-fill text-warning fs-5"></i>
+                        <div style="font-size: 0.76rem; color: #94a3b8;">
+                            Protected by 256-bit SSL encryption. Accepts UPI (GPay, PhonePe, Paytm), Cards, and NetBanking.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer gf-modal-footer">
+                    <button type="button" class="btn btn-outline-secondary text-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-warning fw-semibold btn-sm text-dark px-3" id="btnProceedTopup">
+                        <i class="bi bi-arrow-right-circle-fill me-1"></i> Continue to Payment
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Official Razorpay Checkout SDK -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <!-- Client-side Top-Up & Transactions Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const userName = "<%= (user && user.name) ? user.name : '' %>";
+            const userEmail = "<%= (user && user.email) ? user.email : '' %>";
+            const userPhone = "<%= (user && user.phone) ? user.phone : '' %>";
+
+            const topupAmountInput = document.getElementById('topupAmountInput');
+            const amountErrorMsg = document.getElementById('amountErrorMsg');
+            const btnProceedTopup = document.getElementById('btnProceedTopup');
+            const chipButtons = document.querySelectorAll('.chip-amount-btn');
+            const walletGlobalAlert = document.getElementById('walletGlobalAlert');
+            const walletGlobalAlertIcon = document.getElementById('walletGlobalAlertIcon');
+            const walletGlobalAlertMsg = document.getElementById('walletGlobalAlertMsg');
+            const walletBalanceText = document.getElementById('walletBalanceText');
+            const addMoneyModalEl = document.getElementById('addMoneyModal');
+            let addMoneyModal = null;
+
+            if (addMoneyModalEl && window.bootstrap && window.bootstrap.Modal) {
+                addMoneyModal = new bootstrap.Modal(addMoneyModalEl);
+            }
+
+            function showNotification(msg, type = 'info') {
+                if (!walletGlobalAlert || !walletGlobalAlertMsg || !walletGlobalAlertIcon) return;
+
+                walletGlobalAlert.className = `alert alert-${type} py-3 px-3 mb-4 rounded-3 d-flex align-items-center gap-2`;
+                if (type === 'success') {
+                    walletGlobalAlertIcon.className = 'bi bi-check-circle-fill text-success fs-5';
+                } else if (type === 'danger') {
+                    walletGlobalAlertIcon.className = 'bi bi-exclamation-triangle-fill text-danger fs-5';
+                } else {
+                    walletGlobalAlertIcon.className = 'bi bi-info-circle-fill text-info fs-5';
+                }
+                walletGlobalAlertMsg.textContent = msg;
+                walletGlobalAlert.classList.remove('d-none');
+                walletGlobalAlert.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            // Quick preset chips
+            chipButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const val = parseInt(btn.dataset.amount, 10);
+                    if (val && topupAmountInput) {
+                        topupAmountInput.value = val;
+                        validateAmount(val);
+                        topupAmountInput.focus();
+                    }
+                });
+            });
+
+            function validateAmount(val) {
+                if (isNaN(val) || val <= 0) {
+                    showError('Please enter a valid deposit amount.');
+                    return false;
+                }
+                if (val < 10) {
+                    showError('Minimum deposit amount is ₹10.');
+                    return false;
+                }
+                if (val > 50000) {
+                    showError('Maximum single deposit amount is ₹50,000.');
+                    return false;
+                }
+                clearError();
+                return true;
+            }
+
+            function showError(msg) {
+                if (amountErrorMsg) {
+                    amountErrorMsg.textContent = msg;
+                    amountErrorMsg.classList.remove('d-none');
+                }
+                if (topupAmountInput) {
+                    topupAmountInput.classList.add('is-invalid');
+                }
+            }
+
+            function clearError() {
+                if (amountErrorMsg) {
+                    amountErrorMsg.textContent = '';
+                    amountErrorMsg.classList.add('d-none');
+                }
+                if (topupAmountInput) {
+                    topupAmountInput.classList.remove('is-invalid');
+                }
+            }
+
+            if (topupAmountInput) {
+                topupAmountInput.addEventListener('input', () => {
+                    const val = parseFloat(topupAmountInput.value);
+                    if (!isNaN(val)) validateAmount(val);
+                    else clearError();
+                });
+            }
+
+            function setTopupButtonLoading(loading) {
+                if (!btnProceedTopup) return;
+                btnProceedTopup.disabled = loading;
+                if (loading) {
+                    btnProceedTopup.innerHTML = `
+                        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                        <span>Initiating Gateway...</span>
+                    `;
+                } else {
+                    btnProceedTopup.innerHTML = `
+                        <i class="bi bi-arrow-right-circle-fill me-1"></i> Continue to Payment
+                    `;
+                }
+            }
+
+            // ─── RAZORPAY TOP-UP WORKFLOW ───
+            if (btnProceedTopup) {
+                btnProceedTopup.addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    const amount = parseFloat(topupAmountInput ? topupAmountInput.value : 0);
+                    if (!validateAmount(amount)) return;
+
+                    if (typeof window.Razorpay !== 'function') {
+                        showError('Payment gateway is loading. Please check your internet connection.');
+                        return;
+                    }
+
+                    setTopupButtonLoading(true);
+
+                    try {
+                        // 1. Create Razorpay order on server
+                        const orderRes = await fetch('/wallet/topup/create-order', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json'
+                            },
+                            body: JSON.stringify({ amount }),
+                        });
+
+                        const orderResult = await orderRes.json();
+                        if (!orderRes.ok || !orderResult.success) {
+                            throw new Error(orderResult.message || 'Failed to initiate top-up order');
+                        }
+
+                        const orderData = orderResult.data;
+
+                        // Close Bootstrap modal to reveal checkout
+                        const modalInstance = bootstrap.Modal.getInstance(addMoneyModalEl);
+                        if (modalInstance) {
+                            modalInstance.hide();
+                        }
+
+                        // 2. Configure official Razorpay Checkout options
+                        const razorpayOptions = {
+                            key: orderData.keyId,
+                            amount: orderData.amount,
+                            currency: orderData.currency || 'INR',
+                            name: 'GoldenFrames Cinemas',
+                            description: `Wallet Top-Up (₹${amount})`,
+                            order_id: orderData.orderId,
+                            prefill: {
+                                name: userName,
+                                email: userEmail,
+                                contact: userPhone,
+                            },
+                            theme: {
+                                color: '#e5a93c',
+                                backdrop_color: 'rgba(7, 10, 19, 0.85)',
+                            },
+                            modal: {
+                                ondismiss: function () {
+                                    showNotification('Payment was cancelled. Your wallet was not charged.', 'info');
+                                    setTopupButtonLoading(false);
+                                },
+                            },
+                            handler: async function (paymentResponse) {
+                                try {
+                                    showNotification('Verifying payment signature with banking server...', 'info');
+
+                                    // 3. Cryptographically verify signature on backend
+                                    const verifyRes = await fetch('/wallet/topup/verify', {
+                                        method: 'POST',
+                                        headers: {
+                                            'Content-Type': 'application/json',
+                                            'Accept': 'application/json'
+                                        },
+                                        body: JSON.stringify({
+                                            razorpay_order_id: paymentResponse.razorpay_order_id,
+                                            razorpay_payment_id: paymentResponse.razorpay_payment_id,
+                                            razorpay_signature: paymentResponse.razorpay_signature,
+                                        }),
+                                    });
+
+                                    const verifyResult = await verifyRes.json();
+                                    if (!verifyRes.ok || !verifyResult.success) {
+                                        throw new Error(verifyResult.message || 'Payment verification failed');
+                                    }
+
+                                    // 4. Update balance on page live
+                                    const newBalanceRupees = verifyResult.wallet?.balanceRupees || 0;
+                                    if (walletBalanceText) {
+                                        walletBalanceText.textContent = '₹' + Number(newBalanceRupees).toLocaleString('en-IN', {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                        });
+                                    }
+
+                                    showNotification(`₹${amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} successfully added to your wallet!`, 'success');
+
+                                    // 5. Live refresh transaction list to show new deposit
+                                    fetchTransactions(1);
+                                } catch (verifyErr) {
+                                    console.error('Top-up verification error:', verifyErr);
+                                    showNotification(verifyErr.message || 'Payment verification failed. Please contact support.', 'danger');
+                                } finally {
+                                    setTopupButtonLoading(false);
+                                }
+                            },
+                        };
+
+                        const rzpInstance = new window.Razorpay(razorpayOptions);
+                        rzpInstance.on('payment.failed', function (resp) {
+                            showNotification('Payment failed: ' + (resp.error?.description || 'Transaction declined'), 'danger');
+                            setTopupButtonLoading(false);
+                        });
+                        rzpInstance.open();
+
+                    } catch (err) {
+                        console.error('Create top-up order error:', err);
+                        showError(err.message || 'Could not initiate payment. Please try again.');
+                        setTopupButtonLoading(false);
+                    }
+                });
+            }
+
+            // ─── DYNAMIC PAGINATION & REAL-TIME TRANSACTIONS ───
+            let currentPage = <%= (pagination && pagination.page) || 1 %>;
+            let totalPages = <%= (pagination && pagination.totalPages) || 1 %>;
+
+            const btnPrev = document.getElementById('btnPrevPage');
+            const btnNext = document.getElementById('btnNextPage');
+            const pageIndicator = document.getElementById('pageIndicatorText');
+            const txnsTableBody = document.getElementById('txnsTableBody');
+            const txnsTableWrapper = document.getElementById('txnsTableWrapper');
+            const txnsEmptyState = document.getElementById('txnsEmptyState');
+            const txnsLoadingState = document.getElementById('txnsLoadingState');
+            const txnsErrorState = document.getElementById('txnsErrorState');
+            const txnsErrorMsg = document.getElementById('txnsErrorMsg');
+            const btnRefresh = document.getElementById('btnRefreshTxns');
+            const btnRetry = document.getElementById('btnRetryTxns');
+            const paginationWrapper = document.getElementById('txnsPaginationWrapper');
+
+            async function fetchTransactions(page = 1) {
+                if (txnsLoadingState) txnsLoadingState.classList.remove('d-none');
+                if (txnsErrorState) txnsErrorState.classList.add('d-none');
+
+                try {
+                    const res = await fetch(`/api/wallet/transactions?page=${page}&limit=10`);
+                    if (!res.ok) throw new Error('Failed to retrieve transactions');
+                    const data = await res.json();
+
+                    if (!data.success) throw new Error(data.message || 'Error loading transactions');
+
+                    currentPage = data.page || page;
+                    totalPages = data.totalPages || 1;
+
+                    renderTransactions(data.transactions || []);
+                    updatePaginationUI();
+                } catch (err) {
+                    console.error('fetchTransactions error:', err);
+                    if (txnsErrorState && txnsErrorMsg) {
+                        txnsErrorMsg.textContent = err.message || 'Error fetching transactions.';
+                        txnsErrorState.classList.remove('d-none');
+                    }
+                } finally {
+                    if (txnsLoadingState) txnsLoadingState.classList.add('d-none');
+                }
+            }
+
+            function renderTransactions(txns) {
+                if (!txnsTableBody) return;
+                txnsTableBody.innerHTML = '';
+
+                if (!txns || txns.length === 0) {
+                    if (txnsTableWrapper) txnsTableWrapper.classList.add('d-none');
+                    if (txnsEmptyState) txnsEmptyState.classList.remove('d-none');
+                    return;
+                }
+
+                if (txnsEmptyState) txnsEmptyState.classList.add('d-none');
+                if (txnsTableWrapper) txnsTableWrapper.classList.remove('d-none');
+
+                txns.forEach(txn => {
+                    const isCredit = txn.type === 'credit';
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="text-nowrap text-secondary">${txn.formattedDate || new Date(txn.createdAt).toLocaleDateString('en-IN')}</td>
+                        <td>
+                            <div class="fw-medium text-light">${escapeHtml(txn.description || 'Wallet Transaction')}</div>
+                            <div class="text-muted" style="font-size: 0.75rem; text-transform: capitalize;">${escapeHtml((txn.source || '').replace('_', ' '))}</div>
+                        </td>
+                        <td>
+                            <span class="${isCredit ? 'badge-type-credit' : 'badge-type-debit'}">
+                                <i class="bi ${isCredit ? 'bi-arrow-down-left' : 'bi-arrow-up-right'} me-1"></i>${isCredit ? 'Credit' : 'Debit'}
+                            </span>
+                        </td>
+                        <td class="${isCredit ? 'amount-credit' : 'amount-debit'} text-nowrap">
+                            ${isCredit ? '+' : '-'}₹${Number(txn.amountRupees || (txn.amountPaise / 100) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </td>
+                        <td class="text-secondary text-nowrap">
+                            ₹${Number(txn.balanceAfterRupees || (txn.balanceAfterPaise / 100) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </td>
+                        <td>
+                            <span class="${txn.status === 'completed' ? 'badge-status-completed' : (txn.status === 'pending' ? 'badge-status-pending' : 'badge-status-failed')}">
+                                <i class="bi ${txn.status === 'completed' ? 'bi-check2-circle' : (txn.status === 'pending' ? 'bi-hourglass-split' : 'bi-x-circle')} me-1"></i>${escapeHtml(txn.status)}
+                            </span>
+                        </td>
+                        <td>
+                            ${txn.referenceId || txn.idempotencyKey ? `<span class="ref-pill" title="${escapeHtml(txn.referenceId || txn.idempotencyKey)}">${escapeHtml(String(txn.referenceId || txn.idempotencyKey).slice(-8))}</span>` : '<span class="text-muted small">—</span>'}
+                        </td>
+                    `;
+                    txnsTableBody.appendChild(tr);
+                });
+            }
+
+            function updatePaginationUI() {
+                if (pageIndicator) pageIndicator.textContent = `Page ${currentPage} of ${totalPages}`;
+                if (btnPrev) btnPrev.disabled = currentPage <= 1;
+                if (btnNext) btnNext.disabled = currentPage >= totalPages;
+                if (paginationWrapper) {
+                    if (totalPages <= 1) paginationWrapper.classList.add('d-none');
+                    else paginationWrapper.classList.remove('d-none');
+                }
+            }
+
+            function escapeHtml(str) {
+                if (!str) return '';
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            if (btnPrev) btnPrev.addEventListener('click', () => { if (currentPage > 1) fetchTransactions(currentPage - 1); });
+            if (btnNext) btnNext.addEventListener('click', () => { if (currentPage < totalPages) fetchTransactions(currentPage + 1); });
+            if (btnRefresh) btnRefresh.addEventListener('click', () => fetchTransactions(currentPage));
+            if (btnRetry) btnRetry.addEventListener('click', () => fetchTransactions(currentPage));
+        });
+    </script>
+</body>
+</html>
