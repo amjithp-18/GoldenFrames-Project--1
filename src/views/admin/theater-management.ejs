@@ -531,7 +531,7 @@
 
                 <div class="th-banner">
                   <img
-                    src="/uploads/<%= theater.banner || 'default.jpg' %>"
+                    src="<%= theater.banner ? ((theater.banner.startsWith('http') || theater.banner.startsWith('/')) ? theater.banner : ('/uploads/' + theater.banner)) : '/uploads/default.jpg' %>"
                     alt="<%= theater.name %>"
                     onerror="this.src='https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?q=80&w=600&h=200&fit=crop'"
                   >
@@ -547,7 +547,7 @@
                     <% } %>
                   </span>
                   <% if (theater.license) { %>
-                    <a href="/uploads/<%= theater.license %>" target="_blank" class="th-license-badge" title="View License">
+                    <a href="<%= (theater.license.startsWith('http') || theater.license.startsWith('/')) ? theater.license : ('/uploads/' + theater.license) %>" target="_blank" class="th-license-badge" title="View License">
                       <i class="fa-solid fa-file-pdf"></i> License
                     </a>
                   <% } %>

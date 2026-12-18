@@ -5,6 +5,7 @@ const Movie = require("../models/movies");
 const Show = require("../models/show");
 const Booking = require("../models/booking");
 const Offer = require("../models/offer");
+const cloudinaryService = require("./cloudinaryService");
 const HTTP_STATUS = require("../constants/statusCodes");
 const MESSAGES = require("../constants/messages");
 
@@ -206,8 +207,12 @@ async function permanentlyDeleteMovie(movieId) {
     throw err;
   }
 
-  // Clean up local uploaded images if manual movie
+  // Clean up Cloudinary & legacy local uploaded images if manual movie
   if (deleted.source === "manual") {
+    await cloudinaryService.deleteAssets([
+      { publicId: deleted.posterPublicId, resourceType: "image" },
+      { publicId: deleted.backdropPublicId, resourceType: "image" },
+    ]);
     removeLocalUploadFile(deleted.poster);
     removeLocalUploadFile(deleted.backdrop);
   }
@@ -216,6 +221,58 @@ async function permanentlyDeleteMovie(movieId) {
     deletedMovie: deleted,
     message: "Movie permanently deleted.",
   };
+}
+
+/**
+ * Create a manual movie with Cloudinary poster/backdrop uploads and rollback on DB error.
+ */
+async function createManualMovie(movieFields, files = {}) {
+  const posterFile = files && Array.isArray(files.poster) ? files.poster[0] : null;
+  const backdropFile = files && Array.isArray(files.backdrop) ? files.backdrop[0] : null;
+
+  const newlyUploaded = [];
+  let posterUrl = "";
+  let posterPublicId = "";
+  let backdropUrl = "";
+  let backdropPublicId = "";
+
+  try {
+    if (posterFile && posterFile.buffer) {
+      const posterUpload = await cloudinaryService.uploadBuffer(posterFile.buffer, {
+        folder: "goldenframes/movies",
+        publicId: `movie-poster-${Date.now()}-${Math.round(Math.random() * 1e4)}`,
+        resourceType: "image",
+      });
+      posterUrl = posterUpload.secure_url;
+      posterPublicId = posterUpload.public_id;
+      newlyUploaded.push({ publicId: posterPublicId, resourceType: "image" });
+    }
+
+    if (backdropFile && backdropFile.buffer) {
+      const backdropUpload = await cloudinaryService.uploadBuffer(backdropFile.buffer, {
+        folder: "goldenframes/movies",
+        publicId: `movie-backdrop-${Date.now()}-${Math.round(Math.random() * 1e4)}`,
+        resourceType: "image",
+      });
+      backdropUrl = backdropUpload.secure_url;
+      backdropPublicId = backdropUpload.public_id;
+      newlyUploaded.push({ publicId: backdropPublicId, resourceType: "image" });
+    }
+
+    const newMovie = new Movie({
+      ...movieFields,
+      poster: posterUrl,
+      posterPublicId,
+      backdrop: backdropUrl,
+      backdropPublicId,
+    });
+
+    await newMovie.save();
+    return newMovie;
+  } catch (err) {
+    await cloudinaryService.deleteAssets(newlyUploaded);
+    throw err;
+  }
 }
 
 /**
@@ -319,38 +376,75 @@ async function updateManualMovie(movieId, data, files = {}) {
     throw err;
   }
 
-  if (posterFile) {
-    const oldPoster = movie.poster;
-    movie.poster = `/uploads/movies/${posterFile.filename}`;
-    removeLocalUploadFile(oldPoster);
+  const newlyUploaded = [];
+  const oldToDelete = [];
+  const oldLocalToRemove = [];
+
+  try {
+    if (posterFile && posterFile.buffer) {
+      const posterUpload = await cloudinaryService.uploadBuffer(posterFile.buffer, {
+        folder: "goldenframes/movies",
+        publicId: `movie-poster-${movie._id}-${Date.now()}`,
+        resourceType: "image",
+      });
+      newlyUploaded.push({ publicId: posterUpload.public_id, resourceType: "image" });
+      if (movie.posterPublicId) {
+        oldToDelete.push({ publicId: movie.posterPublicId, resourceType: "image" });
+      } else if (movie.poster) {
+        oldLocalToRemove.push(movie.poster);
+      }
+      movie.poster = posterUpload.secure_url;
+      movie.posterPublicId = posterUpload.public_id;
+    }
+
+    if (backdropFile && backdropFile.buffer) {
+      const backdropUpload = await cloudinaryService.uploadBuffer(backdropFile.buffer, {
+        folder: "goldenframes/movies",
+        publicId: `movie-backdrop-${movie._id}-${Date.now()}`,
+        resourceType: "image",
+      });
+      newlyUploaded.push({ publicId: backdropUpload.public_id, resourceType: "image" });
+      if (movie.backdropPublicId) {
+        oldToDelete.push({ publicId: movie.backdropPublicId, resourceType: "image" });
+      } else if (movie.backdrop) {
+        oldLocalToRemove.push(movie.backdrop);
+      }
+      movie.backdrop = backdropUpload.secure_url;
+      movie.backdropPublicId = backdropUpload.public_id;
+    } else if (removeBackdrop === "true") {
+      if (movie.backdropPublicId) {
+        oldToDelete.push({ publicId: movie.backdropPublicId, resourceType: "image" });
+      } else if (movie.backdrop) {
+        oldLocalToRemove.push(movie.backdrop);
+      }
+      movie.backdrop = "";
+      movie.backdropPublicId = "";
+    }
+
+    movie.title = cleanTitle;
+    movie.overview = cleanOverview;
+    movie.releaseDate = parsedReleaseDate;
+    movie.runtime = Math.round(parsedRuntime);
+    movie.language = cleanLanguage;
+    movie.certification = cleanCertification;
+    movie.country = cleanCountry;
+    movie.director = cleanDirector;
+    movie.genres = parseStringList(genres);
+    movie.cast = parseStringList(cast);
+    movie.productionCompanies = parseStringList(productionCompanies);
+    movie.trailerUrl = cleanTrailerUrl;
+    movie.isActive = isActive === "true" || isActive === true || isActive === "on";
+    movie.isFeatured = isFeatured === "true" || isFeatured === true || isFeatured === "on";
+    movie.isTrending = isTrending === "true" || isTrending === true || isTrending === "on";
+
+    await movie.save();
+  } catch (saveOrUploadErr) {
+    await cloudinaryService.deleteAssets(newlyUploaded);
+    throw saveOrUploadErr;
   }
 
-  if (backdropFile) {
-    const oldBackdrop = movie.backdrop;
-    movie.backdrop = `/uploads/movies/${backdropFile.filename}`;
-    removeLocalUploadFile(oldBackdrop);
-  } else if (removeBackdrop === "true") {
-    removeLocalUploadFile(movie.backdrop);
-    movie.backdrop = "";
-  }
-
-  movie.title = cleanTitle;
-  movie.overview = cleanOverview;
-  movie.releaseDate = parsedReleaseDate;
-  movie.runtime = Math.round(parsedRuntime);
-  movie.language = cleanLanguage;
-  movie.certification = cleanCertification;
-  movie.country = cleanCountry;
-  movie.director = cleanDirector;
-  movie.genres = parseStringList(genres);
-  movie.cast = parseStringList(cast);
-  movie.productionCompanies = parseStringList(productionCompanies);
-  movie.trailerUrl = cleanTrailerUrl;
-  movie.isActive = isActive === "true" || isActive === true || isActive === "on";
-  movie.isFeatured = isFeatured === "true" || isFeatured === true || isFeatured === "on";
-  movie.isTrending = isTrending === "true" || isTrending === true || isTrending === "on";
-
-  await movie.save();
+  await cloudinaryService.deleteAssets(oldToDelete);
+  oldLocalToRemove.forEach(removeLocalUploadFile);
 
   return {
     movie,
@@ -383,6 +477,7 @@ module.exports = {
   restoreMovie,
   checkMovieDependencies,
   permanentlyDeleteMovie,
+  createManualMovie,
   updateManualMovie,
   getHeroBannerMovies,
 };

@@ -112,7 +112,7 @@
           <div class="theater-list">
             <% theaters.forEach(theater => { %>
               <div class="theater-card">
-                <img src="/uploads/<%= theater.banner || 'default.jpg' %>" alt="<%= theater.name %>" class="theater-image" onerror="this.src='https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?q=80&w=240&h=140&fit=crop'">
+                <img src="<%= theater.banner ? ((theater.banner.startsWith('http') || theater.banner.startsWith('/')) ? theater.banner : ('/uploads/' + theater.banner)) : '/uploads/default.jpg' %>" alt="<%= theater.name %>" class="theater-image" onerror="this.src='https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?q=80&w=240&h=140&fit=crop'">
                 <div class="theater-content">
                   <div class="theater-header">
                     <div>
@@ -443,6 +443,7 @@
   <!-- Scripts -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
   <script src="/js/manager/theater-location.js"></script>
+  <script src="/js/common/gf-upload-helper.js"></script>
 
   <script>
     // File inputs and custom upload area click handlers
@@ -540,8 +541,11 @@
       // Build card HTML
       const card = document.createElement('div');
       card.className = 'theater-card';
+      const bannerSrc = theater.banner
+        ? ((theater.banner.startsWith('http') || theater.banner.startsWith('/')) ? theater.banner : `/uploads/${theater.banner}`)
+        : '/uploads/default.jpg';
       card.innerHTML = `
-        <img src="/uploads/${theater.banner || 'default.jpg'}" alt="${theater.name}" class="theater-image" onerror="this.src='https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?q=80&w=240&h=140&fit=crop'">
+        <img src="${bannerSrc}" alt="${theater.name}" class="theater-image" onerror="this.src='https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?q=80&w=240&h=140&fit=crop'">
         <div class="theater-content">
           <div class="theater-header">
             <div>
@@ -752,8 +756,15 @@
     bannerInput.addEventListener('change', () => {
       if (bannerInput.files && bannerInput.files[0]) {
         const file = bannerInput.files[0];
-        if (!file.type.startsWith('image/')) {
-          showModalError('banner', 'Banner must be an image file (JPG, PNG, WEBP).');
+        const check = GFUploadHelper.validateUploadFile(file, {
+          kind: 'image',
+          maxBytes: GFUploadHelper.LIMITS.theaterBanner,
+          typeMessage: 'Banner must be an image file (JPG, PNG, WEBP).',
+          sizeMessage: 'Your theater image is too large. Please select a smaller image.'
+        });
+        if (!check.valid) {
+          showModalError('banner', check.message);
+          showToast(check.message, 'danger');
           bannerInput.value = '';
           bannerUploadText.innerText = 'Upload Theater Banner';
         } else {
@@ -766,8 +777,15 @@
     licenseInput.addEventListener('change', () => {
       if (licenseInput.files && licenseInput.files[0]) {
         const file = licenseInput.files[0];
-        if (file.type !== 'application/pdf') {
-          showModalError('license', 'License must be a PDF document.');
+        const check = GFUploadHelper.validateUploadFile(file, {
+          kind: 'pdf',
+          maxBytes: GFUploadHelper.LIMITS.theaterLicense,
+          typeMessage: 'License must be a PDF document.',
+          sizeMessage: 'Your license document is too large. Please upload a smaller PDF.'
+        });
+        if (!check.valid) {
+          showModalError('license', check.message);
+          showToast(check.message, 'danger');
           licenseInput.value = '';
           licenseUploadText.innerText = 'Upload Theater License';
         } else {
@@ -887,22 +905,49 @@
       }
 
       // 9. Optional Banner file validation
-      if (bannerInput.files && bannerInput.files.length > 0) {
-        const bannerFile = bannerInput.files[0];
-        if (!bannerFile.type.startsWith('image/')) {
-          showModalError('banner', 'Theater Banner must be an image file.');
+      const bannerFile = bannerInput.files && bannerInput.files[0] ? bannerInput.files[0] : null;
+      if (bannerFile) {
+        const bannerCheck = GFUploadHelper.validateUploadFile(bannerFile, {
+          kind: 'image',
+          maxBytes: GFUploadHelper.LIMITS.theaterBanner,
+          typeMessage: 'Theater Banner must be an image file.',
+          sizeMessage: 'Your theater image is too large. Please select a smaller image.'
+        });
+        if (!bannerCheck.valid) {
+          showModalError('banner', bannerCheck.message);
           isValid = false;
           if (!firstInvalid) firstInvalid = bannerUploadArea;
         }
       }
 
       // 10. Optional License file validation
-      if (licenseInput.files && licenseInput.files.length > 0) {
-        const licenseFile = licenseInput.files[0];
-        if (licenseFile.type !== 'application/pdf') {
-          showModalError('license', 'Theater License must be a PDF file.');
+      const licenseFile = licenseInput.files && licenseInput.files[0] ? licenseInput.files[0] : null;
+      if (licenseFile) {
+        const licenseCheck = GFUploadHelper.validateUploadFile(licenseFile, {
+          kind: 'pdf',
+          maxBytes: GFUploadHelper.LIMITS.theaterLicense,
+          typeMessage: 'Theater License must be a PDF file.',
+          sizeMessage: 'Your license document is too large. Please upload a smaller PDF.'
+        });
+        if (!licenseCheck.valid) {
+          showModalError('license', licenseCheck.message);
           isValid = false;
           if (!firstInvalid) firstInvalid = licenseUploadArea;
+        }
+      }
+
+      // 11. Combined request size validation (Nginx 20 MB limit)
+      if (bannerFile || licenseFile) {
+        const combinedCheck = GFUploadHelper.validateCombinedUploadSize(
+          [bannerFile, licenseFile],
+          GFUploadHelper.LIMITS.combinedRequest,
+          'Combined theater image and license PDF size must not exceed 20 MB.'
+        );
+        if (!combinedCheck.valid) {
+          showModalError('license', combinedCheck.message);
+          showToast(combinedCheck.message, 'danger');
+          isValid = false;
+          if (!firstInvalid) firstInvalid = bannerUploadArea;
         }
       }
 
@@ -920,6 +965,14 @@
       const formData = new FormData(form);
 
       try {
+        const hasBanner = Boolean(bannerInput.files && bannerInput.files[0]);
+        const hasLicense = Boolean(licenseInput.files && licenseInput.files[0]);
+        const tooLargeMessage = hasBanner && !hasLicense
+          ? 'Your theater image is too large. Please select a smaller image.'
+          : hasLicense && !hasBanner
+            ? 'Your license document is too large. Please upload a smaller PDF.'
+            : 'Your uploaded theater files are too large. Please select a smaller image or PDF.';
+
         const response = await fetch('/manager/theaters/add', {
           method: 'POST',
           headers: {
@@ -928,9 +981,13 @@
           body: formData
         });
 
-        const result = await response.json();
+        const parsed = await GFUploadHelper.parseUploadResponse(response, {
+          tooLargeMessage,
+          fallbackErrorMessage: 'Failed to add theater. Please check your inputs and try again.'
+        });
+        const result = parsed.data;
 
-        if (result.success) {
+        if (parsed.ok && result && result.success) {
           // Close modal
           const modalEl = document.getElementById('addTheaterModal');
           const modalInstance = bootstrap.Modal.getInstance(modalEl);
@@ -956,12 +1013,12 @@
           showToast(result.message || 'Theater submitted for approval', 'success');
         } else {
           // Display field-specific validation errors from backend if available
-          if (result.errors && typeof result.errors === 'object') {
+          if (result && result.errors && typeof result.errors === 'object') {
             for (const [field, msg] of Object.entries(result.errors)) {
               showModalError(field, msg);
             }
           }
-          showToast(result.message || 'Failed to add theater', 'danger');
+          showToast(parsed.message || 'Failed to add theater', 'danger');
         }
       } catch (err) {
         console.error(err);

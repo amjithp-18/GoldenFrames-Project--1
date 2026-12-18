@@ -6,6 +6,7 @@ const Admin = require("../models/admin");
 const HTTP_STATUS = require("../constants/statusCodes");
 const MESSAGES = require("../constants/messages");
 const { validateScheduleDates } = require("../utils/dateValidation");
+const cloudinaryService = require("./cloudinaryService");
 
 
 
@@ -324,16 +325,31 @@ async function createOffer(data, adminId, file = null) {
 
   const sanitized = await validateAndSanitizeOfferInput(data);
 
-  if (file && file.filename) {
-    sanitized.image = `/uploads/offers/${file.filename}`;
+  let uploadedPublicId = null;
+  if (file && file.buffer) {
+    const uploadRes = await cloudinaryService.uploadBuffer(file.buffer, {
+      folder: "goldenframes/offers",
+      publicId: `offer-${Date.now()}-${Math.round(Math.random() * 1e4)}`,
+      resourceType: "image",
+    });
+    sanitized.image = uploadRes.secure_url;
+    sanitized.imagePublicId = uploadRes.public_id;
+    uploadedPublicId = uploadRes.public_id;
   } else if (data.image && typeof data.image === "string") {
     sanitized.image = data.image.trim();
   }
 
   sanitized.createdBy = adminId;
 
-  const offer = await Offer.create(sanitized);
-  return offer;
+  try {
+    const offer = await Offer.create(sanitized);
+    return offer;
+  } catch (err) {
+    if (uploadedPublicId) {
+      await cloudinaryService.deleteAsset(uploadedPublicId, { resourceType: "image" });
+    }
+    throw err;
+  }
 }
 
 /**
@@ -357,14 +373,39 @@ async function updateOffer(offerId, data, file = null) {
     existingStartDate: offer.startDate,
   });
 
-  if (file && file.filename) {
-    sanitized.image = `/uploads/offers/${file.filename}`;
+  const oldPublicId = offer.imagePublicId;
+  let newlyUploadedPublicId = null;
+  let shouldDeleteOld = false;
+
+  if (file && file.buffer) {
+    const uploadRes = await cloudinaryService.uploadBuffer(file.buffer, {
+      folder: "goldenframes/offers",
+      publicId: `offer-${offer._id}-${Date.now()}`,
+      resourceType: "image",
+    });
+    sanitized.image = uploadRes.secure_url;
+    sanitized.imagePublicId = uploadRes.public_id;
+    newlyUploadedPublicId = uploadRes.public_id;
+    shouldDeleteOld = Boolean(oldPublicId);
   } else if (data.removeImage === "true") {
     sanitized.image = null;
+    sanitized.imagePublicId = null;
+    shouldDeleteOld = Boolean(oldPublicId);
   }
 
-  Object.assign(offer, sanitized);
-  await offer.save();
+  try {
+    Object.assign(offer, sanitized);
+    await offer.save();
+  } catch (err) {
+    if (newlyUploadedPublicId) {
+      await cloudinaryService.deleteAsset(newlyUploadedPublicId, { resourceType: "image" });
+    }
+    throw err;
+  }
+
+  if (shouldDeleteOld && oldPublicId) {
+    await cloudinaryService.deleteAsset(oldPublicId, { resourceType: "image" });
+  }
 
   return offer;
 }
@@ -409,6 +450,10 @@ async function deleteOffer(offerId) {
     const err = new Error(MESSAGES.OFFER.NOT_FOUND || "Offer not found");
     err.statusCode = HTTP_STATUS.NOT_FOUND;
     throw err;
+  }
+
+  if (result.imagePublicId) {
+    await cloudinaryService.deleteAsset(result.imagePublicId, { resourceType: "image" });
   }
 
   return true;

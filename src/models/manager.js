@@ -67,6 +67,10 @@ const managerSchema = new mongoose.Schema(
       type: String,
       default: ""
     },
+    profileImagePublicId: {
+      type: String,
+      default: null
+    },
   },
   {
     timestamps: true,

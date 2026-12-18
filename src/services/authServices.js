@@ -2,7 +2,7 @@ const bcrypt = require("bcrypt");
 const User = require("../models/user");
 const emailServices = require("./emailServices");
 const MESSAGES = require("../constants/messages");
-// const { resendOtp } = require("../controllers/authController");
+const cloudinary = require("../config/cloudinary");
 
 const register = async (userData) => {
   const existingUser = await User.findOne({
@@ -79,8 +79,6 @@ const login = async (loginData) => {
     user,
   };
 };
-
-
 
 const forgotPassword = async (email) => {
   const user = await User.findOne({ email });
@@ -234,29 +232,20 @@ const changePassword = async (userId, data) => {
   }
 
   // Verify current password
-  const isPasswordMatch = await bcrypt.compare(
-    currentPassword,
-    user.password,
-  );
+  const isPasswordMatch = await bcrypt.compare(currentPassword, user.password);
 
   if (!isPasswordMatch) {
     throw new Error(MESSAGES.AUTH.CURRENT_PASSWORD_INCORRECT);
   }
 
   // Prevent using the same password
-  const isSamePassword = await bcrypt.compare(
-    newPassword,
-    user.password,
-  );
+  const isSamePassword = await bcrypt.compare(newPassword, user.password);
 
   if (isSamePassword) {
     throw new Error(MESSAGES.AUTH.SAME_PASSWORD);
   }
 
-  const hashedPassword = await bcrypt.hash(
-    newPassword,
-    10,
-  );
+  const hashedPassword = await bcrypt.hash(newPassword, 10);
 
   user.password = hashedPassword;
   await user.save();
@@ -267,8 +256,26 @@ const changePassword = async (userId, data) => {
   };
 };
 
+const uploadToCloudinary = (buffer, folder, publicId) => {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder,
+        public_id: publicId,
+        resource_type: "image",
+      },
+      (error, result) => {
+        if (error) return reject(error);
+        resolve(result);
+      },
+    );
+
+    stream.end(buffer);
+  });
+};
+
 const uploadProfileImage = async (userId, file) => {
-  if (!file) {
+  if (!file || !file.buffer) {
     throw new Error(MESSAGES.AUTH.SELECT_IMAGE);
   }
 
@@ -278,8 +285,32 @@ const uploadProfileImage = async (userId, file) => {
     throw new Error(MESSAGES.AUTH.USER_NOT_FOUND);
   }
 
-  user.profileImage = "/uploads/profiles/" + file.filename;
-  await user.save();
+  // Upload new image to Cloudinary
+  const result = await uploadToCloudinary(
+    file.buffer,
+    "goldenframes/profiles",
+    `user-${userId}-${Date.now()}`,
+  );
+
+  const oldPublicId = user.profileImagePublicId;
+
+  try {
+    user.profileImage = result.secure_url;
+    user.profileImagePublicId = result.public_id;
+
+    await user.save();
+  } catch (error) {
+    await cloudinary.uploader.destroy(result.public_id);
+    throw error;
+  }
+
+  if (oldPublicId) {
+    try {
+      await cloudinary.uploader.destroy(oldPublicId);
+    } catch (error) {
+      console.error("Old profile image deletion failed:", error.message);
+    }
+  }
 
   return {
     success: true,
@@ -289,18 +320,15 @@ const uploadProfileImage = async (userId, file) => {
 };
 
 const resendOTP = async (email) => {
-    const otp = Math.floor(100000 + Math.random() * 900000);
+  const otp = Math.floor(100000 + Math.random() * 900000);
 
-    await emailServices.sendOTP(email, otp);
+  await emailServices.sendOTP(email, otp);
 
-    return {
-        success: true,
-        otp,
-    };
+  return {
+    success: true,
+    otp,
+  };
 };
-
-
-
 
 module.exports = {
   register,
@@ -313,4 +341,5 @@ module.exports = {
   verifyChangeEmailOtp,
   changePassword,
   uploadProfileImage,
+  uploadToCloudinary,
 };

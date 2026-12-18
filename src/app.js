@@ -13,23 +13,13 @@ const apiRoutes = require("./routes/apiRoutes");
 const authController = require("./controllers/authController");
 const { checkManagerBlocked, checkUserBlocked } = require("./middleware/checkBlocked");
 const nocache = require("nocache");
-
+const multer = require("multer");
 
 app.use(nocache());
 app.use(cookieParser());
 
 
 
-// app.use(session({
-//     secret: process.env.SESSION_SECRET,
-//     resave: false,
-//     saveUninitialized: false,
-
-//     cookie: {
-//         httpOnly: true,
-//         maxAge: 1000 * 60 * 60 * 24
-//     }
-// }));
 
 if (process.env.NODE_ENV === "production") {
     app.set("trust proxy", 1);
@@ -122,6 +112,35 @@ app.get("/", (req, res) => {
     res.redirect("/user/home");
 });
 
+
+// Centralized upload error handling
+app.use((err, req, res, next) => {
+
+    // Handle Multer errors
+    if (err instanceof multer.MulterError) {
+
+        if (err.code === "LIMIT_FILE_SIZE") {
+            return res.status(413).json({
+                success: false,
+                message: "File is too large. Please choose a smaller file."
+            });
+        }
+
+        if (err.code === "LIMIT_UNEXPECTED_FILE") {
+            return res.status(400).json({
+                success: false,
+                message: "Unexpected file uploaded."
+            });
+        }
+
+        return res.status(400).json({
+            success: false,
+            message: "File upload failed. Please try again."
+        });
+    }
+
+    next(err);
+});
 
 
 module.exports = app;

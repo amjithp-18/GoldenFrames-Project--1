@@ -22,6 +22,11 @@ const offerSchema = new mongoose.Schema(
       default: null,
     },
 
+    imagePublicId: {
+      type: String,
+      default: null,
+    },
+
     discountType: {
       type: String,
       enum: {
@@ -125,4 +130,4 @@ offerSchema.index({
   expiryDate: 1,
 });
 
-module.exports = mongoose.models.Offer || mongoose.model('Offer', offerSchema);
+module.exports = mongoose.models.Offer || mongoose.model('Offer', offerSchema);

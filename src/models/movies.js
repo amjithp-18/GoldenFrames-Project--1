@@ -19,7 +19,17 @@ const movieSchema = new mongoose.Schema(
       default: "",
     },
 
+    posterPublicId: {
+      type: String,
+      default: "",
+    },
+
     backdrop: {
+      type: String,
+      default: "",
+    },
+
+    backdropPublicId: {
       type: String,
       default: "",
     },

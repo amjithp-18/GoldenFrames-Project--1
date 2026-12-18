@@ -14,6 +14,7 @@
     // Elements
     const titleInput = document.getElementById("title");
     const descriptionInput = document.getElementById("description");
+    const imageInput = document.getElementById("image");
     const discountTypeSelect = document.getElementById("discountType");
     const discountValueInput = document.getElementById("discountValue");
     const discountUnitSymbol = document.getElementById("discountUnitSymbol");
@@ -63,6 +64,35 @@
       }
     }
     applyDatePickerMins();
+
+    if (imageInput) {
+      imageInput.addEventListener("change", function () {
+        const file = imageInput.files && imageInput.files[0];
+        if (!file) {
+          clearFieldError(imageInput);
+          return;
+        }
+
+        const check = window.GFUploadHelper
+          ? window.GFUploadHelper.validateUploadFile(file, {
+              kind: "image",
+              maxBytes: window.GFUploadHelper.LIMITS.offerBanner,
+              typeMessage: "Offer banner must be an image file (JPG, PNG, WebP).",
+              sizeMessage: "Your offer banner is too large. Please select a smaller image."
+            })
+          : { valid: true };
+
+        if (!check.valid) {
+          setFieldError(imageInput, check.message);
+          if (typeof window.showToast === "function") {
+            window.showToast(check.message, "error", 4000);
+          }
+          imageInput.value = "";
+        } else {
+          clearFieldError(imageInput);
+        }
+      });
+    }
 
     // ─── Inline Error Helpers ───
 
@@ -362,6 +392,22 @@
         }
       }
 
+      // 6b. Promotional Banner Image (optional, max 5 MB)
+      if (imageInput && imageInput.files && imageInput.files[0] && window.GFUploadHelper) {
+        const imageCheck = window.GFUploadHelper.validateUploadFile(imageInput.files[0], {
+          kind: "image",
+          maxBytes: window.GFUploadHelper.LIMITS.offerBanner,
+          typeMessage: "Offer banner must be an image file (JPG, PNG, WebP).",
+          sizeMessage: "Your offer banner is too large. Please select a smaller image."
+        });
+        if (!imageCheck.valid) {
+          errors.push({
+            field: imageInput,
+            message: imageCheck.message
+          });
+        }
+      }
+
       // 7. Schedule & Validity Timeline
       const startVal = startDateInput ? startDateInput.value.trim() : "";
       const expiryVal = expiryDateInput ? expiryDateInput.value.trim() : "";
@@ -484,9 +530,22 @@
           }
         });
 
-        const result = await response.json().catch(() => null);
+        const parsed = window.GFUploadHelper
+          ? await window.GFUploadHelper.parseUploadResponse(response, {
+              tooLargeMessage: "Your offer banner is too large. Please select a smaller image.",
+              fallbackErrorMessage: "Failed to create offer. Please check the form errors."
+            })
+          : {
+              ok: response.ok,
+              status: response.status,
+              isTooLarge: response.status === 413,
+              data: response.status === 413 ? null : await response.json().catch(() => null),
+              message: response.status === 413 ? "Your offer banner is too large. Please select a smaller image." : ""
+            };
 
-        if (response.ok && result && result.success) {
+        const result = parsed.data;
+
+        if (parsed.ok && result && result.success) {
           if (typeof window.showToast === "function") {
             window.showToast(result.message || (isEditMode ? "Offer updated successfully." : "Promotional offer created successfully."), "success", 3000);
           }
@@ -502,7 +561,10 @@
             btnSubmit.innerHTML = originalSubmitHtml;
           }
 
-          const errorMsg = (result && result.message) || "Failed to create offer. Please check the form errors.";
+          const errorMsg = parsed.message || (result && result.message) || "Failed to create offer. Please check the form errors.";
+          if (parsed.isTooLarge && imageInput) {
+            setFieldError(imageInput, errorMsg);
+          }
           if (typeof window.showToast === "function") {
             window.showToast(errorMsg, "error", 4000);
           }
@@ -513,6 +575,7 @@
               const lower = msg.toLowerCase();
               if (lower.includes("title") && titleInput) setFieldError(titleInput, msg);
               else if (lower.includes("description") && descriptionInput) setFieldError(descriptionInput, msg);
+              else if (lower.includes("image") || lower.includes("banner")) { if (imageInput) setFieldError(imageInput, msg); }
               else if (lower.includes("discount value") && discountValueInput) setFieldError(discountValueInput, msg);
               else if (lower.includes("maximum discount") && maxDiscountInput) setFieldError(maxDiscountInput, msg);
               else if (lower.includes("minimum booking") && minBookingAmountInput) setFieldError(minBookingAmountInput, msg);

@@ -662,34 +662,32 @@ exports.addTheater = async (req, res) => {
           : [req.body.facilities])
       : [];
 
-    const banner = req.files?.banner?.[0]?.filename || null;
-    const license = req.files?.license?.[0]?.filename || null;
+    // Create theater with GeoJSON coordinates [longitude, latitude] and Cloudinary uploads
+    const newTheater = await managerService.createTheater(
+      {
+        managerId: req.session.manager.id || req.session.manager._id,
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        phone: String(phone).trim(),
+        pincode: String(pincode).trim(),
+        state: state.trim(),
+        city: city.trim(),
+        district: (district || "").trim(),
+        country: (country || "India").trim(),
+        address: address.trim(),
 
-    // Create theater with GeoJSON coordinates [longitude, latitude]
-    const newTheater = await Theater.create({
-      managerId: req.session.manager.id || req.session.manager._id,
-      name: name.trim(),
-      email: email.trim().toLowerCase(),
-      phone: String(phone).trim(),
-      pincode: String(pincode).trim(),
-      state: state.trim(),
-      city: city.trim(),
-      district: (district || "").trim(),
-      country: (country || "India").trim(),
-      address: address.trim(),
+        // ⭐ GEOJSON POINT: [longitude, latitude]
+        location: {
+          type: "Point",
+          coordinates: [lng, lat],
+        },
 
-      // ⭐ GEOJSON POINT: [longitude, latitude]
-      location: {
-        type: "Point",
-        coordinates: [lng, lat]
+        facilities,
+        status: "pending",
+        screens: 0,
       },
-
-      facilities,
-      banner,
-      license,
-      status: "pending",
-      screens: 0
-    });
+      req.files
+    );
 
     // ---------------- RESPONSE ---------------- //
 
@@ -894,8 +892,9 @@ exports.getTheaterByIdApi = async (req, res) => {
     }
 
     const theater = result.theater;
-    const bannerUrl = theater.banner ? `/uploads/${theater.banner}` : null;
-    const licenseUrl = theater.license ? `/uploads/${theater.license}` : null;
+    const resolveUrl = (v) => (!v ? null : (v.startsWith("http") || v.startsWith("/")) ? v : `/uploads/${v}`);
+    const bannerUrl = resolveUrl(theater.banner);
+    const licenseUrl = resolveUrl(theater.license);
 
     return res.status(HTTP_STATUS.OK).json({
       success: true,

@@ -94,50 +94,62 @@ function showToast(message, type = "success") {
 ───────────────────────────────────────────── */
 
 if (photoInput) {
-  photoInput.addEventListener("change", function () {
+  photoInput.addEventListener("change", async function () {
     const file = this.files[0];
     if (!file) return;
 
-    // Validate type
+    // Validate file type
     if (!file.type.startsWith("image/")) {
       showToast("Please select a valid image file (JPG, PNG, GIF).", "error");
       this.value = "";
       return;
     }
 
-    // Validate size
+    // Validate file size
     if (file.size > MAX_PHOTO_MB * 1024 * 1024) {
       showToast(`Image must be smaller than ${MAX_PHOTO_MB} MB.`, "error");
       this.value = "";
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = function (e) {
-      if (profileAvatarImg) {
-        profileAvatarImg.src = e.target.result;
+    const formData = new FormData();
+    formData.append("profileImage", file);
 
-        // Animate the avatar ring glow on change
-        const ring = document.querySelector(".avatar-glow-ring");
-        if (ring) {
-          ring.style.boxShadow = "0 0 42px rgba(245,197,66,0.55)";
-          setTimeout(() => {
-            ring.style.boxShadow = "";
-          }, 1200);
-        }
+    try {
+      const response = await fetch("/profile/upload-profile-image", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (response.status === 413) {
+        showToast(
+          `Image is too large. Please select an image smaller than ${MAX_PHOTO_MB} MB.`,
+          "error"
+        );
+        this.value = "";
+        return;
       }
-      showToast("Profile picture updated. Save to apply changes.");
-    };
-    reader.readAsDataURL(file);
-  });
-}
 
-// Allow keyboard activation of avatar overlay
-if (avatarOverlay) {
-  avatarOverlay.addEventListener("keydown", function (e) {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      photoInput && photoInput.click();
+      let data;
+
+      try {
+        data = await response.json();
+      } catch {
+        throw new Error("Invalid server response.");
+      }
+
+      if (!response.ok || !data.success) {
+        showToast(data.message || "Unable to upload profile image.", "error");
+        return;
+      }
+
+      showToast("Profile picture updated successfully.", "success");
+
+      window.location.reload();
+
+    } catch (err) {
+      console.error("User profile image upload error:", err);
+      showToast("Something went wrong. Please try again.", "error");
     }
   });
 }

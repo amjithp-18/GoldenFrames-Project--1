@@ -62,19 +62,98 @@ function showToast(message, type = "success") {
 /**
  * Profile Picture Upload & Live Update
  */
+// if (photoInput) {
+//   photoInput.addEventListener("change", async function () {
+//     const file = this.files[0];
+//     if (!file) return;
+
+//     // Validate type
+//     if (!file.type.startsWith("image/")) {
+//       showToast("Please select a valid image file (JPG, PNG, GIF).", "error");
+//       this.value = "";
+//       return;
+//     }
+
+//     // Validate size
+//     if (file.size > MAX_PHOTO_MB * 1024 * 1024) {
+//       showToast(`Image must be smaller than ${MAX_PHOTO_MB} MB.`, "error");
+//       this.value = "";
+//       return;
+//     }
+
+//     const formData = new FormData();
+//     formData.append("profileImage", file);
+
+//     try {
+//       const response = await fetch("/manager/profile/upload-profile-image", {
+//         method: "POST",
+//         body: formData,
+//       });
+
+//       const data = await response.json();
+
+//       if (!data.success) {
+//         showToast(data.message, "error");
+//         return;
+//       }
+
+//       showToast("Profile picture updated successfully.", "success");
+      
+//       // Update image sources on page
+//       if (profileAvatarImg) {
+//         profileAvatarImg.src = data.profileImage;
+//       }
+
+      
+//       // Remove placeholder div if present and show image
+//       const placeholder = document.getElementById("profile-avatar-placeholder");
+//       if (placeholder) {
+//         placeholder.style.display = "none";
+        
+//         // If the img element doesn't exist, build and append it
+//         if (!profileAvatarImg) {
+//           const wrapper = document.getElementById("avatar-wrapper");
+//           const img = document.createElement("img");
+//           img.src = data.profileImage;
+//           img.className = "avatar-img rounded-circle";
+//           img.id = "profile-avatar-img";
+//           img.alt = "Profile Picture";
+//           img.width = 130;
+//           img.height = 130;
+//           img.style.objectFit = "cover";
+//           wrapper.insertBefore(img, wrapper.firstChild);
+//         }
+//       }
+
+//       // Briefly animate glow
+//       const ring = document.querySelector(".avatar-glow-ring");
+//       if (ring) {
+//         ring.style.boxShadow = "0 0 42px rgba(242, 181, 68, 0.6)";
+//         setTimeout(() => {
+//           ring.style.boxShadow = "";
+//         }, 1200);
+//       }
+
+//     } catch (err) {
+//       console.error(err);
+//       showToast("Failed to upload image.", "error");
+//     }
+//   });
+// }
+
 if (photoInput) {
   photoInput.addEventListener("change", async function () {
     const file = this.files[0];
     if (!file) return;
 
-    // Validate type
+    // Validate file type
     if (!file.type.startsWith("image/")) {
       showToast("Please select a valid image file (JPG, PNG, GIF).", "error");
       this.value = "";
       return;
     }
 
-    // Validate size
+    // Validate file size
     if (file.size > MAX_PHOTO_MB * 1024 * 1024) {
       showToast(`Image must be smaller than ${MAX_PHOTO_MB} MB.`, "error");
       this.value = "";
@@ -90,29 +169,47 @@ if (photoInput) {
         body: formData,
       });
 
-      const data = await response.json();
+      // Handle Nginx 413 response
+      if (response.status === 413) {
+        showToast(
+          `Image is too large. Please select an image smaller than ${MAX_PHOTO_MB} MB.`,
+          "error"
+        );
+        this.value = "";
+        return;
+      }
 
-      if (!data.success) {
-        showToast(data.message, "error");
+      // Safely parse response
+      let data;
+
+      try {
+        data = await response.json();
+      } catch {
+        throw new Error("Invalid server response.");
+      }
+
+      // Handle backend errors
+      if (!response.ok || !data.success) {
+        showToast(data.message || "Unable to upload profile image.", "error");
         return;
       }
 
       showToast("Profile picture updated successfully.", "success");
-      
-      // Update image sources on page
+
+      // Update existing image
       if (profileAvatarImg) {
         profileAvatarImg.src = data.profileImage;
       }
 
-      
-      // Remove placeholder div if present and show image
+      // Remove placeholder and display image
       const placeholder = document.getElementById("profile-avatar-placeholder");
+
       if (placeholder) {
         placeholder.style.display = "none";
-        
-        // If the img element doesn't exist, build and append it
+
         if (!profileAvatarImg) {
           const wrapper = document.getElementById("avatar-wrapper");
+
           const img = document.createElement("img");
           img.src = data.profileImage;
           img.className = "avatar-img rounded-circle";
@@ -121,25 +218,29 @@ if (photoInput) {
           img.width = 130;
           img.height = 130;
           img.style.objectFit = "cover";
+
           wrapper.insertBefore(img, wrapper.firstChild);
         }
       }
 
       // Briefly animate glow
       const ring = document.querySelector(".avatar-glow-ring");
+
       if (ring) {
         ring.style.boxShadow = "0 0 42px rgba(242, 181, 68, 0.6)";
+
         setTimeout(() => {
           ring.style.boxShadow = "";
         }, 1200);
       }
 
     } catch (err) {
-      console.error(err);
-      showToast("Failed to upload image.", "error");
+      console.error("Profile image upload error:", err);
+      showToast("Failed to upload image. Please try again.", "error");
     }
   });
 }
+
 
 /**
  * Native Form Validation & Submit for Profile details

@@ -100,7 +100,15 @@ const theaterSchema = new mongoose.Schema(
     },
 
     banner: String,
+    bannerPublicId: {
+      type: String,
+      default: "",
+    },
     license: String,
+    licensePublicId: {
+      type: String,
+      default: "",
+    },
 
     isActive: {
       type: Boolean,

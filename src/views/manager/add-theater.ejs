@@ -555,6 +555,7 @@
   <!-- Scripts -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
   <script src="/js/manager/theater-location.js"></script>
+  <script src="/js/common/gf-upload-helper.js"></script>
 
   <script>
     document.addEventListener('DOMContentLoaded', () => {
@@ -593,8 +594,14 @@
       bannerInput.addEventListener('change', () => {
         if (bannerInput.files && bannerInput.files[0]) {
           const file = bannerInput.files[0];
-          if (!file.type.startsWith('image/')) {
-            showError('banner', 'Banner must be an image file (JPG, PNG, WEBP).');
+          const check = GFUploadHelper.validateUploadFile(file, {
+            kind: 'image',
+            maxBytes: GFUploadHelper.LIMITS.theaterBanner,
+            typeMessage: 'Banner must be an image file (JPG, PNG, WEBP).',
+            sizeMessage: 'Your theater image is too large. Please select a smaller image.'
+          });
+          if (!check.valid) {
+            showError('banner', check.message);
             bannerInput.value = '';
             bannerText.innerText = 'Upload Theater Banner';
           } else {
@@ -607,8 +614,14 @@
       licenseInput.addEventListener('change', () => {
         if (licenseInput.files && licenseInput.files[0]) {
           const file = licenseInput.files[0];
-          if (file.type !== 'application/pdf') {
-            showError('license', 'License must be a PDF document.');
+          const check = GFUploadHelper.validateUploadFile(file, {
+            kind: 'pdf',
+            maxBytes: GFUploadHelper.LIMITS.theaterLicense,
+            typeMessage: 'License must be a PDF document.',
+            sizeMessage: 'Your license document is too large. Please upload a smaller PDF.'
+          });
+          if (!check.valid) {
+            showError('license', check.message);
             licenseInput.value = '';
             licenseText.innerText = 'Upload Operating License';
           } else {
@@ -787,20 +800,47 @@
           clearError('phone');
         }
 
-        // 9. Optional media format checks if uploaded
-        if (bannerInput.files && bannerInput.files[0]) {
-          if (!bannerInput.files[0].type.startsWith('image/')) {
-            showError('banner', 'Banner must be an image file.');
+        // 9. Optional media format & size checks if uploaded
+        const bannerFile = bannerInput.files && bannerInput.files[0] ? bannerInput.files[0] : null;
+        if (bannerFile) {
+          const bannerCheck = GFUploadHelper.validateUploadFile(bannerFile, {
+            kind: 'image',
+            maxBytes: GFUploadHelper.LIMITS.theaterBanner,
+            typeMessage: 'Banner must be an image file.',
+            sizeMessage: 'Your theater image is too large. Please select a smaller image.'
+          });
+          if (!bannerCheck.valid) {
+            showError('banner', bannerCheck.message);
             isValid = false;
             if (!firstInvalidField) firstInvalidField = bannerArea;
           }
         }
 
-        if (licenseInput.files && licenseInput.files[0]) {
-          if (licenseInput.files[0].type !== 'application/pdf') {
-            showError('license', 'License must be a PDF file.');
+        const licenseFile = licenseInput.files && licenseInput.files[0] ? licenseInput.files[0] : null;
+        if (licenseFile) {
+          const licenseCheck = GFUploadHelper.validateUploadFile(licenseFile, {
+            kind: 'pdf',
+            maxBytes: GFUploadHelper.LIMITS.theaterLicense,
+            typeMessage: 'License must be a PDF file.',
+            sizeMessage: 'Your license document is too large. Please upload a smaller PDF.'
+          });
+          if (!licenseCheck.valid) {
+            showError('license', licenseCheck.message);
             isValid = false;
             if (!firstInvalidField) firstInvalidField = licenseArea;
+          }
+        }
+
+        if (bannerFile || licenseFile) {
+          const combinedCheck = GFUploadHelper.validateCombinedUploadSize(
+            [bannerFile, licenseFile],
+            GFUploadHelper.LIMITS.combinedRequest,
+            'Combined theater image and license PDF size must not exceed 20 MB.'
+          );
+          if (!combinedCheck.valid) {
+            showError('license', combinedCheck.message);
+            isValid = false;
+            if (!firstInvalidField) firstInvalidField = bannerArea;
           }
         }
 

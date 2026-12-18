@@ -3,6 +3,7 @@ const path = require("path");
 const mongoose = require("mongoose");
 const adminService = require("../services/adminServices");
 const movieLifecycleService = require("../services/movieLifecycleService");
+const cloudinaryService = require("../services/cloudinaryService");
 const Theater = require("../models/theater");
 const Manager = require("../models/manager");
 const Movie = require("../models/movies");
@@ -864,11 +865,8 @@ exports.getTheaterDetails = async (req, res) => {
       return res.status(HTTP_STATUS.NOT_FOUND).json({ success: false, message: MESSAGES.THEATER.NOT_FOUND });
     }
 
-    // Build browser-accessible URLs for uploaded files.
-    // Files are stored as plain filenames in src/public/uploads/
-    // and served by Express static at /uploads/<filename>.
-    const bannerUrl  = theater.banner  ? `/uploads/${theater.banner}`  : null;
-    const licenseUrl = theater.license ? `/uploads/${theater.license}` : null;
+    const bannerUrl  = cloudinaryService.resolveAssetUrl(theater.banner);
+    const licenseUrl = cloudinaryService.resolveAssetUrl(theater.license);
 
     return res.status(HTTP_STATUS.OK).json({
       success: true,
@@ -1280,9 +1278,6 @@ exports.addManualMovie = async (req, res) => {
       });
     }
 
-    const posterPath = `/uploads/movies/${posterFile.filename}`;
-    const backdropPath = backdropFile ? `/uploads/movies/${backdropFile.filename}` : "";
-
     const parsedGenres = parseStringList(genres);
     const parsedCast = parseStringList(cast);
     const parsedProductionCompanies = parseStringList(productionCompanies);
@@ -1291,30 +1286,29 @@ exports.addManualMovie = async (req, res) => {
     const boolFeatured = isFeatured === "true" || isFeatured === true || isFeatured === "on";
     const boolTrending = isTrending === "true" || isTrending === true || isTrending === "on";
 
-    const newMovie = new Movie({
-      title: cleanTitle,
-      overview: cleanOverview,
-      poster: posterPath,
-      backdrop: backdropPath,
-      releaseDate: parsedReleaseDate,
-      tmdbId: null,
-      source: "manual",
-      rating: 0,
-      genres: parsedGenres,
-      runtime: Math.round(parsedRuntime),
-      language: cleanLanguage,
-      director: cleanDirector,
-      cast: parsedCast,
-      certification: cleanCertification,
-      country: cleanCountry,
-      productionCompanies: parsedProductionCompanies,
-      trailerUrl: cleanTrailerUrl,
-      isActive: boolActive,
-      isFeatured: boolFeatured,
-      isTrending: boolTrending,
-    });
-
-    await newMovie.save();
+    const newMovie = await movieLifecycleService.createManualMovie(
+      {
+        title: cleanTitle,
+        overview: cleanOverview,
+        releaseDate: parsedReleaseDate,
+        tmdbId: null,
+        source: "manual",
+        rating: 0,
+        genres: parsedGenres,
+        runtime: Math.round(parsedRuntime),
+        language: cleanLanguage,
+        director: cleanDirector,
+        cast: parsedCast,
+        certification: cleanCertification,
+        country: cleanCountry,
+        productionCompanies: parsedProductionCompanies,
+        trailerUrl: cleanTrailerUrl,
+        isActive: boolActive,
+        isFeatured: boolFeatured,
+        isTrending: boolTrending,
+      },
+      req.files
+    );
 
     return res.status(HTTP_STATUS.CREATED).json({
       success: true,

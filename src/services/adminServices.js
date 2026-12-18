@@ -161,16 +161,13 @@ const getUsers = async (queryParams = {}) => {
         const limitNum = Math.max(1, Math.min(100, parseInt(limit, 10)));
         const skip     = (pageNum - 1) * limitNum;
 
-        // --- Build filter query ---
         const query = {};
 
-        // Search across name and email
         if (search && search.trim()) {
             const regex = new RegExp(search.trim(), 'i');
             query.$or = [{ name: regex }, { email: regex }];
         }
 
-        // Status filter
         if (status === 'active') {
             query.isBlocked  = false;
             query.isVerified = true;
@@ -180,11 +177,10 @@ const getUsers = async (queryParams = {}) => {
             query.isBlocked  = false;
             query.isVerified = false;
         } else {
-            // 'all' tab — exclude blocked users; they live only in the Blocked tab
+
             query.isBlocked = false;
         }
 
-        // --- Build sort ---
         let sortObj = { createdAt: -1 };
         if (sort === 'oldest') sortObj = { createdAt: 1 };
         else if (sort === 'name') sortObj = { name: 1 };
@@ -202,12 +198,15 @@ const getUsers = async (queryParams = {}) => {
         startOfMonth.setDate(1);
         startOfMonth.setHours(0, 0, 0, 0);
 
-        const [totalUsers, activeUsers, blockedUsers, newUsersThisMonth] = await Promise.all([
+        const [totalUsers, activeUsers, blockedUsers, newUsersThisMonth, bookingCount] = await Promise.all([
             User.countDocuments({}),
             User.countDocuments({ isBlocked: false, isVerified: true }),
             User.countDocuments({ isBlocked: true }),
-            User.countDocuments({ createdAt: { $gte: startOfMonth } })
+            User.countDocuments({ createdAt: { $gte: startOfMonth } }),
+        
         ]);
+
+    
 
         return {
             success: true,

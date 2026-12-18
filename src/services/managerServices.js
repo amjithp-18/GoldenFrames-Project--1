@@ -7,6 +7,7 @@ const MESSAGES = require("../constants/messages");
 
 const Manager = require("../models/manager");
 const Theater = require("../models/theater");
+const cloudinaryService = require("./cloudinaryService");
 
 const NAME_REGEX = /^\p{L}+(?:[ '-]\p{L}+)*$/u;
 
@@ -610,7 +611,7 @@ const changePassword = async (managerId, data) => {
 };
 
 const uploadProfileImage = async (managerId, file) => {
-  if (!file) {
+  if (!file || !file.buffer) {
     throw new Error(MESSAGES.AUTH.SELECT_IMAGE);
   }
 
@@ -620,14 +621,117 @@ const uploadProfileImage = async (managerId, file) => {
     throw new Error(MESSAGES.AUTH.MANAGER_NOT_FOUND);
   }
 
-  manager.profileImage = "/uploads/profiles/" + file.filename;
-  await manager.save();
+  const result = await cloudinaryService.uploadBuffer(file.buffer, {
+    folder: "goldenframes/profiles",
+    publicId: `manager-${managerId}-${Date.now()}`,
+    resourceType: "image",
+  });
+
+  const oldPublicId = manager.profileImagePublicId;
+
+  try {
+    manager.profileImage = result.secure_url;
+    manager.profileImagePublicId = result.public_id;
+    await manager.save();
+  } catch (err) {
+    await cloudinaryService.deleteAsset(result.public_id, { resourceType: "image" });
+    throw err;
+  }
+
+  if (oldPublicId) {
+    await cloudinaryService.deleteAsset(oldPublicId, { resourceType: "image" });
+  }
 
   return {
     success: true,
     message: MESSAGES.AUTH.PROFILE_IMAGE_UPDATED,
     profileImage: manager.profileImage,
   };
+};
+
+async function applyTheaterMediaReplacements(theater, files) {
+  const newlyUploaded = [];
+  const oldAssets = [];
+
+  try {
+    if (files && files.banner && files.banner[0] && files.banner[0].buffer) {
+      const bannerRes = await cloudinaryService.uploadBuffer(files.banner[0].buffer, {
+        folder: "goldenframes/theaters",
+        publicId: `theater-banner-${theater._id}-${Date.now()}`,
+        resourceType: "image",
+      });
+      newlyUploaded.push({ publicId: bannerRes.public_id, resourceType: "image" });
+      if (theater.bannerPublicId) {
+        oldAssets.push({ publicId: theater.bannerPublicId, resourceType: "image" });
+      }
+      theater.banner = bannerRes.secure_url;
+      theater.bannerPublicId = bannerRes.public_id;
+    }
+
+    if (files && files.license && files.license[0] && files.license[0].buffer) {
+      const licenseRes = await cloudinaryService.uploadBuffer(files.license[0].buffer, {
+        folder: "goldenframes/documents",
+        publicId: `theater-license-${theater._id}-${Date.now()}.pdf`,
+        resourceType: "raw",
+      });
+      newlyUploaded.push({ publicId: licenseRes.public_id, resourceType: "raw" });
+      if (theater.licensePublicId) {
+        oldAssets.push({ publicId: theater.licensePublicId, resourceType: "raw" });
+      }
+      theater.license = licenseRes.secure_url;
+      theater.licensePublicId = licenseRes.public_id;
+    }
+  } catch (uploadErr) {
+    await cloudinaryService.deleteAssets(newlyUploaded);
+    throw uploadErr;
+  }
+
+  return { newlyUploaded, oldAssets };
+}
+
+const createTheater = async (theaterPayload, files) => {
+  const newlyUploaded = [];
+  let banner = null;
+  let bannerPublicId = "";
+  let license = null;
+  let licensePublicId = "";
+
+  try {
+    if (files && files.banner && files.banner[0] && files.banner[0].buffer) {
+      const bannerRes = await cloudinaryService.uploadBuffer(files.banner[0].buffer, {
+        folder: "goldenframes/theaters",
+        publicId: `theater-banner-${Date.now()}-${Math.round(Math.random() * 1e4)}`,
+        resourceType: "image",
+      });
+      banner = bannerRes.secure_url;
+      bannerPublicId = bannerRes.public_id;
+      newlyUploaded.push({ publicId: bannerPublicId, resourceType: "image" });
+    }
+
+    if (files && files.license && files.license[0] && files.license[0].buffer) {
+      const licenseRes = await cloudinaryService.uploadBuffer(files.license[0].buffer, {
+        folder: "goldenframes/documents",
+        publicId: `theater-license-${Date.now()}-${Math.round(Math.random() * 1e4)}.pdf`,
+        resourceType: "raw",
+      });
+      license = licenseRes.secure_url;
+      licensePublicId = licenseRes.public_id;
+      newlyUploaded.push({ publicId: licensePublicId, resourceType: "raw" });
+    }
+
+    const newTheater = await Theater.create({
+      ...theaterPayload,
+      banner,
+      bannerPublicId,
+      license,
+      licensePublicId,
+    });
+
+    return newTheater;
+  } catch (err) {
+    await cloudinaryService.deleteAssets(newlyUploaded);
+    throw err;
+  }
 };
 
 const getTheaterById = async (theaterId, managerId) => {
@@ -736,17 +840,17 @@ const updateTheater = async (theaterId, managerId, data, files) => {
     }
   }
 
-  // Handle optional replacement files
-  if (files) {
-    if (files.banner && files.banner[0]) {
-      theater.banner = files.banner[0].filename;
-    }
-    if (files.license && files.license[0]) {
-      theater.license = files.license[0].filename;
-    }
+  // Handle optional replacement files via Cloudinary
+  const { newlyUploaded, oldAssets } = await applyTheaterMediaReplacements(theater, files);
+
+  try {
+    await theater.save();
+  } catch (saveErr) {
+    await cloudinaryService.deleteAssets(newlyUploaded);
+    throw saveErr;
   }
 
-  await theater.save();
+  await cloudinaryService.deleteAssets(oldAssets);
 
   return {
     success: true,
@@ -841,22 +945,22 @@ const resubmitTheater = async (theaterId, managerId, data, files) => {
     }
   }
 
-  // Handle optional replacement files (preserve existing if not replaced)
-  if (files) {
-    if (files.banner && files.banner[0]) {
-      theater.banner = files.banner[0].filename;
-    }
-    if (files.license && files.license[0]) {
-      theater.license = files.license[0].filename;
-    }
-  }
+  // Handle optional replacement files via Cloudinary (preserve existing if not replaced)
+  const { newlyUploaded, oldAssets } = await applyTheaterMediaReplacements(theater, files);
 
   // State Transition to Pending & Record resubmittedAt
   theater.status = "pending";
   theater.rejectionReason = "";
   theater.resubmittedAt = new Date();
 
-  await theater.save();
+  try {
+    await theater.save();
+  } catch (saveErr) {
+    await cloudinaryService.deleteAssets(newlyUploaded);
+    throw saveErr;
+  }
+
+  await cloudinaryService.deleteAssets(oldAssets);
 
   return {
     success: true,
@@ -881,6 +985,7 @@ module.exports = {
   verifyChangeEmailOtp,
   changePassword,
   uploadProfileImage,
+  createTheater,
   getTheaterById,
   updateTheater,
   resubmitTheater,

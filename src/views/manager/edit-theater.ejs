@@ -607,7 +607,7 @@
                                             </span>
                                           </div>
                                           <div class="d-flex align-items-center gap-1">
-                                            <a href="/uploads/<%= theater.license %>" target="_blank"
+                                            <a href="<%= (theater.license.startsWith('http') || theater.license.startsWith('/')) ? theater.license : ('/uploads/' + theater.license) %>" target="_blank"
                                               class="btn btn-sm btn-outline-primary py-0 px-2"
                                               style="font-size:0.75rem;">
                                               <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>View
@@ -670,7 +670,7 @@
 
                                 <!-- Banner Image Preview -->
                                 <div class="mb-3">
-                                  <img src="/uploads/<%= theater.banner || 'default.jpg' %>" alt="<%= theater.name %>"
+                                  <img src="<%= theater.banner ? ((theater.banner.startsWith('http') || theater.banner.startsWith('/')) ? theater.banner : ('/uploads/' + theater.banner)) : '/uploads/default.jpg' %>" alt="<%= theater.name %>"
                                     class="theater-banner-preview" id="sidebarBannerPreview"
                                     onerror="this.src='https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?q=80&w=240&h=140&fit=crop'">
                                 </div>
@@ -756,6 +756,7 @@
   <!-- Scripts -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
   <script src="/js/manager/theater-location.js"></script>
+  <script src="/js/common/gf-upload-helper.js"></script>
 
   <script>
     document.addEventListener('DOMContentLoaded', () => {
@@ -787,8 +788,14 @@
       bannerInput.addEventListener('change', (e) => {
         if (e.target.files && e.target.files[0]) {
           const file = e.target.files[0];
-          if (!file.type.startsWith('image/')) {
-            setError(null, 'error-banner', 'Banner must be an image file (JPG, PNG, WEBP).');
+          const check = GFUploadHelper.validateUploadFile(file, {
+            kind: 'image',
+            maxBytes: GFUploadHelper.LIMITS.theaterBanner,
+            typeMessage: 'Banner must be an image file (JPG, PNG, WEBP).',
+            sizeMessage: 'Your theater image is too large. Please select a smaller image.'
+          });
+          if (!check.valid) {
+            setError(null, 'error-banner', check.message);
             bannerInput.value = '';
           } else {
             setError(null, 'error-banner', '');
@@ -808,8 +815,14 @@
       licenseInput.addEventListener('change', (e) => {
         if (e.target.files && e.target.files[0]) {
           const file = e.target.files[0];
-          if (file.type !== 'application/pdf') {
-            setError(null, 'error-license', 'License must be a PDF document.');
+          const check = GFUploadHelper.validateUploadFile(file, {
+            kind: 'pdf',
+            maxBytes: GFUploadHelper.LIMITS.theaterLicense,
+            typeMessage: 'License must be a PDF document.',
+            sizeMessage: 'Your license document is too large. Please upload a smaller PDF.'
+          });
+          if (!check.valid) {
+            setError(null, 'error-license', check.message);
             licenseInput.value = '';
           } else {
             setError(null, 'error-license', '');
@@ -975,22 +988,48 @@
         }
 
         // 8. Banner file validation if uploaded
-        if (bannerInput.files && bannerInput.files.length > 0) {
-          const file = bannerInput.files[0];
-          if (!file.type.startsWith('image/')) {
-            setError(null, 'error-banner', 'Theater Banner must be an image file.');
+        const bannerFile = bannerInput.files && bannerInput.files[0] ? bannerInput.files[0] : null;
+        if (bannerFile) {
+          const bannerCheck = GFUploadHelper.validateUploadFile(bannerFile, {
+            kind: 'image',
+            maxBytes: GFUploadHelper.LIMITS.theaterBanner,
+            typeMessage: 'Theater Banner must be an image file.',
+            sizeMessage: 'Your theater image is too large. Please select a smaller image.'
+          });
+          if (!bannerCheck.valid) {
+            setError(null, 'error-banner', bannerCheck.message);
             isValid = false;
             if (!firstInvalidInput) firstInvalidInput = bannerUploadArea;
           }
         }
 
         // 9. License file validation if uploaded
-        if (licenseInput.files && licenseInput.files.length > 0) {
-          const file = licenseInput.files[0];
-          if (file.type !== 'application/pdf') {
-            setError(null, 'error-license', 'Theater License must be a PDF file.');
+        const licenseFile = licenseInput.files && licenseInput.files[0] ? licenseInput.files[0] : null;
+        if (licenseFile) {
+          const licenseCheck = GFUploadHelper.validateUploadFile(licenseFile, {
+            kind: 'pdf',
+            maxBytes: GFUploadHelper.LIMITS.theaterLicense,
+            typeMessage: 'Theater License must be a PDF file.',
+            sizeMessage: 'Your license document is too large. Please upload a smaller PDF.'
+          });
+          if (!licenseCheck.valid) {
+            setError(null, 'error-license', licenseCheck.message);
             isValid = false;
             if (!firstInvalidInput) firstInvalidInput = licenseUploadArea;
+          }
+        }
+
+        // 10. Combined request size validation (Nginx 20 MB limit)
+        if (bannerFile || licenseFile) {
+          const combinedCheck = GFUploadHelper.validateCombinedUploadSize(
+            [bannerFile, licenseFile],
+            GFUploadHelper.LIMITS.combinedRequest,
+            'Combined theater image and license PDF size must not exceed 20 MB.'
+          );
+          if (!combinedCheck.valid) {
+            setError(null, 'error-license', combinedCheck.message);
+            isValid = false;
+            if (!firstInvalidInput) firstInvalidInput = bannerUploadArea;
           }
         }
 

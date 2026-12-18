@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Too Large | GoldenFrames</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0b1120;
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 450px;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #eabf49;
+        }
+
+        p {
+            color: #b8c0d0;
+            line-height: 1.7;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 25px;
+            background: #eabf49;
+            color: #111827;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Upload Too Large</h1>
+        <p>
+            The file you're trying to upload exceeds the maximum
+            allowed request size of 20 MB.
+            Please choose a smaller file and try again.
+        </p>
+        <a href="javascript:history.back()">Go Back</a>
+    </div>
+</body>
+</html>
